@@ -152,7 +152,9 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
   if ($encExit -ne 0 -or -not $b64) { Fail "шифрование .env не удалось (node exit $encExit)" 6 }
   [IO.File]::WriteAllText((Join-Path $stage 'env.enc'), $b64)
 
-  git -c core.quotepath=false add -A
+  # core.autocrlf=false: файлы копируются как есть (LF) — add хранит их так же,
+  # предупреждений «LF will be replaced by CRLF» в лог каждого бэкапа нет
+  git -c core.autocrlf=false -c core.quotepath=false add -A
   if ($LASTEXITCODE -ne 0) { Fail 'git add' 7 }
   $status = (git -c core.quotepath=false status --porcelain) -join "`n"
   if ($status.Trim()) {
@@ -169,7 +171,7 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
     $markerJson = @{ version = $ver; updated = (Get-Date -Format o); by = 'pc'; note = "pc backup $Date" } |
       ConvertTo-Json -Compress
     [IO.File]::WriteAllText($syncFile, $markerJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
-    git -c core.quotepath=false add SYNC.json
+    git -c core.autocrlf=false -c core.quotepath=false add SYNC.json
     if ($LASTEXITCODE -ne 0) { Fail 'git add SYNC.json' 7 }
 
     $n = @($status -split "`n" | Where-Object { $_.Trim() }).Count
