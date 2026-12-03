@@ -2,7 +2,8 @@
  * calendar_api — события Google Calendar + задачи Google Tasks как JSON
  * для plan-dashboard. GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd
  * → [{summary, start, end, allDay, marked, kind?}]  (marked: "new" | "old" | null)
- * Задачи: kind:"task", start = дедлайн (date), allDay:true, status:"needsAction"|"completed".
+ * Задачи: kind:"task", start = дедлайн (date), allDay:true, status:"needsAction"
+ * (выполненные completed в выдачу не входят).
  * Advanced Service «Tasks» (Сервисы → Tasks API); сбой Tasks не ломает события.
  * URL секретный (как ICS): не писать в отчёты/git/логи.
  * Развёртывание — см. пошаговую инструкцию ниже (apps_script_setup.md).
@@ -49,7 +50,7 @@ function mark_(title) {
 }
 
 // Задачи из всех списков Tasks (Advanced Service «Tasks»).
-// Только с дедлайнами в [start, end); без дедлайна — не включаем.
+// Только открытые (не completed) с дедлайнами в [start, end); без дедлайна — нет.
 function tasks_(start, end) {
   var res = [];
   try {
@@ -58,7 +59,7 @@ function tasks_(start, end) {
       var token = '';
       for (var pg = 0; pg < 10; pg++) {          // защита от бесконечной пагинации
         var opt = {
-          showCompleted: true,
+          showCompleted: false,                  // выполненные задачи не нужны
           dueMin: start.toISOString(),
           dueMax: end.toISOString(),
           maxResults: 100
@@ -69,6 +70,7 @@ function tasks_(start, end) {
         for (var i = 0; i < items.length; i++) {
           var t = items[i];
           if (!t.due || t.deleted) continue;      // без дедлайна — не включаем
+          if (t.status === 'completed') continue; // страховка: выполненные — мимо
           var d = new Date(t.due);
           if (isNaN(d.getTime()) || d < start || d >= end) continue;
           res.push({

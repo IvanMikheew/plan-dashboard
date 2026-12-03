@@ -11,10 +11,14 @@
   3. GET <URL>?from=yyyy-MM-dd&to=yyyy-MM-dd → JSON-массив
      [{summary, start, end, allDay, marked}] (marked: new|old|null) плюс
      задачи Google Tasks c kind:"task" (start = дедлайн, allDay:true,
-     status: needsAction|completed) — один запрос отдаёт оба типа.
+     status: needsAction; выполненные сервер не отдаёт) — один запрос
+     отдаёт оба типа.
      Для тестов URL может быть локальным файлом (.json / file://).
-  4. Считает по дням события/задачи с marked new/old (день — по start: UTC → +7,
-     Asia/Krasnoyarsk), обновляет CSV: колонки запись_старые/записи_новые
+  4. Считает по дням события с marked new/old (день — по start: UTC → +7,
+     Asia/Krasnoyarsk); задачи (kind=task) в колонки записей НЕ входят —
+     записи = только события (сеансы клиентов), даже если у задачи есть
+     пометка. Задачи считаются отдельным счётчиком в логе.
+     Обновляет CSV: колонки запись_старые/записи_новые
      перед «источник», «записи» = сумма, но только если > 0. Логика CSV
      повторяет calendar_stats.ps1 (файлы ведутся независимо).
   5. Запрос упал / ответ не массив → WARN и фолбэк на calendar_stats.ps1.
@@ -152,6 +156,8 @@ foreach ($ev in $events) {
 $perDay = @{}; $inRange = 0; $markedNew = 0; $markedOld = 0
 foreach ($ev in $events) {
   if (-not $ev.PSObject.Properties['start']) { continue }
+  # записи = только события; задачи (kind=task) в колонки записей не входят
+  if ($ev.PSObject.Properties['kind'] -and "$($ev.kind)" -eq 'task') { continue }
   $iso = "$($ev.start)"
   if (-not $iso) { continue }
   try {

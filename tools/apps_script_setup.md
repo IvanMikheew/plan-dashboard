@@ -18,8 +18,10 @@
   иначе `null`. Регистр не важен; если слово «старый» и «новый» вместе — `"old"`
   (как в ICS-парсере).
 - **Задачи Google Tasks** — поля `kind:"task"` (поля `end` нет, `start` = дедлайн,
-  `allDay:true`, `status:"needsAction"|"completed"`). Задачи без дедлайна не
-  отдаются. Если Tasks API не включён/упал — в ответе только события (клиент
+  `allDay:true`, `status:"needsAction"`). Отдаются только **открытые** задачи:
+  выполненные (`completed`) и без дедлайна не включаются. Задачи в колонки
+  `записи_новые`/`записи_старые` не считаются (записи = только события-сеансы).
+  Если Tasks API не включён/упал — в ответе только события (клиент
   и залитка не ломаются).
 - Удалённые события Google не отдаёт. Отменённые вхождения повторяющихся событий
   CalendarApp обычно тоже не возвращает — **проверь вручную** на реальных данных
@@ -36,7 +38,8 @@
  * calendar_api — события Google Calendar + задачи Google Tasks как JSON
  * для plan-dashboard. GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd
  * → [{summary, start, end, allDay, marked, kind?}]  (marked: "new" | "old" | null)
- * Задачи: kind:"task", start = дедлайн (date), allDay:true, status:"needsAction"|"completed".
+ * Задачи: kind:"task", start = дедлайн (date), allDay:true, status:"needsAction"
+ * (выполненные completed в выдачу не входят).
  * Advanced Service «Tasks» (Сервисы → Tasks API); сбой Tasks не ломает события.
  * URL секретный (как ICS): не писать в отчёты/git/логи.
  * Развёртывание — см. пошаговую инструкцию ниже (apps_script_setup.md).
@@ -83,7 +86,7 @@ function mark_(title) {
 }
 
 // Задачи из всех списков Tasks (Advanced Service «Tasks»).
-// Только с дедлайнами в [start, end); без дедлайна — не включаем.
+// Только открытые (не completed) с дедлайнами в [start, end); без дедлайна — нет.
 function tasks_(start, end) {
   var res = [];
   try {
@@ -92,7 +95,7 @@ function tasks_(start, end) {
       var token = '';
       for (var pg = 0; pg < 10; pg++) {          // защита от бесконечной пагинации
         var opt = {
-          showCompleted: true,
+          showCompleted: false,                  // выполненные задачи не нужны
           dueMin: start.toISOString(),
           dueMax: end.toISOString(),
           maxResults: 100
@@ -103,6 +106,7 @@ function tasks_(start, end) {
         for (var i = 0; i < items.length; i++) {
           var t = items[i];
           if (!t.due || t.deleted) continue;      // без дедлайна — не включаем
+          if (t.status === 'completed') continue; // страховка: выполненные — мимо
           var d = new Date(t.due);
           if (isNaN(d.getTime()) || d < start || d >= end) continue;
           res.push({
@@ -173,8 +177,10 @@ function json_(obj) {
 
 События календаря и задачи Google Tasks отдаются **одним ответом** (задачи —
 с `kind:"task"`, см. формат выше); клиент `calendar_api.ps1` уже их понимает
-и показывает в логе отдельным счётчиком. Задачи без дедлайна в ответ не
-попадают; выполненные (`status:"completed"`) — попадают.
+и показывает в логе отдельным счётчиком. Правила: в колонки
+`записи_новые`/`записи_старые` идут **только события** (сеансы клиентов) —
+задачи даже с пометкой «новый/старый» не считаются; отдаются только
+**открытые** задачи (выполненные и без дедлайна — мимо).
 
 Пререквизит (уже выполнен): в проекте Apps Script включён Advanced Service
 **Tasks API** (Сервисы → Tasks API → Добавить) — в коде используется
