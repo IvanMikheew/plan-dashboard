@@ -187,12 +187,15 @@ tools/backup_server.sh — серверный бэкап (на VPS лежит в
 tools/sync_avito.ps1— автозаливка статистики Авито в репозиторий
 tools/calendar_stats.ps1 — записи из Google Calendar → колонки CSV (записи новые/старые), ICS-парсинг
 tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS; сюда же приходят задачи Google Tasks (kind=task)
-tools/Code.gs          — код Apps Script (события календаря + задачи Tasks), копипаст в редактор Google
-tools/apps_script_setup.md — код Apps Script + инструкция по развёртыванию (секрет: URL)
+tools/calendar_write.ps1 — создание события в календарь: POST doPost (URL + токен CALENDAR_API_TOKEN из .env), одна строка лога
+tools/Code.gs          — код Apps Script (события календаря + задачи Tasks + запись событий по токену), копипаст в редактор Google
+tools/apps_script_setup.md — код Apps Script + инструкция по развёртыванию (секреты: URL, токен записи)
 tests/harness.html    — приёмочные тесты дашборда v2 (браузерный harness)
 tests/fixture.js      — синтетические фикстуры (888/1 967, темп 103/нед)
 tests/run_harness.ps1 — прогон тестов в headless Chrome + отчёт
 tests/report_server.py, tests/make_test_enc.js — помощники прогона
+tests/test_code_gs.js — юнит Code.gs (doGet/doPost на заглушках Google) + сверка с apps_script_setup.md: node tests/test_code_gs.js
+tests/test_calendar_write.js — мок-тест calendar_write.ps1 (локальный HTTP-мок doPost): node tests/test_calendar_write.js
 docs/tz-dashboard-v2/ — ТЗ v2 (SPEC/IMPLEMENTATION/TASKS) и ADR-0001..0007
 README.md           — этот файл
 ```
@@ -225,7 +228,9 @@ README.md           — этот файл
 **Сторона сервера** — `tools/backup_server.sh`, задеплоен в
 `/opt/mentor/tools/backup_server.sh` на VPS, cron `/etc/cron.d/backup-daily`
 (17:00 MSK = 21:00 по Красноярску). Что пушит: `server/memory/` (память бота и
-диалоги), `server/configs/` (Caddyfile, systemd-юниты, cron — без секретов),
+диалоги), `server/knowledge/cases/` (рабочая копия кейсов — в т.ч. файлы,
+появившиеся на сервере; ПК подтягивает их как «недостающие»),
+`server/configs/` (Caddyfile, systemd-юниты, cron — без секретов),
 `server/env/*.enc` (env-файлы сервера, зашифрованные openssl). Клон:
 `/opt/backups-repo`. Перед push — fetch/reset, чтобы не конфликтовать с ПК.
 
@@ -267,8 +272,10 @@ GitHub), никакого сканирования/сравнения базы. 
   процессом ПЕРЕД каждой заливкой (т.е. при каждом обновлении плана): версия
   в маркере новее `opencode\.sync-state.json` → `git fetch + reset --hard`
   в клон `.backups-repo` (диффы), обновление состояния, добавление
-  НЕДОСТАЮЩИХ кейсов сервера в `massage-mentor-kb\knowledge\cases`
-  (только добавление — ПК является источником кейсов, ничего не перезаписываем).
+  НЕДОСТАЮЩИХ кейсов в `massage-mentor-kb\knowledge\cases` из обоих источников
+  репо (`pc/knowledge/cases` и `server/knowledge/cases`, только добавление —
+  ничего не перезаписываем: ПК авторитет для общих файлов, серверный бонус —
+  файлы, появившиеся только там).
   После успешного бэкапа `backup_pc.ps1` инкрементирует версию (`by: pc`) и пушит;
   локальное состояние обновляется, чтобы не тянуть свой push обратно.
   Ручной запуск: `powershell -ExecutionPolicy Bypass -File tools\sync_check.ps1`.
