@@ -181,7 +181,9 @@ avito.html          — страница статистики Авито (тот
 data/plan.enc       — зашифрованный план (генерируется sync_plan.ps1)
 data/avito.enc      — зашифрованная статистика Авито (генерируется sync_avito.ps1)
 tools/crypt.js      — шифрование/расшифровка (Node, без зависимостей)
-tools/sync_plan.ps1 — автозаливка плана в репозиторий
+tools/sync_plan.ps1 — автозаливка плана в репозиторий (после неё — вызов бэкапа)
+tools/backup_pc.ps1 — бэкап файлов ПК в репо IvanMikheew/backups (<дата>/pc/)
+tools/backup_server.sh — серверный бэкап (на VPS лежит в /opt/mentor/tools/)
 tools/sync_avito.ps1— автозаливка статистики Авито в репозиторий
 tools/calendar_stats.ps1 — записи из Google Calendar → колонки CSV (записи новые/старые), ICS-парсинг
 tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS; сюда же приходят задачи Google Tasks (kind=task)
@@ -203,3 +205,42 @@ README.md           — этот файл
 - Страница отдаётся по HTTPS; расшифровка только на клиенте, сервер plaintext не видит.
 - Ограничение: пароль можно перебирать брутфорсом (файл публичный) — используйте длинный
   пароль (12+ символов).
+
+## Автобэкап в GitHub (репозиторий `backups`)
+
+Ежедневные бэкапы в приватный репозиторий `IvanMikheew/backups`, папки по датам:
+`ГГГГ-ММ-ДД/pc/…` (ПК) и `ГГГГ-ММ-ДД/server/…` (VPS). Git хранит историю —
+откат на любой день через `git show`/`git checkout`.
+
+**Сторона ПК** — `tools/backup_pc.ps1` (вызывается из `tools/sync_plan.ps1` после
+каждого обновления плана; `sync_all.ps1` запускает `sync_plan.ps1`, поэтому бэкап
+уезжает автоматически). Что пушит: `ПЛАН.md`, `КЛИЕНТЫ.md`, `ПРОЕКТ-*.md`,
+`ПАМЯТЬ-*.md` (с рабочего стола), `opencode\отчёты\`, память агентов
+(`.config\opencode\agents\memory\`) и `.env` **зашифрованным** (`pc/env.enc`).
+Рабочий клон: `C:\Users\user\Desktop\opencode\.backups-repo`.
+
+**Сторона сервера** — `tools/backup_server.sh`, задеплоен в
+`/opt/mentor/tools/backup_server.sh` на VPS, cron `/etc/cron.d/backup-daily`
+(17:00 MSK = 21:00 по Красноярску). Что пушит: `server/memory/` (память бота и
+диалоги), `server/configs/` (Caddyfile, systemd-юниты, cron — без секретов),
+`server/env/*.enc` (env-файлы сервера, зашифрованные openssl). Клон:
+`/opt/backups-repo`. Перед push — fetch/reset, чтобы не конфликтовать с ПК.
+
+**Авторизация без окон (важно):** токен `GITHUB_TOKEN` — только в URL remote
+(`https://x-access-token:<TOKEN>@github.com/…`, обновляется из `.env` на каждом
+прогоне), плюс `GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never` и
+`-c credential.helper=` на каждой сетевой git-команде. Окна git-менеджера и
+зависания в cron исключены. Токен в `.git/config` локального клона — это часть
+схемы; в содержимое репозитория он не попадает (проверено grep'ом).
+
+**Переменные окружения** (имена, значения — только в `.env`):
+`GITHUB_TOKEN`, `BACKUP_KEY` (пароль шифрования бэкапов; владелец может сменить),
+`TELEGRAM_BOT_TOKEN` — для уведомлений; `CHAT_ID` задан в `/etc/mentor-backup.env`.
+
+**Расшифровка при восстановлении:**
+- `pc/env.enc` (формат crypt.js, AES-256-GCM): `PLAN_PASSWORD=<BACKUP_KEY> node tools/crypt.js decrypt --in env.enc --out env.restored`
+- `server/env/*.enc` (openssl AES-256-CBC): `BACKUP_KEY=… openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_KEY -in mentor-bot.env.enc -out mentor-bot.env`
+
+**Уведомления:** после успешного бэкапа — «бэкап <дата> готов» в Telegram
+(chat_id 882251963). Сервер шлёт всегда; ПК шлёт только при реальных изменениях
+(с ПК к api.telegram.org нет сети — уведомление не приходит, ошибка пишется в лог).

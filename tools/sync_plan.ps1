@@ -114,4 +114,17 @@ Write-Host "OK: data/plan.enc закоммичен" -ForegroundColor Green
 Write-Host "  commit: $($resp.commit.sha)"
 Write-Host "  content: https://github.com/$Repo/blob/main/data/plan.enc"
 Write-Host 'Страница обновится после сборки GitHub Pages (1–2 мин).'
+
+# --- 5. Бэкап файлов ПК в репо backups (при каждом обновлении плана) ---------
+# Отдельный процесс: backup_pc.ps1 завершается exit-кодами; сбой бэкапа
+# НЕ ломает синхронизацию плана (только WARN).
+$backupScript = Join-Path $PSScriptRoot 'backup_pc.ps1'
+if (Test-Path -LiteralPath $backupScript) {
+  & powershell -ExecutionPolicy Bypass -File $backupScript
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "WARN: бэкап ПК завершился с кодом $LASTEXITCODE (план уже сохранён)" -ForegroundColor Yellow
+  }
+} else {
+  Write-Host 'WARN: backup_pc.ps1 не найден — бэкап ПК пропущен' -ForegroundColor Yellow
+}
 exit 0
