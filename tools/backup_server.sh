@@ -4,7 +4,12 @@
 #   memory/   — память бота и диалоги (/opt/mentor/bot/memory/)
 #   configs/  — конфиги сервисов без секретов (Caddyfile, юниты, cron)
 #   env/      — env-файлы, ЗАШИФРОВАННЫЕ openssl AES-256-CBC (пароль = BACKUP_KEY)
-# Перед push — fetch/reset (не конфликтует с PC-бэкапами). Уведомление в Telegram.
+# Перед push — fetch/reset (не конфликтует с PC-бэкапами).
+# При РЕАЛЬНЫХ изменениях инкрементирует файл-маркер SYNC.json (by=server) —
+# ПК подхватывает версию при следующем обновлении плана (README, «Синхронизация»).
+# Уведомление в Telegram: NOTIFY=always (cron, по умолчанию) — всегда;
+# NOTIFY=changes (sync_check.sh после флага бота) — только при изменениях.
+# Лок /var/lock/backup-server.lock (общий с sync_check.sh) — cron не конфликтуют.
 #
 # Авторизация: токен ТОЛЬКО в URL remote; GIT_TERMINAL_PROMPT=0 и
 # -c credential.helper= исключают окна/зависания (cron не может отвечать на промпты).
@@ -27,6 +32,11 @@ set -a; . "$ENVF"; set +a
 : "${BACKUP_KEY:?BACKUP_KEY пуст в $ENVF}"
 
 TOK_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
+
+# лок репозитория: cron 17:00 и sync-check (каждые 15 мин) не должны ломать git
+mkdir -p /var/lock
+exec 200>/var/lock/backup-server.lock
+flock -w 60 200 || { echo "$(date '+%F %T') пропуск: лок репозитория занят"; exit 0; }
 
 # --- клон (один раз) + освежение токена в remote ----------------------------
 if [ ! -d "$REPO_DIR/.git" ]; then
@@ -58,7 +68,8 @@ for i in 1 2; do
            /etc/systemd/system/mentor-bot.service \
            /etc/systemd/system/mentor-rag.service \
            /etc/cron.d/mentor-daily \
-           /etc/cron.d/backup-daily; do
+           /etc/cron.d/backup-daily \
+           /etc/cron.d/sync-check; do
     if [ -f "$f" ]; then
       cp -a "$f" "$STAGE/configs/$(basename "$f")"
     fi
@@ -73,10 +84,24 @@ for i in 1 2; do
   done
 
   git -c core.quotepath=false add -A
+  CHANGED=0
+  V=0
   if ! git diff --cached --quiet; then
+    CHANGED=1
+    # --- маркер SYNC.json: инкремент версии --------------------------------
+    # После reset здесь лежит актуальная версия origin/main; при гонке с ПК
+    # отклонённый push уходит на итерацию 2 → reset → пересчёт.
+    if [ -f SYNC.json ]; then
+      V=$(grep -o '"version"[: ]*[0-9]*' SYNC.json | head -1 | tr -dc '0-9' || true)
+    fi
+    V=${V:-0}
+    V=$((V + 1))
+    printf '{"version":%d,"updated":"%s","by":"server","note":"server backup %s %s"}\n' \
+      "$V" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$DATE" "$STAMP" > SYNC.json
+    git add SYNC.json
     CHANGES=$(git -c core.quotepath=false diff --cached --name-only | wc -l)
     git -c user.name=backup -c user.email=backup@local \
-      commit -m "backup: server $DATE $STAMP (изменений: $CHANGES)"
+      commit -m "backup: server $DATE $STAMP (изменений: $CHANGES, v$V)"
     git branch -M main 2>/dev/null || true
   fi
 
@@ -94,10 +119,21 @@ for i in 1 2; do
 done
 [ "$PUSHED" = 1 ] || { echo "FAIL: git push не прошёл дважды"; exit 8; }
 
+# локальное состояние маркера = только что запушенная версия
+# (чтобы sync_check.sh не тянул собственный push обратно)
+if [ "${CHANGED:-0}" = 1 ] && [ "${V:-0}" -gt 0 ]; then
+  printf '{"version":%d,"updated":"%s","by":"server"}\n' "$V" \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /opt/mentor/sync_state.json
+fi
+
 echo "OK: бэкап $DATE сервера запушен ($DATE/server/)"
 
 # --- уведомление в Telegram (best-effort, токен не попадает в ps/лог) --------
-if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${CHAT_ID:-}" ]; then
+# NOTIFY=always (cron по умолчанию) — всегда; NOTIFY=changes — только при
+# реальных изменениях (так шлёт sync_check.sh после флага бота, без спама).
+if [ "${NOTIFY:-always}" != "always" ] && [ "${CHANGED:-0}" != 1 ]; then
+  echo "Telegram: изменений не было — уведомление пропущено"
+elif [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${CHAT_ID:-}" ]; then
   if curl -sS -m 20 -K - <<EOF >/tmp/backup_tg_resp.json
 url = "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
 header = "Content-Type: application/json"

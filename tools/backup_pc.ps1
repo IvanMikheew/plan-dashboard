@@ -7,9 +7,16 @@
     - ПЛАН.md, КЛИЕНТЫ.md, ПРОЕКТ-*.md, ПАМЯТЬ-*.md с рабочего стола;
     - каталог opencode\отчёты\;
     - каталог .config\opencode\agents\memory\ (память агентов);
+    - knowledge\cases\*.md из massage-mentor-kb — КЛИЕНТЫ.md + карточки
+      подготовки/кейсы (в git не входят [.gitignore] — бэкап единственный
+      путь отдать их серверу);
+    - bot\memory\ из massage-mentor-kb (локальные диалоги бота, если были);
     - .env — ЗАШИФРОВАННЫМ (env.enc, AES-256-GCM через tools/crypt.js,
       пароль шифрования = переменная BACKUP_KEY; сам пароль в репо не попадает).
-  Затем git commit + push (pull перед push — не конфликтует с серверными бэкапами).
+  ПЕРЕД заливкой — sync_check.ps1 (проверка маркера SYNC.json, git pull
+  свежих данных сервера). После заливки при реальных изменениях инкрементируется
+  маркер SYNC.json (by=pc) и пушится (см. README, «Синхронизация ПК ↔ сервер»).
+  Затем git commit + push (fetch/reset перед push — не конфликтует с сервером).
   При реальных изменениях — короткое уведомление в Telegram владельца.
 
   Секреты (GITHUB_TOKEN, BACKUP_KEY, TELEGRAM_BOT_TOKEN) читаются ТОЛЬКО из .env
@@ -29,6 +36,7 @@ param(
   [string]$Desktop    = 'C:\Users\user\Desktop',
   [string]$ReportsDir = 'C:\Users\user\Desktop\opencode\отчёты',
   [string]$MemoryDir  = 'C:\Users\user\.config\opencode\agents\memory',
+  [string]$StateFile  = 'C:\Users\user\Desktop\opencode\.sync-state.json',
   [string]$ChatId     = '882251963',
   [switch]$NoTelegram
 )
@@ -61,6 +69,20 @@ if (-not (Test-Path -LiteralPath $Desktop)) { Fail "Каталог не найд
 $planFile = Join-Path $Desktop 'ПЛАН.md'
 if (-not (Test-Path -LiteralPath $planFile)) { Fail "ПЛАН.md не найден: $planFile" 3 }
 
+# --- 1b. Сначала проверка маркера SYNC.json (подтягиваем данные сервера) ------
+# Отдельный процесс powershell: sync_check.ps1 завершается exit-кодами;
+# его сбой НЕ ломает бэкап (только WARN).
+$syncScript = Join-Path $PSScriptRoot 'sync_check.ps1'
+if (Test-Path -LiteralPath $syncScript) {
+  & powershell -ExecutionPolicy Bypass -File $syncScript `
+    -EnvFile $EnvFile -Repo $Repo -CloneDir $CloneDir -StateFile $StateFile
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "WARN: sync_check.ps1 (код $LASTEXITCODE) — продолжаем без подтягивания" -ForegroundColor Yellow
+  }
+} else {
+  Write-Host 'WARN: sync_check.ps1 не найден — проверка маркера пропущена' -ForegroundColor Yellow
+}
+
 # --- 2. Рабочий клон репозитория --------------------------------------------
 # Токен — ТОЛЬКО в URL remote (из .env); credential-helper'ы отключены (-c credential.helper=),
 # GIT_TERMINAL_PROMPT=0 и GCM_INTERACTIVE=never исключают окна/зависания авторизации (в т.ч. в cron).
@@ -76,6 +98,7 @@ if ($LASTEXITCODE -ne 0) { Fail 'git remote set-url origin' 4 }
 # --- 3. Сборка + коммит + push (2 попытки на случай гонки с сервером) -------
 $pushed = $false
 $committed = $false
+$ver = 0
 for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
   git -c credential.helper= fetch origin
   if ($LASTEXITCODE -ne 0) { Fail "git fetch (итерация $i)" 5 }
@@ -105,6 +128,21 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
     Copy-Item -LiteralPath $MemoryDir -Destination (Join-Path $stage 'память-агентов') -Recurse -Force
   }
 
+  # кейсы наставника: knowledge/cases (КЛИЕНТЫ.md + карточки подготовки).
+  # В git massage-mentor-kb НЕ входят (.gitignore) — бэкап единственный путь
+  # отдать их серверу (там knowledge/cases — рабочая копия для бота).
+  $casesSrc = Join-Path $Desktop 'opencode\massage-mentor-kb\knowledge\cases'
+  if (Test-Path -LiteralPath $casesSrc) {
+    $dstCases = Join-Path $stage 'knowledge\cases'
+    New-Item -ItemType Directory -Path $dstCases -Force | Out-Null
+    Get-ChildItem -LiteralPath $casesSrc -File | Copy-Item -Destination $dstCases -Force
+  }
+  # локальные диалоги бота с ПК (если бот здесь запускался)
+  $botMemSrc = Join-Path $Desktop 'opencode\massage-mentor-kb\bot\memory'
+  if (Test-Path -LiteralPath $botMemSrc) {
+    Copy-Item -LiteralPath $botMemSrc -Destination (Join-Path $stage 'bot-memory') -Recurse -Force
+  }
+
   # .env — зашифрованным (crypt.js, пароль шифрования = BACKUP_KEY)
   $oldPw = $env:PLAN_PASSWORD
   $env:PLAN_PASSWORD = $env:BACKUP_KEY
@@ -118,9 +156,25 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
   if ($LASTEXITCODE -ne 0) { Fail 'git add' 7 }
   $status = (git -c core.quotepath=false status --porcelain) -join "`n"
   if ($status.Trim()) {
+    # --- маркер SYNC.json: инкремент версии --------------------------------
+    # После fetch/reset здесь лежит актуальная версия origin/main; при гонке
+    # с сервером отклонённый push уходит на итерацию 2 → reset → пересчёт.
+    $ver = 0
+    $syncFile = Join-Path $CloneDir 'SYNC.json'
+    if (Test-Path -LiteralPath $syncFile) {
+      try { $ver = [int](Get-Content -LiteralPath $syncFile -Raw | ConvertFrom-Json).version }
+      catch { $ver = 0 }
+    }
+    $ver++
+    $markerJson = @{ version = $ver; updated = (Get-Date -Format o); by = 'pc'; note = "pc backup $Date" } |
+      ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($syncFile, $markerJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
+    git -c core.quotepath=false add SYNC.json
+    if ($LASTEXITCODE -ne 0) { Fail 'git add SYNC.json' 7 }
+
     $n = @($status -split "`n" | Where-Object { $_.Trim() }).Count
     git -c user.name='IvanMikheew' -c user.email='IvanMikheew@users.noreply.github.com' `
-      commit -m "backup: pc $Date $(Get-Date -Format 'HH:mm') (изменений: $n)"
+      commit -m "backup: pc $Date $(Get-Date -Format 'HH:mm') (изменений: $n, v$ver)"
     if ($LASTEXITCODE -ne 0) { Fail 'git commit' 7 }
     git branch -M main
     $committed = $true
@@ -131,6 +185,13 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
 }
 Pop-Location
 if (-not $pushed) { Fail 'git push не прошёл дважды' 8 }
+
+# локальное состояние маркера = только что запушенная версия
+# (иначе следующий sync_check сам «подтянет» свой же push)
+if ($committed -and $ver -gt 0) {
+  $stateJson = '{"version":' + $ver + ',"updated":"' + (Get-Date -Format o) + '","by":"pc"}'
+  [IO.File]::WriteAllText($StateFile, $stateJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
+}
 
 Write-Host "OK: бэкап $Date запушен в $Repo ($Date/pc/)" -ForegroundColor Green
 

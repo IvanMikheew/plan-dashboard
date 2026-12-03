@@ -216,8 +216,11 @@ README.md           — этот файл
 каждого обновления плана; `sync_all.ps1` запускает `sync_plan.ps1`, поэтому бэкап
 уезжает автоматически). Что пушит: `ПЛАН.md`, `КЛИЕНТЫ.md`, `ПРОЕКТ-*.md`,
 `ПАМЯТЬ-*.md` (с рабочего стола), `opencode\отчёты\`, память агентов
-(`.config\opencode\agents\memory\`) и `.env` **зашифрованным** (`pc/env.enc`).
-Рабочий клон: `C:\Users\user\Desktop\opencode\.backups-repo`.
+(`.config\opencode\agents\memory\`), **кейсы наставника** `knowledge\cases\*.md`
+из `massage-mentor-kb` (КЛИЕНТЫ.md + карточки подготовки — в git этого репо они
+не входят [.gitignore], поэтому бэкап единственный путь отдать их серверу),
+локальные `bot\memory\` (диалоги бота с ПК, если были) и `.env`
+**зашифрованным** (`pc/env.enc`). Рабочий клон: `C:\Users\user\Desktop\opencode\.backups-repo`.
 
 **Сторона сервера** — `tools/backup_server.sh`, задеплоен в
 `/opt/mentor/tools/backup_server.sh` на VPS, cron `/etc/cron.d/backup-daily`
@@ -242,5 +245,47 @@ README.md           — этот файл
 - `server/env/*.enc` (openssl AES-256-CBC): `BACKUP_KEY=… openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_KEY -in mentor-bot.env.enc -out mentor-bot.env`
 
 **Уведомления:** после успешного бэкапа — «бэкап <дата> готов» в Telegram
-(chat_id 882251963). Сервер шлёт всегда; ПК шлёт только при реальных изменениях
-(с ПК к api.telegram.org нет сети — уведомление не приходит, ошибка пишется в лог).
+(chat_id 882251963). Сервер шлёт всегда (`NOTIFY=always` в cron); при заливке
+по флагу бота — `NOTIFY=changes`, т.е. только при реальных изменениях.
+ПК шлёт только при реальных изменениях (с ПК к api.telegram.org нет сети —
+уведомление не приходит, ошибка пишется в лог).
+
+## Синхронизация ПК ↔ сервер (SYNC.json)
+
+Файл-маркер `SYNC.json` в корне репозитория `backups` — единственный источник
+правды «есть ли новые данные». Формат:
+
+```json
+{"version":12,"updated":"2026-12-03T10:15:00+07:00","by":"pc","note":"pc backup 2026-12-03"}
+```
+
+**Правило экономии:** проверка = скачивание ОДНОГО файла (один raw-запрос к
+GitHub), никакого сканирования/сравнения базы. Версии совпали → выход без
+действий, одна строка в лог.
+
+- **ПК:** `tools/sync_check.ps1` запускается из `tools/backup_pc.ps1` отдельным
+  процессом ПЕРЕД каждой заливкой (т.е. при каждом обновлении плана): версия
+  в маркере новее `opencode\.sync-state.json` → `git fetch + reset --hard`
+  в клон `.backups-repo` (диффы), обновление состояния, добавление
+  НЕДОСТАЮЩИХ кейсов сервера в `massage-mentor-kb\knowledge\cases`
+  (только добавление — ПК является источником кейсов, ничего не перезаписываем).
+  После успешного бэкапа `backup_pc.ps1` инкрементирует версию (`by: pc`) и пушит;
+  локальное состояние обновляется, чтобы не тянуть свой push обратно.
+  Ручной запуск: `powershell -ExecutionPolicy Bypass -File tools\sync_check.ps1`.
+- **Сервер:** `tools/sync_check.sh` (задеплоен в `/opt/mentor/tools/`) + cron
+  `/etc/cron.d/sync-check` (каждые 15 мин, лог `/var/log/sync-check.log`,
+  ровно одна строка на проверку): один raw-запрос маркера → новее
+  `/opt/mentor/sync_state.json` → `git pull` диффов в `/opt/backups-repo` →
+  свежие кейсы из последнего `pc/` в `/opt/mentor/knowledge/cases`
+  (рабочая копия для бота; `КЛИЕНТЫ.md` берётся из свежайшего `pc/` —
+  рабочий стол ПК авторитет). Один лок-файл `/var/lock/backup-server.lock`
+  на обоих скриптах — cron не конфликтуют по git.
+- **Флаг бота:** после записи диалога `bot/bot.py` создаёт
+  `/opt/mentor/backup_pending.flag`; ближайший `sync_check.sh` (≤15 мин)
+  сначала заливает данные (`backup_server.sh` с `NOTIFY=changes` — без спама
+  в Telegram), снимает флаг, потом проверяет маркер.
+- **Состояние:** ПК — `C:\Users\user\Desktop\opencode\.sync-state.json`;
+  сервер — `/opt/mentor/sync_state.json` (обе стороны пишут его после
+  успешного push/pull, чтобы не породить лишних циклов).
+- Секреты (`GITHUB_TOKEN`) — только в `.env` / `/etc/mentor-backup.env`;
+  в маркер, логи и содержимое репозитория не попадают.

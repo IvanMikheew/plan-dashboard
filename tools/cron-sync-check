@@ -1,0 +1,1 @@
+*/15 * * * * root /opt/mentor/tools/sync_check.sh >> /var/log/sync-check.log 2>&1

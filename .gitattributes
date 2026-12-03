@@ -1,0 +1,5 @@
+# EOL по типу файла: bash на сервере требует LF, PowerShell на ПК — CRLF.
+# (В репо core.autocrlf=true — без этого .sh при checkout становились CRLF
+# и падали на VPS с `syntax error near unexpected token do\r`.)
+*.sh text eol=lf
+*.ps1 text eol=crlf
