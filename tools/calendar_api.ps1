@@ -9,9 +9,11 @@
      ICS» и запуск calendar_stats.ps1 (текущий ICS-парсинг) — ничего не ломается.
   2. Диапазон дат — как в calendar_stats: все даты CSV (или -From/-To).
   3. GET <URL>?from=yyyy-MM-dd&to=yyyy-MM-dd → JSON-массив
-     [{summary, start, end, allDay, marked}] (marked: new|old|null).
+     [{summary, start, end, allDay, marked}] (marked: new|old|null) плюс
+     задачи Google Tasks c kind:"task" (start = дедлайн, allDay:true,
+     status: needsAction|completed) — один запрос отдаёт оба типа.
      Для тестов URL может быть локальным файлом (.json / file://).
-  4. Считает по дням события с marked new/old (день — по start: UTC → +7,
+  4. Считает по дням события/задачи с marked new/old (день — по start: UTC → +7,
      Asia/Krasnoyarsk), обновляет CSV: колонки запись_старые/записи_новые
      перед «источник», «записи» = сумма, но только если > 0. Логика CSV
      повторяет calendar_stats.ps1 (файлы ведутся независимо).
@@ -142,6 +144,11 @@ if ($events.Count -gt 0) {
 }
 
 # --- 4. Подсчёт по дням (start: ISO UTC → +7 Asia/Krasnoyarsk) ---------------
+# События и задачи (kind=task) в одном массиве: считаем одинаково — по marked.
+$taskCount = 0
+foreach ($ev in $events) {
+  if ($ev.PSObject.Properties['kind'] -and "$($ev.kind)" -eq 'task') { $taskCount++ }
+}
 $perDay = @{}; $inRange = 0; $markedNew = 0; $markedOld = 0
 foreach ($ev in $events) {
   if (-not $ev.PSObject.Properties['start']) { continue }
@@ -169,7 +176,7 @@ foreach ($ev in $events) {
 }
 
 # --- 5. Вывод (без названий событий — там имена клиентов) --------------------
-Write-Host "API: событий получено $($events.Count), в диапазоне $From..$To — $inRange"
+Write-Host "API: событий $($events.Count - $taskCount), задач (kind=task) $taskCount, в диапазоне $From..$To — $inRange"
 Write-Host "С пометкой: новый — $markedNew, старый — $markedOld, всего помеченных — $($markedNew + $markedOld)"
 Write-Host ('{0,-12} {1,6} {2,6}' -f 'дата', 'старые', 'новые')
 foreach ($k in ($csvDates | Where-Object { $_ -ge $From -and $_ -le $To } | Sort-Object)) {

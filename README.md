@@ -66,8 +66,9 @@ N байт : ciphertext ‖ 16 байт auth-tag   (AES-256-GCM)
   edits — даты из `журнал-изменений.md`).
 - `tools/sync_avito.ps1` — шифрует CSV → `data/avito.enc` **тем же паролем** (`PLAN_PASSWORD`)
   и коммитит через GitHub API. Перед шифрованием запускает `tools/calendar_api.ps1`
-  (свежие записи из Google Calendar по пометкам «новый»/«старый» в событиях:
-  веб-API Apps Script — `CALENDAR_API_URL` в `.env`, см. `tools/apps_script_setup.md`;
+  (свежие записи из Google Calendar по пометкам «новый»/«старый» в событиях и
+  задач Google Tasks: веб-API Apps Script — `CALENDAR_API_URL` в `.env`, см.
+  `tools/apps_script_setup.md` (задачи — раздел «Задачи»);
   если URL не задан или запрос упал — автоматический фолбэк на ICS
   `CALENDAR_ICS_URL`, ошибка календаря не прерывает заливку).
   Флаг `-LocalOnly` — записать файл локально без коммита.
@@ -183,7 +184,8 @@ tools/crypt.js      — шифрование/расшифровка (Node, бе�
 tools/sync_plan.ps1 — автозаливка плана в репозиторий
 tools/sync_avito.ps1— автозаливка статистики Авито в репозиторий
 tools/calendar_stats.ps1 — записи из Google Calendar → колонки CSV (записи новые/старые), ICS-парсинг
-tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS
+tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS; сюда же приходят задачи Google Tasks (kind=task)
+tools/Code.gs          — код Apps Script (события календаря + задачи Tasks), копипаст в редактор Google
 tools/apps_script_setup.md — код Apps Script + инструкция по развёртыванию (секрет: URL)
 tests/harness.html    — приёмочные тесты дашборда v2 (браузерный harness)
 tests/fixture.js      — синтетические фикстуры (888/1 967, темп 103/нед)

@@ -7,13 +7,20 @@
 Формат ответа (GET `?from=yyyy-MM-dd&to=yyyy-MM-dd`):
 
 ```json
-[{"summary":"...","start":"2026-11-16T08:30:00.000Z","end":"2026-11-16T09:30:00.000Z","allDay":false,"marked":"new"}]
+[
+ {"summary":"...","start":"2026-11-16T08:30:00.000Z","end":"2026-11-16T09:30:00.000Z","allDay":false,"marked":"new"},
+ {"summary":"задача","start":"2026-11-18T00:00:00.000Z","allDay":true,"marked":null,"kind":"task","status":"needsAction"}
+]
 ```
 
 - `start`/`end` — ISO-8601 в UTC; клиент переводит в Asia/Krasnoyarsk (UTC+7).
 - `marked` — `"new"` (в названии «новый/новая/новые»), `"old"` («старый/старая/старые»),
   иначе `null`. Регистр не важен; если слово «старый» и «новый» вместе — `"old"`
   (как в ICS-парсере).
+- **Задачи Google Tasks** — поля `kind:"task"` (поля `end` нет, `start` = дедлайн,
+  `allDay:true`, `status:"needsAction"|"completed"`). Задачи без дедлайна не
+  отдаются. Если Tasks API не включён/упал — в ответе только события (клиент
+  и залитка не ломаются).
 - Удалённые события Google не отдаёт. Отменённые вхождения повторяющихся событий
   CalendarApp обычно тоже не возвращает — **проверь вручную** на реальных данных
   (сверить счётчиков API и ICS за один период).
@@ -26,9 +33,11 @@
 
 ```javascript
 /**
- * calendar_api — события Google Calendar как JSON для plan-dashboard.
- * GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd
- * → [{summary, start, end, allDay, marked}]  (marked: "new" | "old" | null)
+ * calendar_api — события Google Calendar + задачи Google Tasks как JSON
+ * для plan-dashboard. GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd
+ * → [{summary, start, end, allDay, marked, kind?}]  (marked: "new" | "old" | null)
+ * Задачи: kind:"task", start = дедлайн (date), allDay:true, status:"needsAction"|"completed".
+ * Advanced Service «Tasks» (Сервисы → Tasks API); сбой Tasks не ломает события.
  * URL секретный (как ICS): не писать в отчёты/git/логи.
  * Развёртывание — см. пошаговую инструкцию ниже (apps_script_setup.md).
  */
@@ -50,16 +59,69 @@ function doGet(e) {
   var out = [];
   for (var i = 0; i < events.length; i++) {
     var ev = events[i];
-    var title = ev.getTitle() || '';
-    out.push({
-      summary: title,
-      start: utcIso_(ev.getStartTime()),
-      end: utcIso_(ev.getEndTime()),
-      allDay: ev.isAllDayEvent(),
-      marked: /стары/i.test(title) ? 'old' : (/новы/i.test(title) ? 'new' : null)
-    });
+    out.push(eventObj_(ev.getTitle(), utcIso_(ev.getStartTime()),
+      utcIso_(ev.getEndTime()), ev.isAllDayEvent()));
   }
+  // Задачи Google Tasks — отдельным куском: сбой сервиса не трогает события.
+  out = out.concat(tasks_(start, end));
   return json_(out);
+}
+
+function eventObj_(title, start, end, allDay) {
+  return {
+    summary: title || '',
+    start: start,
+    end: end,
+    allDay: allDay,
+    marked: mark_(title)
+  };
+}
+
+function mark_(title) {
+  var t = title || '';
+  return /стары/i.test(t) ? 'old' : (/новы/i.test(t) ? 'new' : null);
+}
+
+// Задачи из всех списков Tasks (Advanced Service «Tasks»).
+// Только с дедлайнами в [start, end); без дедлайна — не включаем.
+function tasks_(start, end) {
+  var res = [];
+  try {
+    var lists = Tasks.Tasklists.list().items || [];
+    for (var li = 0; li < lists.length; li++) {
+      var token = '';
+      for (var pg = 0; pg < 10; pg++) {          // защита от бесконечной пагинации
+        var opt = {
+          showCompleted: true,
+          dueMin: start.toISOString(),
+          dueMax: end.toISOString(),
+          maxResults: 100
+        };
+        if (token) opt.pageToken = token;
+        var r = Tasks.Tasks.list(lists[li].id, opt);
+        var items = r.items || [];
+        for (var i = 0; i < items.length; i++) {
+          var t = items[i];
+          if (!t.due || t.deleted) continue;      // без дедлайна — не включаем
+          var d = new Date(t.due);
+          if (isNaN(d.getTime()) || d < start || d >= end) continue;
+          res.push({
+            summary: t.title || '',
+            start: utcIso_(d),
+            allDay: true,
+            marked: mark_(t.title),
+            kind: 'task',
+            status: t.status === 'completed' ? 'completed' : 'needsAction'
+          });
+        }
+        token = r.nextPageToken;
+        if (!token) break;
+      }
+    }
+  } catch (err) {
+    // Tasks API не включён / квота / ошибка — отдаём только события.
+  }
+  return res;
 }
 
 // Date → ISO-8601 UTC, независимо от часового пояса проекта скрипта
@@ -106,3 +168,26 @@ function json_(obj) {
   ICS-парсинг (`calendar_stats.ps1`), заливка не ломается.
 - Для локальных тестов вместо URL можно указать путь к JSON-файлу
   (или `file://...`) — клиент прочитает его без HTTP.
+
+## 4. Задачи (Google Tasks)
+
+События календаря и задачи Google Tasks отдаются **одним ответом** (задачи —
+с `kind:"task"`, см. формат выше); клиент `calendar_api.ps1` уже их понимает
+и показывает в логе отдельным счётчиком. Задачи без дедлайна в ответ не
+попадают; выполненные (`status:"completed"`) — попадают.
+
+Пререквизит (уже выполнен): в проекте Apps Script включён Advanced Service
+**Tasks API** (Сервисы → Tasks API → Добавить) — в коде используется
+`Tasks.Tasklists.list` / `Tasks.Tasks.list`.
+
+**2 шага после правки кода (URL не изменится):**
+
+1. **Вставить** код из раздела 1 целиком в `Code.gs` (Ctrl+A → вставка) → **Ctrl+S**.
+2. «**Развернуть**» справа вверху → «**Управление развёртываниями**» → карандаш ✏️
+   у действующего развёртывания → «Версия»: «**Новая**» → «**Развернуть**»
+   (это обновит версию; «Новое развёртывание» — только если URL нужен новый).
+
+Проверка: открыть `<URL>?from=2026-11-15&to=2026-11-24` — в JSON есть объекты
+с `"kind":"task"` (или их нет, если задач с дедлайнами в диапазоне нет).
+Если сервис Tasks вдруг отключили — ответ просто без задач, события и залитка
+работают как раньше.
