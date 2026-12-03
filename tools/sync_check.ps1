@@ -98,21 +98,25 @@ Pop-Location
 $stateJson = '{"version":' + $remoteV + ',"updated":"' + (Get-Date -Format o) + '","by":"pc"}'
 [IO.File]::WriteAllText($StateFile, $stateJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
-# --- 5) кейсы сервера, которых нет локально (только добавление) --------------
+# --- 5) кейсы, которых нет локально (только добавление, ничего не перезаписываем) ---
+# Источники: pc/knowledge/cases (ПК — авторитет) и server/knowledge/cases
+# (файлы, появившиеся на сервере). Обход всех дат от свежих, add-missing.
 $copied = 0
 if (Test-Path -LiteralPath $CasesDest) {
-  $latestCases = Get-ChildItem -LiteralPath $CloneDir -Directory |
+  $dateDirs = Get-ChildItem -LiteralPath $CloneDir -Directory |
     Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
-    Sort-Object Name |
-    ForEach-Object { Join-Path $_.FullName 'pc\knowledge\cases' } |
-    Where-Object { Test-Path -LiteralPath $_ } |
-    Select-Object -Last 1
-  if ($latestCases) {
-    foreach ($f in Get-ChildItem -LiteralPath $latestCases -File -Filter '*.md') {
-      $dst = Join-Path $CasesDest $f.Name
-      if (-not (Test-Path -LiteralPath $dst)) {
-        Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
-        $copied++
+    Sort-Object Name -Descending
+  foreach ($dd in $dateDirs) {
+    foreach ($sub in @('pc\knowledge\cases', 'server\knowledge\cases')) {
+      $src = Join-Path $dd.FullName $sub
+      if (Test-Path -LiteralPath $src) {
+        foreach ($f in Get-ChildItem -LiteralPath $src -File -Filter '*.md') {
+          $dst = Join-Path $CasesDest $f.Name
+          if (-not (Test-Path -LiteralPath $dst)) {
+            Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+            $copied++
+          }
+        }
       }
     }
   }

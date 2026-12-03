@@ -62,6 +62,13 @@ for i in 1 2; do
     cp -a /opt/mentor/bot/memory/. "$STAGE/memory/"
   fi
 
+  # кейсы: рабочая копия knowledge/cases (в т.ч. файлы, появившиеся на сервере —
+  # ПК подтягивает их как «недостающие» через sync_check.ps1)
+  if [ -d /opt/mentor/knowledge/cases ]; then
+    mkdir -p "$STAGE/knowledge/cases"
+    cp -a /opt/mentor/knowledge/cases/. "$STAGE/knowledge/cases/"
+  fi
+
   # конфиги сервисов БЕЗ секретов
   for f in /etc/caddy/Caddyfile \
            /etc/systemd/system/mentor.service \
