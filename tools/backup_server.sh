@@ -69,6 +69,13 @@ for i in 1 2; do
     cp -a /opt/mentor/knowledge/cases/. "$STAGE/knowledge/cases/"
   fi
 
+  # дампы БД клиентов (clients-api/data/backups, ротация 7 дней на сервере) —
+  # уезжают на ПК, sync_check.ps1 копирует их в бэкап-каталог владельца
+  if [ -d /opt/mentor/clients-api/data/backups ]; then
+    mkdir -p "$STAGE/clients-db"
+    cp -a /opt/mentor/clients-api/data/backups/. "$STAGE/clients-db/"
+  fi
+
   # конфиги сервисов БЕЗ секретов
   for f in /etc/caddy/Caddyfile \
            /etc/systemd/system/mentor.service \
@@ -76,14 +83,17 @@ for i in 1 2; do
            /etc/systemd/system/mentor-rag.service \
            /etc/cron.d/mentor-daily \
            /etc/cron.d/backup-daily \
-           /etc/cron.d/sync-check; do
+           /etc/cron.d/sync-check \
+           /etc/cron.d/clients-db-backup \
+           /etc/systemd/system/mentor-clients-api.service; do
     if [ -f "$f" ]; then
       cp -a "$f" "$STAGE/configs/$(basename "$f")"
     fi
   done
 
   # env-файлы — зашифрованными (пароль шифрования = BACKUP_KEY)
-  for f in /etc/mentor-bot.env /etc/mentor/opencode.env /etc/mentor-backup.env; do
+  for f in /etc/mentor-bot.env /etc/mentor/opencode.env /etc/mentor-backup.env \
+           /etc/mentor-clients-api.env; do
     if [ -f "$f" ]; then
       openssl enc -aes-256-cbc -salt -pbkdf2 -pass env:BACKUP_KEY \
         -in "$f" -out "$STAGE/env/$(basename "$f").enc"

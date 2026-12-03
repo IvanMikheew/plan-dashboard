@@ -28,7 +28,8 @@ param(
   [string]$Repo      = 'IvanMikheew/backups',
   [string]$CloneDir  = 'C:\Users\user\Desktop\opencode\.backups-repo',
   [string]$StateFile = 'C:\Users\user\Desktop\opencode\.sync-state.json',
-  [string]$CasesDest = 'C:\Users\user\Desktop\opencode\massage-mentor-kb\knowledge\cases'
+  [string]$CasesDest = 'C:\Users\user\Desktop\opencode\massage-mentor-kb\knowledge\cases',
+  [string]$ClientsDbDest = 'C:\Users\user\Desktop\opencode\бэкапы\клиенты'
 )
 $ErrorActionPreference = 'Stop'
 $env:GIT_TERMINAL_PROMPT = '0'
@@ -123,5 +124,28 @@ if (Test-Path -LiteralPath $CasesDest) {
 }
 $extra = ''
 if ($copied -gt 0) { $extra = ", кейсов добавлено: $copied" }
+
+# --- 6) дампы БД клиентов (server/clients-db) → на ПК --------------------------
+# add-missing по имени файла (clients-ГГГГММДД.db уникальны, ничего не перетираем)
+$dbCopied = 0
+if (-not (Test-Path -LiteralPath $ClientsDbDest)) {
+  New-Item -ItemType Directory -Path $ClientsDbDest -Force | Out-Null
+}
+$dateDirs2 = Get-ChildItem -LiteralPath $CloneDir -Directory |
+  Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
+  Sort-Object Name -Descending
+foreach ($dd in $dateDirs2) {
+  $src = Join-Path $dd.FullName 'server\clients-db'
+  if (Test-Path -LiteralPath $src) {
+    foreach ($f in Get-ChildItem -LiteralPath $src -File -Filter '*.db') {
+      $dst = Join-Path $ClientsDbDest $f.Name
+      if (-not (Test-Path -LiteralPath $dst)) {
+        Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+        $dbCopied++
+      }
+    }
+  }
+}
+if ($dbCopied -gt 0) { $extra += ", дампов клиентов добавлено: $dbCopied" }
 Write-Host "SYNC: обновлено v$localV -> v$remoteV (pull ok$extra)"
 exit 0
