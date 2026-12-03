@@ -230,6 +230,9 @@ README.md           — этот файл
 (17:00 MSK = 21:00 по Красноярску). Что пушит: `server/memory/` (память бота и
 диалоги), `server/knowledge/cases/` (рабочая копия кейсов — в т.ч. файлы,
 появившиеся на сервере; ПК подтягивает их как «недостающие»),
+`server/clients-db/` (дампы БД клиентов `clients-api/data/backups/clients-<дата>.db`,
+ежедневный `sqlite3 .backup` в 16:45 MSK — за 15 мин до заливки, ротация 7 дней;
+ПК забирает их в `бэкапы\клиенты\` через `tools/sync_check.ps1`),
 `server/configs/` (Caddyfile, systemd-юниты, cron — без секретов),
 `server/env/*.enc` (env-файлы сервера, зашифрованные openssl). Клон:
 `/opt/backups-repo`. Перед push — fetch/reset, чтобы не конфликтовать с ПК.
