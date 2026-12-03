@@ -3,3 +3,5 @@
 # и падали на VPS с `syntax error near unexpected token do\r`.)
 *.sh text eol=lf
 *.ps1 text eol=crlf
+# cron-файлы (deploy на VPS через scp): Debian cron команду с \r ломает
+tools/cron-* text eol=lf
