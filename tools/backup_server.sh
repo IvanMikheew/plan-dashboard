@@ -76,6 +76,21 @@ for i in 1 2; do
     cp -a /opt/mentor/clients-api/data/backups/. "$STAGE/clients-db/"
   fi
 
+  # данные фичи «заметки/трекер/канал менеджера» (ТЗ tz-bot-notes §6.1):
+  # копилка, трекер, состояние канала и исходящие менеджеру — на ПК для
+  # просмотра/бэкапа; from-manager НЕ копируем (источник — ПК, pc/)
+  if [ -d /opt/mentor/bot/data ]; then
+    mkdir -p "$STAGE/bot-data/to-manager"
+    for f in notes.jsonl tracker.json mgr_state.json; do
+      if [ -f "/opt/mentor/bot/data/$f" ]; then
+        cp -a "/opt/mentor/bot/data/$f" "$STAGE/bot-data/"
+      fi
+    done
+    if [ -d /opt/mentor/bot/data/to-manager ]; then
+      cp -a /opt/mentor/bot/data/to-manager/. "$STAGE/bot-data/to-manager/" 2>/dev/null || true
+    fi
+  fi
+
   # конфиги сервисов БЕЗ секретов
   for f in /etc/caddy/Caddyfile \
            /etc/systemd/system/mentor.service \

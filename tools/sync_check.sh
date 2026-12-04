@@ -47,6 +47,24 @@ copy_cases() {
   fi
 }
 
+# ответы менеджера из pc/from-manager/ → боту (ТЗ tz-bot-notes §6.1).
+# add-missing по имени файла: bot/data/from-manager принадлежит боту,
+# уже доставленные файлы не перезаписываем и не удаляем.
+copy_from_manager() {
+  local latest
+  latest=$(ls -d "$REPO_DIR"/*/pc/from-manager 2>/dev/null | sort | tail -1)
+  [ -n "$latest" ] || return 0
+  mkdir -p /opt/mentor/bot/data/from-manager
+  for f in "$latest"/*.md; do
+    [ -f "$f" ] || continue
+    local base
+    base=$(basename "$f")
+    if [ ! -e "/opt/mentor/bot/data/from-manager/$base" ]; then
+      cp -f "$f" "/opt/mentor/bot/data/from-manager/$base"
+    fi
+  done
+}
+
 # --- 0) свои данные к заливке? (бот записал диалог → флаг) -------------------
 NEEDS_COPY=0
 if [ -f "$FLAG" ]; then
@@ -73,6 +91,7 @@ if [ -f "$STATE" ]; then LOCAL=$(json_ver "$STATE"); LOCAL=${LOCAL:-0}; fi
 # --- 2) совпало → выходим, ничего не делая ------------------------------------
 if [ "$REMOTE" -le "$LOCAL" ]; then
   if [ "$NEEDS_COPY" = 1 ]; then copy_cases; fi
+  copy_from_manager
   echo "$(TS) без изменений (v$REMOTE)"
   exit 0
 fi
@@ -91,5 +110,6 @@ fi
 printf '{"version":%d,"updated":"%s","by":"server"}\n' "$REMOTE" \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE"
 copy_cases
+copy_from_manager
 echo "$(TS) обновлено v$LOCAL -> v$REMOTE: pull ok"
 exit 0

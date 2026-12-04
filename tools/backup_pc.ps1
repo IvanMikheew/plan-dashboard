@@ -143,6 +143,17 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
     Copy-Item -LiteralPath $botMemSrc -Destination (Join-Path $stage 'bot-memory') -Recurse -Force
   }
 
+  # ответы менеджера боту (ТЗ tz-bot-notes §6.1): инбокс -> pc/from-manager.
+  # Файлы менеджера уникальны и бот их не переписывает — копия без потерь;
+  # инбокс остаётся рабочим каталогом менеджера (add-missing при pull).
+  $mgrFrom = Join-Path $Desktop 'opencode\бот-менеджер\from-manager'
+  if (Test-Path -LiteralPath $mgrFrom) {
+    $dstFrom = Join-Path $stage 'from-manager'
+    New-Item -ItemType Directory -Path $dstFrom -Force | Out-Null
+    Get-ChildItem -LiteralPath $mgrFrom -File -Filter '*.md' |
+      Copy-Item -Destination $dstFrom -Force
+  }
+
   # .env — зашифрованным (crypt.js, пароль шифрования = BACKUP_KEY)
   $oldPw = $env:PLAN_PASSWORD
   $env:PLAN_PASSWORD = $env:BACKUP_KEY

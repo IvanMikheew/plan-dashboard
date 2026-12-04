@@ -29,7 +29,8 @@ param(
   [string]$CloneDir  = 'C:\Users\user\Desktop\opencode\.backups-repo',
   [string]$StateFile = 'C:\Users\user\Desktop\opencode\.sync-state.json',
   [string]$CasesDest = 'C:\Users\user\Desktop\opencode\massage-mentor-kb\knowledge\cases',
-  [string]$ClientsDbDest = 'C:\Users\user\Desktop\opencode\бэкапы\клиенты'
+  [string]$ClientsDbDest = 'C:\Users\user\Desktop\opencode\бэкапы\клиенты',
+  [string]$MgrInbox  = 'C:\Users\user\Desktop\opencode\бот-менеджер'
 )
 $ErrorActionPreference = 'Stop'
 $env:GIT_TERMINAL_PROMPT = '0'
@@ -147,5 +148,42 @@ foreach ($dd in $dateDirs2) {
   }
 }
 if ($dbCopied -gt 0) { $extra += ", дампов клиентов добавлено: $dbCopied" }
+
+# --- 7) входящие менеджера: server/bot-data (to-manager + копилка) -> на ПК ---
+# add-missing по имени: to-manager/ менеджер правит только по статусу (свой
+# рабочий файл в инбоксе), копилка notes.jsonl/tracker.json — обзорные копии
+# (свежий pull перезаписывает их на ПК всегда: бот — источник).
+$mgrCopied = 0
+if (-not (Test-Path -LiteralPath $MgrInbox)) {
+  New-Item -ItemType Directory -Path $MgrInbox -Force | Out-Null
+}
+$dateDirs3 = Get-ChildItem -LiteralPath $CloneDir -Directory |
+  Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
+  Sort-Object Name -Descending
+foreach ($dd in $dateDirs3) {
+  $src = Join-Path $dd.FullName 'server\bot-data'
+  if (Test-Path -LiteralPath $src) {
+    foreach ($f in Get-ChildItem -LiteralPath $src -File) {
+      if ($f.Name -in @('notes.jsonl', 'tracker.json', 'mgr_state.json')) {
+        Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $MgrInbox $f.Name) -Force
+      }
+    }
+    $tm = Join-Path $src 'to-manager'
+    if (Test-Path -LiteralPath $tm) {
+      $dest = Join-Path $MgrInbox 'to-manager'
+      if (-not (Test-Path -LiteralPath $dest)) {
+        New-Item -ItemType Directory -Path $dest -Force | Out-Null
+      }
+      foreach ($f in Get-ChildItem -LiteralPath $tm -File -Filter '*.md') {
+        $dst = Join-Path $dest $f.Name
+        if (-not (Test-Path -LiteralPath $dst)) {
+          Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+          $mgrCopied++
+        }
+      }
+    }
+  }
+}
+if ($mgrCopied -gt 0) { $extra += ", входящих менеджера добавлено: $mgrCopied" }
 Write-Host "SYNC: обновлено v$localV -> v$remoteV (pull ok$extra)"
 exit 0
