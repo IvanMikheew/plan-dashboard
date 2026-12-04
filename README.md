@@ -246,17 +246,20 @@ README.md           — этот файл
 
 **Переменные окружения** (имена, значения — только в `.env`):
 `GITHUB_TOKEN`, `BACKUP_KEY` (пароль шифрования бэкапов; владелец может сменить),
-`TELEGRAM_BOT_TOKEN` — для уведомлений; `CHAT_ID` задан в `/etc/mentor-backup.env`.
+`TELEGRAM_BOT_TOKEN` — для уведомлений; `CHAT_ID` (устарел, см. уведомления)
+и `TELEGRAM_SYSTEM_CHAT_ID` — в `/etc/mentor-backup.env`.
 
 **Расшифровка при восстановлении:**
 - `pc/env.enc` (формат crypt.js, AES-256-GCM): `PLAN_PASSWORD=<BACKUP_KEY> node tools/crypt.js decrypt --in env.enc --out env.restored`
 - `server/env/*.enc` (openssl AES-256-CBC): `BACKUP_KEY=… openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_KEY -in mentor-bot.env.enc -out mentor-bot.env`
 
-**Уведомления:** после успешного бэкапа — «бэкап <дата> готов» в Telegram
-(chat_id 882251963). Сервер шлёт всегда (`NOTIFY=always` в cron); при заливке
-по флагу бота — `NOTIFY=changes`, т.е. только при реальных изменениях.
-ПК шлёт только при реальных изменениях (с ПК к api.telegram.org нет сети —
-уведомление не приходит, ошибка пишется в лог).
+**Уведомления** (решение владельца 04.12): после успешного бэкапа —
+«бэкап <дата> готов» в **системный канал** `TELEGRAM_SYSTEM_CHAT_ID`
+(«Система»), **не** в основной чат бота. Без переменной — уведомление пишется
+в лог (echo/Write-Host), в чат не шлётся. Сервер шлёт всегда (`NOTIFY=always`
+в cron); при заливке по флагу бота — `NOTIFY=changes`, т.е. только при
+реальных изменениях. ПК шлёт только при реальных изменениях (с ПК к
+api.telegram.org нет сети — уведомление не приходит, ошибка пишется в лог).
 
 ## Синхронизация ПК ↔ сервер (SYNC.json)
 

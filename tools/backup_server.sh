@@ -163,17 +163,19 @@ echo "OK: бэкап $DATE сервера запушен ($DATE/server/)"
 # --- уведомление в Telegram (best-effort, токен не попадает в ps/лог) --------
 # NOTIFY=always (cron по умолчанию) — всегда; NOTIFY=changes — только при
 # реальных изменениях (так шлёт sync_check.sh после флага бота, без спама).
+# Решение владельца 04.12: уведомление уходит в СИСТЕМНЫЙ канал
+# TELEGRAM_SYSTEM_CHAT_ID, а не в основной чат; без канала — в лог (этот echo).
 if [ "${NOTIFY:-always}" != "always" ] && [ "${CHANGED:-0}" != 1 ]; then
   echo "Telegram: изменений не было — уведомление пропущено"
-elif [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${CHAT_ID:-}" ]; then
+elif [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_SYSTEM_CHAT_ID:-}" ]; then
   if curl -sS -m 20 -K - <<EOF >/tmp/backup_tg_resp.json
 url = "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
 header = "Content-Type: application/json"
-data = "{\"chat_id\":${CHAT_ID},\"text\":\"бэкап ${DATE} готов (сервер)\"}"
+data = "{\"chat_id\":${TELEGRAM_SYSTEM_CHAT_ID},\"text\":\"бэкап ${DATE} готов (сервер)\"}"
 EOF
   then
     if grep -q '"ok":true' /tmp/backup_tg_resp.json; then
-      echo "Telegram: уведомление отправлено"
+      echo "Telegram: уведомление отправлено в системный канал"
     else
       echo "Telegram: API ответил не ok: $(head -c 300 /tmp/backup_tg_resp.json)"
     fi
@@ -182,6 +184,6 @@ EOF
   fi
   rm -f /tmp/backup_tg_resp.json
 else
-  echo "Telegram: TELEGRAM_BOT_TOKEN/CHAT_ID не заданы — пропуск"
+  echo "Telegram: TELEGRAM_SYSTEM_CHAT_ID не задан — уведомление в лог: бэкап ${DATE} готов (сервер)"
 fi
 exit 0

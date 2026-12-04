@@ -37,7 +37,6 @@ param(
   [string]$ReportsDir = 'C:\Users\user\Desktop\opencode\отчёты',
   [string]$MemoryDir  = 'C:\Users\user\.config\opencode\agents\memory',
   [string]$StateFile  = 'C:\Users\user\Desktop\opencode\.sync-state.json',
-  [string]$ChatId     = '882251963',
   [switch]$NoTelegram
 )
 $ErrorActionPreference = 'Stop'
@@ -209,17 +208,21 @@ if ($committed -and $ver -gt 0) {
 Write-Host "OK: бэкап $Date запушен в $Repo ($Date/pc/)" -ForegroundColor Green
 
 # --- 4. Уведомление в Telegram (только если были реальные изменения) --------
-if ($committed -and -not $NoTelegram -and $env:TELEGRAM_BOT_TOKEN) {
+# Решение владельца 04.12: служебные уведомления НЕ идут в основной чат —
+# только системный канал TELEGRAM_SYSTEM_CHAT_ID; без него — в лог (Write-Host).
+if ($committed -and -not $NoTelegram -and $env:TELEGRAM_BOT_TOKEN -and $env:TELEGRAM_SYSTEM_CHAT_ID) {
   try {
-    $body = @{ chat_id = $ChatId; text = "бэкап $Date готов (ПК)" } | ConvertTo-Json
+    $body = @{ chat_id = [int]$env:TELEGRAM_SYSTEM_CHAT_ID; text = "бэкап $Date готов (ПК)" } | ConvertTo-Json
     $uri = 'https://api.telegram.org/bot' + $env:TELEGRAM_BOT_TOKEN + '/sendMessage'
     $r = Invoke-RestMethod -Uri $uri -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 20
-    if ($r.ok) { Write-Host 'Telegram: уведомление отправлено' }
+    if ($r.ok) { Write-Host 'Telegram: уведомление отправлено в системный канал' }
     else       { Write-Host 'Telegram: API ответил ok=false' -ForegroundColor Yellow }
   } catch {
     $msg = $_.Exception.Message -replace 'bot\d+:[A-Za-z0-9_-]+', 'bot***'
     Write-Host "Telegram: уведомление НЕ отправлено — $msg" -ForegroundColor Yellow
   }
+} elseif ($committed -and -not $NoTelegram -and -not $env:TELEGRAM_SYSTEM_CHAT_ID) {
+  Write-Host "Telegram: TELEGRAM_SYSTEM_CHAT_ID не задан — уведомление в лог: бэкап $Date готов (ПК)"
 } elseif (-not $committed) {
   Write-Host 'Telegram: изменений не было — уведомление не шлём'
 }
