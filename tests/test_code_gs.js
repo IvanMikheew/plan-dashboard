@@ -1,9 +1,12 @@
 /**
- * Юнит-тест tools/Code.gs (doGet + doPost) на заглушках Google-сервисов.
- * Запуск: node tests/test_code_gs.js
- * Критерии: создание события/серии, валидация полей, токен, ошибки календаря,
- * регресс чтения (события + задачи + debug), синтаксис Code.gs, синхронность
- * кода с блоком в apps_script_setup.md, BOM у calendar_write.ps1.
+ * Юнит-тест tools/Code.gs (doGet + doPost: create/update/delete) на заглушках
+ * Google-сервисов. Запуск: node tests/test_code_gs.js
+ * Критерии: создание/серии (регресс), валидация, токен, ошибки календаря,
+ * обновление (только переданные поля, валидация до календаря), удаление
+ * (по id и по точному тройнику, отказ при 0/>1, без массового удаления),
+ * идентификация (F8), регресс чтения (id у событий, задачи без id, debug),
+ * синхронность кода с apps_script_setup.md, паритет с живым исходником clasp,
+ * BOM у calendar_write.ps1.
  */
 'use strict';
 const fs = require('fs');
@@ -14,6 +17,7 @@ const root = path.join(__dirname, '..');
 const gsPath = path.join(root, 'tools', 'Code.gs');
 const mdPath = path.join(root, 'tools', 'apps_script_setup.md');
 const ps1Path = path.join(root, 'tools', 'calendar_write.ps1');
+const livePath = path.join(root, 'tools', 'apps-script', 'Без названия.js');
 const PLACEHOLDER = 'ВСТАВЬТЕ_СЕКРЕТНЫЙ_ТОКЕН';
 const TOKEN = 'unit-secret-1';
 
@@ -27,7 +31,7 @@ function eq(actual, expected, name) {
 }
 
 const code = fs.readFileSync(gsPath, 'utf8').replace(/^\uFEFF/, '');
-ok(code.indexOf('var WRITE_TOKEN = \'' + PLACEHOLDER + '\';') >= 0, 'заглушка WRITE_TOKEN в Code.gs');
+ok(code.indexOf("var WRITE_TOKEN = '" + PLACEHOLDER + "';") >= 0, 'заглушка WRITE_TOKEN в Code.gs');
 
 // ---------- заглушки Google-сервисов ----------
 function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -54,34 +58,58 @@ function loadSandbox(writeToken) {
       "var WRITE_TOKEN = '" + writeToken + "';");
   }
   const created = [];
-  const env = { createThrows: null };
-  function mkEv(title, s, e, allDay) {
-    return {
-      getTitle: () => title,
-      getStartTime: () => new Date(s),
-      getEndTime: () => new Date(e),
-      isAllDayEvent: () => allDay
+  const store = [];
+  const env = { createThrows: null, getThrows: null };
+  function mkEv(id, title, s, e, allDay) {
+    const ev = {
+      kind: 'event', id, title, start: new Date(s), end: new Date(e), allDay: !!allDay, deleted: false,
+      getId: () => ev.id,
+      getTitle: () => ev.title,
+      getStartTime: () => ev.start,
+      getEndTime: () => ev.end,
+      isAllDayEvent: () => ev.allDay,
+      setTitle: (t) => { ev.title = t; },
+      setTime: (s2, e2) => { ev.start = new Date(s2); ev.end = new Date(e2); },
+      deleteEvent: () => { ev.deleted = true; }
     };
+    return ev;
   }
+  // стартовые события (для doGet-регресса и идентификации)
+  store.push(mkEv('ev1', 'Маша, массаж 15:30', '2026-12-01T08:30:00Z', '2026-12-01T09:30:00Z', false));
+  store.push(mkEv('ev2', 'Новый клиент', '2026-12-02T10:00:00Z', '2026-12-02T11:00:00Z', false));
   const calendar = {
-    getEvents() {
-      return [
-        mkEv('Маша, массаж 15:30', '2026-12-01T08:30:00Z', '2026-12-01T09:30:00Z', false),
-        mkEv('Новый клиент', '2026-12-02T10:00:00Z', '2026-12-02T11:00:00Z', false)
-      ];
+    getEvents(start, end) {
+      if (env.getThrows) throw env.getThrows;
+      const s = new Date(start).getTime(), e = new Date(end).getTime();
+      return store.filter((ev) => !ev.deleted && ev.start.getTime() < e && ev.end.getTime() > s);
+    },
+    getEventById(id) {
+      if (env.getThrows) throw env.getThrows;
+      // «призрак» удалённого события: getEventById отдаёт объект, deleteEvent бросает
+      if (env.ghostId && id === env.ghostId) {
+        return {
+          getId: () => id,
+          getTitle: () => 'псевдо-событие',
+          deleteEvent: () => { throw new Error('Мероприятие не существует или удалено.'); }
+        };
+      }
+      return store.find((ev) => !ev.deleted && ev.id === id) || null;
     },
     createEvent(title, s, e) {
       if (env.createThrows) throw env.createThrows;
       const id = 'ev-' + (created.length + 1);
-      const ev = { kind: 'event', title, start: s, end: e, getId: () => id };
+      const ev = mkEv(id, title, s, e, false);
       created.push(ev);
+      store.push(ev);
       return ev;
     },
     createEventSeries(title, s, e, rule) {
       if (env.createThrows) throw env.createThrows;
       const id = 'ser-' + (created.length + 1);
-      const se = { kind: 'series', title, start: s, end: e, rule, getId: () => id };
+      const se = mkEv(id, title, s, e, false);
+      se.kind = 'series'; se.rule = rule;
       created.push(se);
+      store.push(se);
       return se;
     }
   };
@@ -114,7 +142,7 @@ function loadSandbox(writeToken) {
   };
   vm.createContext(sandbox);
   vm.runInContext(src, sandbox, { filename: 'Code.gs' }); // здесь же — проверка синтаксиса
-  return { sb: sandbox, created, env };
+  return { sb: sandbox, created, store, env };
 }
 
 function post(entry, token, body) {
@@ -126,6 +154,10 @@ function postRaw(entry, token, contents) {
   const e = { parameter: token === null ? {} : { token }, postData: { contents } };
   return JSON.parse(entry.sb.doPost(e).body);
 }
+function get(entry, from, to) {
+  return JSON.parse(entry.sb.doGet({ parameter: { from, to } }).body);
+}
+const alive = (t) => t.store.filter((ev) => !ev.deleted);
 
 // ---------- doPost: токен и конфигурация ----------
 const ph = loadSandbox(null); // заглушка на месте — запись должна быть запрещена
@@ -157,7 +189,7 @@ eq(t.sb.WRITE_TOKEN, TOKEN, 'подстановка токена в sandbox');
   ok(/тело не JSON/.test(r.error), 'битый JSON: текст');
 }
 
-// ---------- doPost: валидация ----------
+// ---------- doPost: валидация create ----------
 function bad(body, re, name) {
   const r = post(t, TOKEN, body);
   eq(r.ok, false, name + ': ok=false');
@@ -181,7 +213,7 @@ bad(Object.assign({}, base, { endDate: '2026-12-31' }), /daily:true/, 'endDate �
 bad(Object.assign({}, base, { daily: true, endDate: '2026-12-03' }), /раньше date/, 'endDate раньше date');
 bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 'битый endDate');
 
-// ---------- doPost: успешное создание ----------
+// ---------- doPost: успешное создание (регресс) ----------
 {
   const n = t.created.length;
   const r = post(t, TOKEN, base);
@@ -216,18 +248,197 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
   ok(/ошибка календаря/.test(r.error) && /нет доступа/.test(r.error), 'календарь бросил: текст');
   t.env.createThrows = null;
 }
-
-// ---------- doGet: регресс чтения ----------
 {
-  const r = JSON.parse(t.sb.doGet({ parameter: { from: '2026-12-01', to: '2026-12-03' } }).body);
+  const r = post(t, TOKEN, Object.assign({}, base, { action: 'create' }));
+  eq(r.ok, true, 'action:"create" явно: ok=true');
+}
+
+// ---------- doPost: диспетчерация (нет «тихих» срабатываний — S2) ----------
+{
+  const n = alive(t).length;
+  const r = post(t, TOKEN, {});
+  eq(r.ok, false, 'пустое тело {}: ok=false (create без title)');
+  eq(alive(t).length, n, 'пустое тело {}: ничего не создано');
+}
+{
+  const n = alive(t).length;
+  const r = post(t, TOKEN, { action: 'delete' });
+  eq(r.ok, false, 'delete без цели: ok=false');
+  ok(/нужен id либо/.test(r.error), 'delete без цели: текст');
+  eq(alive(t).length, n, 'delete без цели: ничего не удалено');
+}
+{
+  const n = alive(t).length;
+  const r = post(t, TOKEN, { action: 'update' });
+  eq(r.ok, false, 'update без id и полей: ok=false');
+  ok(/нет полей/.test(r.error), 'update без id и полей: текст');
+  eq(alive(t).length, n, 'update без id и полей: ничего не изменено');
+}
+{
+  const r = post(t, TOKEN, { action: 'delete', date: '2026-12-06' });
+  eq(r.ok, false, 'delete по дате (S3): ok=false');
+  ok(/нужен id либо/.test(r.error), 'delete по дате (S3): текст');
+}
+{
+  const r = post(t, TOKEN, { action: 'upsert', id: 'ev1' });
+  eq(r.ok, false, 'неизвестное action: ok=false');
+  ok(/неизвестное action/.test(r.error), 'неизвестное action: текст');
+}
+{
+  const r = post(t, TOKEN, 'не JSON вообще'); // строка вместо объекта
+  eq(r.ok, false, 'тело-строка: ok=false');
+}
+
+// ---------- update: идентификация по id, только переданные поля ----------
+{
+  const ev = t.store.find((x) => x.id === 'ev1');
+  const start0 = ev.start.getTime(), end0 = ev.end.getTime(), title0 = ev.title;
+  // перенос времени (F3): одна только time → начало двигается, длительность цела
+  let r = post(t, TOKEN, { action: 'update', id: 'ev1', time: '15:30' });
+  eq(r.ok, true, 'update time: ok=true');
+  eq(r.id, 'ev1', 'update time: id в ответе');
+  eq(ev.start.getTime(), Date.parse('2026-12-01T15:30:00+07:00'), 'update time: start=15:30 +07');
+  eq(ev.end.getTime() - ev.start.getTime(), end0 - start0, 'update time: длительность сохранена');
+  eq(ev.title, title0, 'update time: название не тронуто');
+  // только название (F5): время не сдвинулось
+  r = post(t, TOKEN, { action: 'update', id: 'ev1', title: 'Маша, массаж 16:00' });
+  eq(r.ok, true, 'update title: ok=true');
+  eq(ev.title, 'Маша, массаж 16:00', 'update title: название сменилось');
+  eq(ev.start.getTime(), Date.parse('2026-12-01T15:30:00+07:00'), 'update title: время не изменилось');
+  // дата+время вместе
+  r = post(t, TOKEN, { action: 'update', id: 'ev1', date: '2026-12-02', time: '10:15' });
+  eq(r.ok, true, 'update date+time: ok=true');
+  eq(ev.start.getTime(), Date.parse('2026-12-02T10:15:00+07:00'), 'update date+time: новый start');
+  // только длительность: начало прежнее
+  const st = ev.start.getTime();
+  r = post(t, TOKEN, { action: 'update', id: 'ev1', durationMin: 45 });
+  eq(r.ok, true, 'update durationMin: ok=true');
+  eq(ev.start.getTime(), st, 'update durationMin: start прежний');
+  eq(ev.end.getTime() - ev.start.getTime(), 45 * 60000, 'update durationMin: end-start=45 мин');
+  // дата без времени: время берётся из текущего события (10:15)
+  r = post(t, TOKEN, { action: 'update', id: 'ev1', date: '2026-12-03' });
+  eq(r.ok, true, 'update date only: ok=true');
+  eq(ev.start.getTime(), Date.parse('2026-12-03T10:15:00+07:00'), 'update date only: время сохранено');
+}
+
+// ---------- update: валидация (до календаря, событие не меняется) ----------
+{
+  const ev = t.store.find((x) => x.id === 'ev1');
+  const snap = [ev.title, ev.start.getTime(), ev.end.getTime()];
+  const cases = [
+    [{ action: 'update', id: 'ev1', date: '2026-02-30' }, /date/, 'update: несуществующий день'],
+    [{ action: 'update', id: 'ev1', time: '25:00' }, /time/, 'update: час вне суток'],
+    [{ action: 'update', id: 'ev1', durationMin: 0 }, /durationMin/, 'update: durationMin=0'],
+    [{ action: 'update', id: 'ev1', durationMin: 90.5 }, /durationMin/, 'update: дробный durationMin'],
+    [{ action: 'update', id: 'ev1', title: '   ' }, /title/, 'update: пустой title'],
+    [{ action: 'update', id: 'ev1' }, /нет полей/, 'update: нет полей'],
+    [{ action: 'update', id: 'ev1', daily: true }, /нет полей/, 'update: только daily (не поле update)']
+  ];
+  for (const [body, re, name] of cases) {
+    const r = post(t, TOKEN, body);
+    eq(r.ok, false, name + ': ok=false');
+    ok(re.test(r.error || ''), name + ': текст «' + (r.error || '') + '»');
+  }
+  eq([ev.title, ev.start.getTime(), ev.end.getTime()].join('|'), snap.join('|'),
+    'update-ошибки: событие не изменилось');
+}
+{
+  const r = post(t, TOKEN, { action: 'update', id: 'nonexistent123', title: 'x' });
+  eq(r.ok, false, 'update: несуществующий id → ok=false');
+  ok(/id не найден/.test(r.error), 'update: несуществующий id → текст');
+}
+{
+  const e = { parameter: { token: 'wrong' }, postData: { contents: JSON.stringify({ action: 'update', id: 'ev1', title: 'x' }) } };
+  const r = JSON.parse(t.sb.doPost(e).body);
+  eq(r.ok, false, 'update: неверный токен → ok=false');
+  eq(r.error, 'неверный токен', 'update: неверный токен → текст');
+}
+{
+  const e = { parameter: { token: 'wrong' }, postData: { contents: JSON.stringify({ action: 'delete', id: 'ev1' }) } };
+  const r = JSON.parse(t.sb.doPost(e).body);
+  eq(r.ok, false, 'delete: неверный токен → ok=false');
+  eq(r.error, 'неверный токен', 'delete: неверный токен → текст');
+  ok(!t.store.find((x) => x.id === 'ev1').deleted, 'delete: неверный токен → событие цело');
+}
+
+// ---------- update: идентификация по точному тройнику (F8) ----------
+{
+  const n = t.created.length;
+  post(t, TOKEN, { title: 'тест-qa-юнит', date: '2026-12-10', time: '10:00', durationMin: 60 });
+  const ev = t.created[n];
+  // тройник + durationMin: тройник идентифицирует (значения те же), меняется durationMin
+  const r = post(t, TOKEN, { action: 'update', title: 'тест-qa-юнит', date: '2026-12-10', time: '10:00', durationMin: 90 });
+  eq(r.ok, true, 'update по тройнику (уникальному): ok=true');
+  eq(r.id, ev.id, 'update по тройнику: id найденного');
+  eq(ev.end.getTime() - ev.start.getTime(), 90 * 60000, 'update по тройнику: длительность 90');
+  // подстрока не матчит (F8.2)
+  const r2 = post(t, TOKEN, { action: 'update', title: 'тест-qa', date: '2026-12-10', time: '10:00', durationMin: 30 });
+  eq(r2.ok, false, 'update по подстроке: ok=false');
+  ok(/не найдено/.test(r2.error), 'update по подстроке: «не найдено»');
+  eq(ev.end.getTime() - ev.start.getTime(), 90 * 60000, 'update по подстроке: событие не тронуто');
+  // несуществующее имя/время (F8.4)
+  const r3 = post(t, TOKEN, { action: 'update', title: 'нет-такого-события', date: '2026-12-10', time: '10:00', durationMin: 30 });
+  eq(r3.ok, false, 'update: несуществующий тройник → ok=false');
+  ok(/не найдено/.test(r3.error), 'update: несуществующий тройник → «не найдено»');
+}
+
+// ---------- delete ----------
+{
+  const n = t.created.length;
+  post(t, TOKEN, { title: 'тест-qa-удалить', date: '2026-12-11', time: '09:00', durationMin: 30 });
+  const id = t.created[n].id;
+  let r = post(t, TOKEN, { action: 'delete', id });
+  eq(r.ok, true, 'delete по id: ok=true');
+  eq(r.id, id, 'delete по id: id в ответе');
+  ok(t.store.find((x) => x.id === id).deleted, 'delete по id: событие удалено');
+  // повторное удаление (F7)
+  r = post(t, TOKEN, { action: 'delete', id });
+  eq(r.ok, false, 'повторный delete: ok=false');
+  ok(/не найдено/.test(r.error), 'повторный delete: «не найдено»');
+  // несуществующий id (E2)
+  r = post(t, TOKEN, { action: 'delete', id: 'nonexistent123' });
+  eq(r.ok, false, 'delete: несуществующий id → ok=false');
+  ok(/id не найден/.test(r.error), 'delete: несуществующий id → текст');
+}
+{
+  // неоднозначность (F8.3): два одинаковых → отказ с числом, оба живы; далее каждый по id
+  const n = t.created.length;
+  post(t, TOKEN, { title: 'тест-qa-дубль', date: '2026-12-12', time: '11:00', durationMin: 60 });
+  post(t, TOKEN, { title: 'тест-qa-дубль', date: '2026-12-12', time: '11:00', durationMin: 60 });
+  const a = t.created[n], b = t.created[n + 1];
+  const r = post(t, TOKEN, { action: 'delete', title: 'тест-qa-дубль', date: '2026-12-12', time: '11:00' });
+  eq(r.ok, false, 'delete неоднозначный: ok=false');
+  ok(/найдено 2/.test(r.error) && /id/.test(r.error), 'delete неоднозначный: «найдено 2 … id»');
+  ok(!a.deleted && !b.deleted, 'delete неоднозначный: оба события живы');
+  eq(post(t, TOKEN, { action: 'delete', id: a.id }).ok, true, 'delete дубля 1 по id');
+  eq(post(t, TOKEN, { action: 'delete', id: b.id }).ok, true, 'delete дубля 2 по id');
+  ok(a.deleted && b.deleted, 'оба дубля удалены по id (чистка)');
+}
+{
+  // удаление по подстроке не работает (F8.2): «Новый клиент» не ищется как «Новый»
+  const r = post(t, TOKEN, { action: 'delete', title: 'Новый', date: '2026-12-02', time: '10:00' });
+  eq(r.ok, false, 'delete по подстроке: ok=false');
+  ok(/не найдено/.test(r.error), 'delete по подстроке: «не найдено»');
+  ok(!t.store.find((x) => x.id === 'ev2').deleted, 'delete по подстроке: событие цело');
+}
+
+// ---------- doGet: регресс чтения (id добавлен, задачи без id) ----------
+{
+  const r = get(t, '2026-12-01', '2026-12-03');
   ok(Array.isArray(r), 'doGet: массив');
-  eq(r.length, 3, 'doGet: 2 события + 1 задача');
-  eq(r[0].summary, 'Маша, массаж 15:30', 'doGet: событие 1');
+  eq(r.length, 4, 'doGet: 2 события + 2 задачи (needsAction и completed)');
+  eq(r[0].summary, 'Маша, массаж 16:00', 'doGet: событие 1 (после update)');
+  eq(r[0].id, 'ev1', 'doGet: id у события');
   eq(r[0].marked, null, 'doGet: без пометки');
   eq(r[1].marked, 'new', 'doGet: пометка new');
+  eq(r[1].id, 'ev2', 'doGet: id у второго события');
   eq(r[2].kind, 'task', 'doGet: задача kind=task');
   eq(r[2].status, 'needsAction', 'doGet: статус needsAction');
   eq(r[2].allDay, true, 'doGet: задача allDay');
+  ok(!('id' in r[2]), 'doGet: у задачи НЕТ id (F8.1)');
+  eq(r[3].status, 'completed', 'doGet: выполненная задача status=completed');
+  ok(!('id' in r[3]), 'doGet: у выполненной задачи нет id');
+  eq(r[3].allDay, true, 'doGet: задача allDay');
 }
 {
   const r = JSON.parse(t.sb.doGet({ parameter: {} }).body);
@@ -241,6 +452,35 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
   eq(r.service, 'ok', 'doGet debug: service=ok');
   ok(Array.isArray(r.tasklists) && r.tasklists[0] && r.tasklists[0].id === 'L1', 'doGet debug: tasklists');
   eq(r.error, null, 'doGet debug: без ошибки');
+  ok(!('completedSkipped' in r), 'doGet debug: поля completedSkipped нет (паритет с живым кодом)');
+  eq(r.probe.items, 3, 'doGet debug: probe showCompleted=true (3 задачи, включая без дедлайна)');
+}
+{
+  // «призрак» удалённого события (живой кейс Google): getEventById → объект,
+  // deleteEvent бросает «Мероприятие не существует или удалено» → «не найдено» (F7)
+  t.env.ghostId = 'ghost-1';
+  const r = post(t, TOKEN, { action: 'delete', id: 'ghost-1' });
+  eq(r.ok, false, 'призрак: delete → ok=false');
+  ok(/не найдено/.test(r.error), 'призрак: «не найдено» (F7-ветка): ' + r.error);
+  t.env.ghostId = null;
+}
+{
+  // неудачные операции не меняют выдачу (аналог S4 на юните)
+  const before = JSON.stringify(get(t, '2026-12-01', '2026-12-12'));
+  post(t, TOKEN, { action: 'delete', id: 'nonexistent123' });
+  post(t, TOKEN, { action: 'update', id: 'nonexistent123', title: 'x' });
+  post(t, TOKEN, { action: 'delete', date: '2026-12-02' });
+  post(t, TOKEN, { action: 'update', id: 'ev2', date: '2026-02-30' });
+  const after = JSON.stringify(get(t, '2026-12-01', '2026-12-12'));
+  eq(after, before, 'неудачные операции: выдача до/после идентична');
+}
+{
+  // getEventById бросил (в Google так бывает у удалённых событий) → «не найдено»
+  t.env.getThrows = new Error('календарь недоступен');
+  const r = post(t, TOKEN, { action: 'update', id: 'ev1', title: 'x' });
+  eq(r.ok, false, 'update: getEventById бросил → ok=false');
+  ok(/не найдено/.test(r.error), 'update: броска getEventById трактуется как «не найдено» (F7-ветка): ' + r.error);
+  t.env.getThrows = null;
 }
 
 // ---------- синхронность с инструкцией и BOM ----------
@@ -256,10 +496,32 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
   ok(md.indexOf(PLACEHOLDER) >= 0, 'md: упомянута заглушка токена');
   ok(/## 5\. Запись событий/.test(md), 'md: есть раздел «5. Запись событий»');
   ok(md.indexOf('CALENDAR_API_TOKEN') >= 0, 'md: упомянут CALENDAR_API_TOKEN');
+  ok(/action.*update.*delete|`update`.*`delete`/s.test(md), 'md: описаны action update/delete (R5)');
+  ok(/-Action Update/.test(md) && /-Action Delete/.test(md), 'md: описан -Action в ps1 (R5)');
+  ok(/тест-qa/.test(md), 'md: правило тест-события (R5)');
 }
 {
   const b = fs.readFileSync(ps1Path);
   ok(b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF, 'calendar_write.ps1: UTF-8 BOM');
+}
+
+// ---------- живой исходник clasp: паритет с каноном (без токена в git) ----------
+{
+  ok(fs.existsSync(livePath), 'apps-script/Без названия.js существует');
+  const live = fs.readFileSync(livePath, 'utf8').replace(/^\uFEFF/, '');
+  const m = live.match(/var WRITE_TOKEN = '([^']*)';/);
+  ok(!!m, 'live: строка WRITE_TOKEN есть');
+  if (m) {
+    ok(m[1] !== PLACEHOLDER && m[1].length >= 16, 'live: токен реальный (не заглушка)');
+    const strip = (s) => s.replace(/var WRITE_TOKEN = '[^']*';/, "var WRITE_TOKEN = 'TOKEN';");
+    eq(strip(live).replace(/\r\n/g, '\n'), strip(code).replace(/\r\n/g, '\n'),
+      'live == Code.gs (кроме значения токена)');
+  }
+  for (const marker of ['action', 'update', 'delete', 'setTime', 'deleteEvent', 'getEventById']) {
+    ok(live.indexOf(marker) >= 0, 'F1 grep live: есть «' + marker + '»');
+  }
+  ok(fs.existsSync(path.join(root, 'tools', 'apps-script', '.clasp.json')), 'clasp: .clasp.json на месте');
+  ok(fs.existsSync(path.join(root, 'tools', 'apps-script', 'appsscript.json')), 'clasp: appsscript.json на месте');
 }
 
 console.log('PASS=' + pass + ' FAIL=' + fail);

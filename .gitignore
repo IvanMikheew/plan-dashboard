@@ -3,3 +3,12 @@ tests/last-report.json
 # синтетический .enc для теста расшифровки (генерируется make_test_enc.js)
 tests/test.enc
 tests/_fixture.json
+
+# clasp token (������� �� ���������)
+.clasprc.json
+**/.clasprc.json
+# живой исходник Apps Script: содержит РЕАЛЬНЫЙ WRITE_TOKEN — только локально
+tools/apps-script/Без названия.js
+# временные файлы и GET-снимки календаря (в названиях событий имена клиентов)
+tests/_tmp/
+tests/_calmove/

@@ -160,7 +160,101 @@ async function main() {
     eq(hits, before, name + ' без сетевых запросов');
   }
 
-  // 7. BOM
+  // 7. Update / Delete (идея №49)
+  {
+    // 7.1 Update: успех, тело с action и всеми переданными полями
+    const before = hits;
+    const r = await runPs(
+      ['-Action', 'Update', '-Id', 'mock-id-42', '-Title', 'Новое имя',
+        '-Date', '2026-12-06', '-Time', '15:30', '-DurationMin', '45'].concat(noenv),
+      envBase);
+    eq(r.code, 0, 'T10 update exit=0');
+    ok(/^OK: событие обновлено id=mock-id-42/m.test(r.out), 'T10 лог OK update: ' + r.out.trim());
+    eq(lines(r.out).length, 1, 'T10 лог = 1 строка');
+    ok(r.out.indexOf('Новое имя') < 0, 'T10 название не в логе');
+    ok(r.out.indexOf(TOKEN) < 0, 'T10 токен не в логе');
+    eq(hits, before + 1, 'T10 ровно 1 запрос');
+    let b = null;
+    try { b = JSON.parse(last.body); } catch (e) { /* noop */ }
+    ok(!!b, 'T10 тело JSON');
+    if (b) {
+      eq(b.action, 'update', 'T10 action=update');
+      eq(b.id, 'mock-id-42', 'T10 id');
+      eq(b.title, 'Новое имя', 'T10 title');
+      eq(b.date, '2026-12-06', 'T10 date');
+      eq(b.time, '15:30', 'T10 time');
+      eq(b.durationMin, 45, 'T10 durationMin');
+      ok(!('daily' in b), 'T10 daily не отправляется');
+      ok(!('endDate' in b), 'T10 endDate не отправляется');
+    }
+  }
+  {
+    // 7.2 Update частичный: только -Title → в теле только action/id/title
+    const r = await runPs(
+      ['-Action', 'Update', '-Id', 'mock-id-42', '-Title', 'Только имя'].concat(noenv), envBase);
+    eq(r.code, 0, 'T11 update только title: exit=0');
+    let b = null;
+    try { b = JSON.parse(last.body); } catch (e) { /* noop */ }
+    if (b) {
+      eq(Object.keys(b).sort().join(','), 'action,id,title', 'T11 тело = action,id,title');
+    } else { ok(false, 'T11 тело JSON'); }
+  }
+  {
+    // 7.3 Update частичный: только -Time → в теле только action/id/time
+    const r = await runPs(
+      ['-Action', 'Update', '-Id', 'mock-id-42', '-Time', '16:00'].concat(noenv), envBase);
+    eq(r.code, 0, 'T12 update только time: exit=0');
+    let b = null;
+    try { b = JSON.parse(last.body); } catch (e) { /* noop */ }
+    if (b) {
+      eq(Object.keys(b).sort().join(','), 'action,id,time', 'T12 тело = action,id,time');
+      ok(r.out.indexOf('16:00') >= 0, 'T12 log показывает поля (time)');
+    } else { ok(false, 'T12 тело JSON'); }
+  }
+  {
+    // 7.4 Delete: успех, тело ровно {action,id}
+    const before = hits;
+    const r = await runPs(['-Action', 'Delete', '-Id', 'mock-id-42'].concat(noenv), envBase);
+    eq(r.code, 0, 'T13 delete exit=0');
+    ok(/^OK: событие удалено id=mock-id-42/m.test(r.out), 'T13 лог OK delete: ' + r.out.trim());
+    eq(lines(r.out).length, 1, 'T13 лог = 1 строка');
+    ok(r.out.indexOf(TOKEN) < 0, 'T13 токен не в логе');
+    eq(hits, before + 1, 'T13 ровно 1 запрос');
+    let b = null;
+    try { b = JSON.parse(last.body); } catch (e) { /* noop */ }
+    if (b) {
+      eq(Object.keys(b).sort().join(','), 'action,id', 'T13 тело = action,id');
+    } else { ok(false, 'T13 тело JSON'); }
+  }
+  {
+    // 7.5 Сервер отвечает ok:false на update → exit 1, текст ошибки
+    mode = 'fail';
+    const r = await runPs(
+      ['-Action', 'Update', '-Id', 'mock-id-42', '-Title', 'x'].concat(noenv), envBase);
+    mode = 'ok';
+    eq(r.code, 1, 'T14 update ok:false: exit=1');
+    ok(/^FAIL: /m.test(r.out), 'T14 лог FAIL');
+    ok(r.out.indexOf('неверный токен') >= 0, 'T14 ошибка из ответа');
+  }
+  // 7.6–7.12: валидация до сети (exit=2, без HTTP-запросов)
+  const noNetUpd = [
+    ['T15 update без -Id', ['-Action', 'Update', '-Title', 'x'], /-Id/],
+    ['T16 update без полей', ['-Action', 'Update', '-Id', 'mock-id-42'], /поле/],
+    ['T17 update битая дата', ['-Action', 'Update', '-Id', 'mock-id-42', '-Date', '2026-02-30'], /date/],
+    ['T18 update битое время', ['-Action', 'Update', '-Id', 'mock-id-42', '-Time', '25:00'], /time/],
+    ['T19 delete без -Id', ['-Action', 'Delete'], /-Id/],
+    ['T20 неизвестный -Action', ['-Action', 'Upsert', '-Id', 'x'], /допустимы/],
+    ['T21 Update с -Daily', ['-Action', 'Update', '-Id', 'x', '-Title', 'y', '-Daily'], /создани/]
+  ];
+  for (const [name, args, re] of noNetUpd) {
+    const before = hits;
+    const r = await runPs(args.concat(noenv), envBase);
+    eq(r.code, 2, name + ' exit=2');
+    ok(re.test(r.out), name + ' сообщение: ' + r.out.trim());
+    eq(hits, before, name + ' без сетевых запросов');
+  }
+
+  // 8. BOM
   {
     const b = fs.readFileSync(script);
     ok(b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF, 'calendar_write.ps1: UTF-8 BOM');

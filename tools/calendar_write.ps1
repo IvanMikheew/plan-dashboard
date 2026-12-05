@@ -1,45 +1,65 @@
 ﻿<#
 .SYNOPSIS
-  calendar_write.ps1 — создание события в Google Calendar через веб-API
-  (Google Apps Script doPost, см. apps_script_setup.md, «Запись событий»).
+  calendar_write.ps1 — запись события в Google Calendar через веб-API
+  (Google Apps Script doPost, см. apps_script_setup.md, «Запись событий»):
+  создание, обновление (перенос/правка) и удаление.
 
 .DESCRIPTION
   CALENDAR_API_URL и CALENDAR_API_TOKEN берутся из окружения или .env
-  (значения не печатаются). Отправляется POST <URL>?token=<токен> с JSON-телом
-  {title, date, time, durationMin, daily, endDate} → ответ {ok:true, id}
-  (событие создано) или {ok:false, error} (живая ошибка календаря/валидации).
-  Название события в лог НЕ пишется (в названиях бывают имена клиентов).
-  Лог — одна строка: OK: ... (exit 0) или FAIL: ... (exit 1; 2 — конфиг/валидация).
+  (значения не печатаются). Отправляется POST <URL>?token=<токен> с JSON-телом:
+    create (без -Action, как раньше): {title, date, time, durationMin, daily, endDate}
+    update: {action:"update", id, только переданные поля}
+    delete: {action:"delete", id}
+  Ответ {ok:true, id} | {ok:false, error} (HTTP всегда 200 — судить по ok).
+  Название события в лог НЕ пишется (в названиях бывают имена клиентов),
+  токен тоже. Лог — одна строка: OK: ... (exit 0), FAIL: ... (exit 1;
+  2 — конфиг/валидация, проверяется до сети).
+  Правило тестов (владелец): проверки — только на тест-событии `тест-qa*`.
+
+.PARAMETER Action
+  '', Create — создание (обратная совместимость, как раньше);
+  Update — обновление (нужен -Id, минимум одно поле);
+  Delete — удаление (нужен -Id).
+
+.PARAMETER Id
+  id события из выдачи GET (поле id у событий) — цель Update/Delete.
 
 .PARAMETER Title
-  Название события (обязательно).
+  Название: обязательно для Create; для Update — новое название (опционально).
 
 .PARAMETER Date
-  Дата начала YYYY-MM-DD (обязательно).
+  Дата YYYY-MM-DD: обязательно для Create; для Update — новая дата (опционально).
 
 .PARAMETER Time
-  Время начала HH:mm, Asia/Krasnoyarsk (обязательно).
+  Время HH:mm, Asia/Krasnoyarsk: обязательно для Create; для Update — новое
+  время (опционально).
 
 .PARAMETER DurationMin
-  Длительность в минутах, 1..1440 (по умолчанию 60).
+  Длительность 1..1440 (по умолчанию 60 для Create; для Update — только если
+  передан явно).
 
 .PARAMETER Daily
-  Ежедневное повторяющееся событие (создаётся серия).
+  Ежедневное повторяющееся событие (создаётся серия). Только Create.
 
 .PARAMETER EndDate
-  Дата окончания серии YYYY-MM-dd (включительно). Только при -Daily;
-  без неё серия бессрочная.
+  Дата окончания серии YYYY-MM-DD (включительно). Только Create с -Daily.
 
 .PARAMETER EnvFile
   Путь к .env по умолчанию: opencode\.env.
 
 .EXAMPLE
-  .\tools\calendar_write.ps1 -Title 'Прогулка с собакой' -Date 2026-12-04 -Time 18:00 -DurationMin 60 -Daily
+  .\tools\calendar_write.ps1 -Title 'Прогулка с собакой' -Date 2026-12-04 -Time 18:00 -DurationMin 60
+.EXAMPLE
+  .\tools\calendar_write.ps1 -Action Update -Id '<id>' -Time 15:30
+.EXAMPLE
+  .\tools\calendar_write.ps1 -Action Delete -Id '<id>'
 #>
 param(
-  [Parameter(Mandatory = $true)][string]$Title,
-  [Parameter(Mandatory = $true)][string]$Date,
-  [Parameter(Mandatory = $true)][string]$Time,
+  [string]$Action = '',
+  [string]$Id = '',
+  [string]$Title = '',
+  [string]$Date = '',
+  [string]$Time = '',
   [int]$DurationMin = 60,
   [switch]$Daily,
   [string]$EndDate = '',
@@ -65,7 +85,17 @@ function Get-EnvValue([string]$name, [string]$envFile) {
   return ''
 }
 
-# --- 1. Конфигурация (окружение/.env; значения не печатаются) -----------------
+# --- 1. Действие ----------------------------------------------------------------
+$act = 'create'
+if ($Action) {
+  $a = $Action.Trim().ToLower()
+  if ($a -eq 'create') { $act = 'create' }
+  elseif ($a -eq 'update') { $act = 'update' }
+  elseif ($a -eq 'delete') { $act = 'delete' }
+  else { Fail "-Action: допустимы Create, Update, Delete (получено: $Action)" 2 }
+}
+
+# --- 2. Конфигурация (окружение/.env; значения не печатаются) -------------------
 $url = Get-EnvValue 'CALENDAR_API_URL' $EnvFile
 if (-not $url) { Fail 'CALENDAR_API_URL не задан (окружение/.env)' 2 }
 $token = Get-EnvValue 'CALENDAR_API_TOKEN' $EnvFile
@@ -82,28 +112,70 @@ function Test-IsoDate([string]$s) {
   return ($d -ge 1 -and $d -le $max)
 }
 
-# --- 2. Валидация входа (раньше сети) ----------------------------------------
-if (-not (Test-IsoDate $Date)) { Fail "date: ожидается существующий день YYYY-MM-DD (получено: $Date)" 2 }
-if ($Time -notmatch '^([01]\d|2[0-3]):[0-5]\d$') { Fail "time: ожидается HH:mm 00:00–23:59 (получено: $Time)" 2 }
-if ($DurationMin -lt 1 -or $DurationMin -gt 1440) { Fail "durationMin: от 1 до 1440 минут (получено: $DurationMin)" 2 }
-if (-not $Title.Trim()) { Fail 'title пустой' 2 }
-if ($EndDate) {
-  if (-not (Test-IsoDate $EndDate)) { Fail "endDate: ожидается существующий день YYYY-MM-DD (получено: $EndDate)" 2 }
-  if (-not $Daily) { Fail 'endDate задан только при -Daily' 2 }
-  if ($EndDate -lt $Date) { Fail "endDate ($EndDate) раньше date ($Date)" 2 }
+# --- 3. Валидация входа по действию (раньше сети) --------------------------------
+switch ($act) {
+  'create' {
+    if (-not $Title) { Fail 'нужен -Title (название события)' 2 }
+    if (-not $Date) { Fail 'нужен -Date (YYYY-MM-DD)' 2 }
+    if (-not $Time) { Fail 'нужен -Time (HH:mm)' 2 }
+    if (-not (Test-IsoDate $Date)) { Fail "date: ожидается существующий день YYYY-MM-DD (получено: $Date)" 2 }
+    if ($Time -notmatch '^([01]\d|2[0-3]):[0-5]\d$') { Fail "time: ожидается HH:mm 00:00–23:59 (получено: $Time)" 2 }
+    if ($PSBoundParameters.ContainsKey('DurationMin') -and ($DurationMin -lt 1 -or $DurationMin -gt 1440)) {
+      Fail "durationMin: от 1 до 1440 минут (получено: $DurationMin)" 2
+    }
+    if (-not $Title.Trim()) { Fail 'title пустой' 2 }
+    if ($EndDate) {
+      if (-not (Test-IsoDate $EndDate)) { Fail "endDate: ожидается существующий день YYYY-MM-DD (получено: $EndDate)" 2 }
+      if (-not $Daily) { Fail 'endDate задан только при -Daily' 2 }
+      if ($EndDate -lt $Date) { Fail "endDate ($EndDate) раньше date ($Date)" 2 }
+    }
+  }
+  'update' {
+    if (-not $Id) { Fail 'нужен -Id события (для -Action Update)' 2 }
+    if ($Daily -or $EndDate) { Fail '-Daily/-EndDate действуют только при создании (без -Action)' 2 }
+    $hasField = $PSBoundParameters.ContainsKey('Title') -or $PSBoundParameters.ContainsKey('Date') -or
+      $PSBoundParameters.ContainsKey('Time') -or $PSBoundParameters.ContainsKey('DurationMin')
+    if (-not $hasField) { Fail 'Update: укажите хотя бы одно поле: -Title / -Date и -Time / -DurationMin' 2 }
+    if ($PSBoundParameters.ContainsKey('Title') -and -not $Title.Trim()) { Fail 'title пустой' 2 }
+    if ($PSBoundParameters.ContainsKey('Date') -and -not (Test-IsoDate $Date)) {
+      Fail "date: ожидается существующий день YYYY-MM-DD (получено: $Date)" 2
+    }
+    if ($PSBoundParameters.ContainsKey('Time') -and $Time -notmatch '^([01]\d|2[0-3]):[0-5]\d$') {
+      Fail "time: ожидается HH:mm 00:00–23:59 (получено: $Time)" 2
+    }
+    if ($PSBoundParameters.ContainsKey('DurationMin') -and ($DurationMin -lt 1 -or $DurationMin -gt 1440)) {
+      Fail "durationMin: от 1 до 1440 минут (получено: $DurationMin)" 2
+    }
+  }
+  'delete' {
+    if (-not $Id) { Fail 'нужен -Id события (для -Action Delete)' 2 }
+  }
 }
 
-# --- 3. POST к doPost (2 попытки при сетевом сбое) ---------------------------
-$bodyObj = [ordered]@{
-  title       = $Title
-  date        = $Date
-  time        = $Time
-  durationMin = $DurationMin
-  daily       = [bool]$Daily
+# --- 4. Тело запроса -------------------------------------------------------------
+switch ($act) {
+  'create' {
+    $bodyObj = [ordered]@{
+      title       = $Title
+      date        = $Date
+      time        = $Time
+      durationMin = $(if ($PSBoundParameters.ContainsKey('DurationMin')) { $DurationMin } else { 60 })
+      daily       = [bool]$Daily
+    }
+    if ($EndDate) { $bodyObj['endDate'] = $EndDate }
+  }
+  'update' {
+    $bodyObj = [ordered]@{ action = 'update'; id = $Id }
+    if ($PSBoundParameters.ContainsKey('Title')) { $bodyObj['title'] = $Title }
+    if ($PSBoundParameters.ContainsKey('Date')) { $bodyObj['date'] = $Date }
+    if ($PSBoundParameters.ContainsKey('Time')) { $bodyObj['time'] = $Time }
+    if ($PSBoundParameters.ContainsKey('DurationMin')) { $bodyObj['durationMin'] = $DurationMin }
+  }
+  'delete' { $bodyObj = [ordered]@{ action = 'delete'; id = $Id } }
 }
-if ($EndDate) { $bodyObj['endDate'] = $EndDate }
 $json = $bodyObj | ConvertTo-Json -Compress
 
+# --- 5. POST к doPost (2 попытки при сетевом сбое) --------------------------------
 $sep = '?'; if ($url -match '\?') { $sep = '&' }
 $api = $url + $sep + 'token=' + [uri]::EscapeDataString($token)
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -132,8 +204,8 @@ if ($resp -is [string]) {
   try { $resp = $resp | ConvertFrom-Json } catch { Fail 'ответ сервера не JSON' 1 }
 }
 
-# --- 4. Результат: одна строка лога (без названия события) -------------------
-if ($resp.ok -eq $true -and $resp.id) {
+# --- 6. Результат: одна строка лога (без названия события, без токена) ------------
+if ($resp.ok -eq $true -and $act -eq 'create' -and $resp.id) {
   $kind = 'разово'
   if ($Daily) {
     $kind = if ($EndDate) { "ежедневно до $EndDate" } else { 'ежедневно (бессрочно)' }
@@ -141,6 +213,21 @@ if ($resp.ok -eq $true -and $resp.id) {
   Write-Host ("OK: событие создано id={0} | {1} {2}, {3} мин, {4}" -f $resp.id, $Date, $Time, $DurationMin, $kind)
   exit 0
 }
+if ($resp.ok -eq $true -and $act -eq 'update') {
+  # значения date/time/durationMin безопасны; НАЗВАНИЕ в лог не пишем никогда
+  $fields = @()
+  if ($PSBoundParameters.ContainsKey('Title')) { $fields += 'title' }
+  if ($PSBoundParameters.ContainsKey('Date')) { $fields += "date=$Date" }
+  if ($PSBoundParameters.ContainsKey('Time')) { $fields += "time=$Time" }
+  if ($PSBoundParameters.ContainsKey('DurationMin')) { $fields += "durationMin=$DurationMin" }
+  Write-Host ("OK: событие обновлено id={0} | поля: {1}" -f $resp.id, ($fields -join ', '))
+  exit 0
+}
+if ($resp.ok -eq $true -and $act -eq 'delete') {
+  Write-Host ("OK: событие удалено id={0}" -f $resp.id)
+  exit 0
+}
 $err = "$($resp.error)"
 if (-not $err) { $err = "пустой ответ: $(($resp | ConvertTo-Json -Compress -Depth 3))" }
 Fail $err 1
+

@@ -8,7 +8,7 @@
 
 ```json
 [
- {"summary":"...","start":"2026-11-16T08:30:00.000Z","end":"2026-11-16T09:30:00.000Z","allDay":false,"marked":"new"},
+ {"summary":"...","start":"2026-11-16T08:30:00.000Z","end":"2026-11-16T09:30:00.000Z","allDay":false,"marked":"new","id":"..."},
  {"summary":"задача","start":"2026-11-18T00:00:00.000Z","allDay":true,"marked":null,"kind":"task","status":"needsAction"}
 ]
 ```
@@ -17,9 +17,12 @@
 - `marked` — `"new"` (в названии «новый/новая/новые»), `"old"` («старый/старая/старые»),
   иначе `null`. Регистр не важен; если слово «старый» и «новый» вместе — `"old"`
   (как в ICS-парсере).
+- `id` — iCalUID события: по нему выполняются `update`/`delete` (см. раздел 5).
+  Поле есть **только у событий**; у задач `kind:"task"` поля `id` нет.
 - **Задачи Google Tasks** — поля `kind:"task"` (поля `end` нет, `start` = дедлайн,
-  `allDay:true`, `status:"needsAction"`). Отдаются только **открытые** задачи:
-  выполненные (`completed`) и без дедлайна не включаются. Задачи в колонки
+  `allDay:true`, `status:"needsAction"` или `"completed"`). Отдаются задачи
+  **с дедлайном в диапазоне** — и открытые, и выполненные (каждая со своим
+  `status`); без дедлайна не включаются. Задачи в колонки
   `записи_новые`/`записи_старые` не считаются (записи = только события-сеансы).
   Если Tasks API не включён/упал — в ответе только события (клиент
   и залитка не ломаются).
@@ -42,18 +45,26 @@
 ```javascript
 /**
  * calendar_api — события Google Calendar + задачи Google Tasks как JSON
- * для plan-dashboard. GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd
- * → [{summary, start, end, allDay, marked, kind?}]  (marked: "new" | "old" | null)
- * Задачи: kind:"task", start = дедлайн (date), allDay:true, status:"needsAction"
- * (выполненные completed в выдачу не входят).
+ * для plan-dashboard.
+ * GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd → [{summary, start, end, allDay,
+ * marked, id, kind?}]  (marked: "new" | "old" | null); поле id — только у событий.
+ * Задачи: kind:"task", start = дедлайн (date), allDay:true,
+ * status:"needsAction"|"completed" (без id).
  * ?debug=1 — диагностика Tasks API: что вернул сервис / какая ошибка (без секретов).
  * Advanced Service «Tasks» (Сервисы → Tasks API); сбой Tasks не ломает события.
- * POST <url>?token=... — запись события (см. doPost): JSON {title, date, time,
- * durationMin, daily?, endDate?} → {ok:true, id} | {ok:false, error}.
+ * POST <url>?token=... — запись (HTTP всегда 200, судить по полю ok):
+ *   {action:"create"?, title, date, time, durationMin, daily?, endDate?} → {ok:true, id}
+ *   {action:"update", id | title+date+time, любые из: title, date, time, durationMin} → {ok:true, id}
+ *   {action:"delete", id | title+date+time} → {ok:true, id}
+ * Без поля action — create (обратная совместимость). Обновляются ТОЛЬКО явно
+ * переданные поля; цель операции — по id либо по точному тройнику title+date+time
+ * (подстрочные совпадения не принимаются; 0 или >1 совпадений → ok:false, первый
+ * попавшийся никогда не выбирается). Ошибка: {ok:false, error}.
+ * Часовой пояс — Asia/Krasnoyarsk (UTC+7).
  * Токен = WRITE_TOKEN (секрет: вставляется при копировании, дубль в .env
  * как CALENDAR_API_TOKEN); без него запись запрещена, чтение работает.
  * URL секретный (как ICS): не писать в отчёты/git/логи.
- * Развёртывание — см. пошаговую инструкцию ниже (apps_script_setup.md).
+ * Развёртывание — см. apps_script_setup.md (clasp push → новая версия).
  */
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -83,20 +94,21 @@ function doGet(e) {
   for (var i = 0; i < events.length; i++) {
     var ev = events[i];
     out.push(eventObj_(ev.getTitle(), utcIso_(ev.getStartTime()),
-      utcIso_(ev.getEndTime()), ev.isAllDayEvent()));
+      utcIso_(ev.getEndTime()), ev.isAllDayEvent(), ev.getId()));
   }
   // Задачи Google Tasks — отдельным куском: сбой сервиса не трогает события.
   out = out.concat(tasks_(start, end));
   return json_(out);
 }
 
-function eventObj_(title, start, end, allDay) {
+function eventObj_(title, start, end, allDay, id) {
   return {
     summary: title || '',
     start: start,
     end: end,
     allDay: allDay,
-    marked: mark_(title)
+    marked: mark_(title),
+    id: id          // iCalUID события; у задач kind:"task" поля id нет
   };
 }
 
@@ -110,9 +122,11 @@ function mark_(title) {
 // CALENDAR_API_TOKEN. Заглушка/пусто = запись запрещена.
 var WRITE_TOKEN = 'ВСТАВЬТЕ_СЕКРЕТНЫЙ_ТОКЕН';
 
-// POST <url>?token=... , тело — JSON:
+// POST <url>?token=... , тело — JSON с action (без action = create):
 //   {title, date:"yyyy-MM-dd", time:"HH:mm", durationMin:60,
-//    daily?:true, endDate?:"yyyy-MM-dd"}
+//    daily?:true, endDate?:"yyyy-MM-dd"}                       — создание
+//   {action:"update", id|title+date+time, title?/date?/time?/durationMin?}
+//   {action:"delete", id|title+date+time}
 // Ответ: {ok:true, id} | {ok:false, error}. Часовой пояс — Asia/Krasnoyarsk (UTC+7).
 // daily:true + endDate → ежедневная серия по endDate включительно;
 // daily:true без endDate → бессрочная серия (завершит/удалит создатель).
@@ -133,6 +147,18 @@ function doPost(e) {
       return json_({ ok: false, error: 'тело не JSON: ' + String((err && err.message) || err) });
     }
 
+    // Диспетчерация по action; нет action → create (обратная совместимость).
+    var action = 'create';
+    if (b && typeof b === 'object' && !Array.isArray(b) &&
+        b.action !== undefined && b.action !== null && b.action !== '') {
+      action = String(b.action).toLowerCase();
+    }
+    if (action === 'update') return update_(b);
+    if (action === 'delete') return delete_(b);
+    if (action !== 'create') {
+      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete' });
+    }
+
     var v = validateWrite_(b);
     if (!v.ok) return json_({ ok: false, error: v.error });
 
@@ -149,6 +175,155 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'ошибка календаря: ' + String((err && err.message) || err) });
   }
+}
+
+// ===== update / delete (идея №49) =============================================
+
+// Идентификация цели операции: id ИЛИ точный тройник title+date+time.
+// Подстрочные совпадения не принимаются (строгое равенство названия и времени
+// начала). 0 совпадений → «не найдено»; >1 → отказ с числом найденных —
+// «первый попавшийся» НИКОГДА не выбирается (F8).
+function findTarget_(b) {
+  var cal = CalendarApp.getDefaultCalendar();
+  var id = (b.id !== undefined && b.id !== null) ? String(b.id).replace(/^\s+|\s+$/g, '') : '';
+  if (id) {
+    // getEventById у УДАЛЁННОГО события в Google может вернуть «призрак», а
+    // доступ к нему бросить «Мероприятие не существует или удалено» — проба
+    // getTitle() внутри try; любая такая ошибка = «не найдено» (повторный delete → F7).
+    var ev = null;
+    try {
+      ev = cal.getEventById(id);
+      if (ev) ev.getTitle();
+    } catch (err) {
+      return { ok: false, error: 'id не найден: событие не найдено (возможно, уже удалено)' };
+    }
+    if (!ev) return { ok: false, error: 'id не найден: событие не найдено (возможно, уже удалено)' };
+    return { ok: true, ev: ev };
+  }
+  var title = typeof b.title === 'string' ? b.title.replace(/^\s+|\s+$/g, '') : '';
+  var date = String(b.date || '');
+  var time = String(b.time || '');
+  if (!title || !isDate_(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    return { ok: false, error: 'нужен id либо точный тройник title+date+time (подстрочные совпадения не считаются)' };
+  }
+  var start = new Date(date + 'T' + time + ':00+07:00');
+  var end = new Date(start.getTime() + 86400000);
+  // Поиск в пределах ОДНОГО дня события; цикл ниже только собирает кандидатов —
+  // удаление/изменение вызываются один раз и только после проверки числа совпадений.
+  var day = cal.getEvents(start, end);
+  var matches = [];
+  for (var i = 0; i < day.length; i++) {
+    var e = day[i];
+    if (e.getTitle() === title && e.getStartTime().getTime() === start.getTime()) {
+      matches.push(e);
+    }
+  }
+  if (matches.length === 0) {
+    return { ok: false, error: 'событие не найдено: нет точного совпадения title+date+time' };
+  }
+  if (matches.length > 1) {
+    return { ok: false, error: 'найдено ' + matches.length + ' событий с такими title+date+time — укажите id' };
+  }
+  return { ok: true, ev: matches[0] };
+}
+
+// Валидация ЯВНО переданных полей update (до любых обращений к календарю).
+// → {ok:true, patch:{...}} | {ok:false, error}
+function validatePatch_(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) {
+    return { ok: false, error: 'ожидается JSON-объект {action:"update", id, ...поля}' };
+  }
+  var p = {};
+  var n = 0;
+  if (b.title !== undefined && b.title !== null) {
+    var title = typeof b.title === 'string' ? b.title.replace(/^\s+|\s+$/g, '') : '';
+    if (!title) return { ok: false, error: 'title пустой или не строка' };
+    p.title = title; n++;
+  }
+  if (b.date !== undefined && b.date !== null && b.date !== '') {
+    if (!isDate_(String(b.date))) {
+      return { ok: false, error: 'date нужен в формате yyyy-MM-dd (существующий день)' };
+    }
+    p.date = String(b.date); n++;
+  }
+  if (b.time !== undefined && b.time !== null && b.time !== '') {
+    var time = String(b.time);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      return { ok: false, error: 'time нужен в формате HH:mm (00:00–23:59)' };
+    }
+    p.time = time; n++;
+  }
+  if (b.durationMin !== undefined && b.durationMin !== null && b.durationMin !== '') {
+    var dur = b.durationMin;
+    if (typeof dur !== 'number' || !isFinite(dur) || Math.floor(dur) !== dur || dur < 1 || dur > 1440) {
+      return { ok: false, error: 'durationMin — целое число минут от 1 до 1440' };
+    }
+    p.durationMin = dur; n++;
+  }
+  if (n === 0) {
+    return { ok: false, error: 'нет полей для обновления — укажите хотя бы одно из: title, date, time, durationMin' };
+  }
+  return { ok: true, patch: p };
+}
+
+// Обновление: меняются ТОЛЬКО явно переданные поля; неуказанные не трогаются.
+// date/time отсутствуют → начало события прежнее; durationMin отсутствует →
+// длительность события прежняя (end - start сохраняется).
+function update_(b) {
+  var v = validatePatch_(b);
+  if (!v.ok) return json_({ ok: false, error: v.error });
+  var f = findTarget_(b);
+  if (!f.ok) return json_({ ok: false, error: f.error });
+  var ev = f.ev;
+  var patch = v.patch;
+  if (patch.title !== undefined) ev.setTitle(patch.title);
+  if (patch.date !== undefined || patch.time !== undefined || patch.durationMin !== undefined) {
+    var curStart = ev.getStartTime();
+    var curEnd = ev.getEndTime();
+    var newStart = curStart;
+    if (patch.date !== undefined || patch.time !== undefined) {
+      var parts = localParts_(curStart);
+      var d = patch.date !== undefined ? patch.date : parts.date;
+      var t = patch.time !== undefined ? patch.time : parts.time;
+      newStart = new Date(d + 'T' + t + ':00+07:00');
+    }
+    var durMs = patch.durationMin !== undefined ? patch.durationMin * 60000
+      : (curEnd.getTime() - curStart.getTime());
+    ev.setTime(newStart, new Date(newStart.getTime() + durMs));
+  }
+  return json_({ ok: true, id: ev.getId() });
+}
+
+// Удаление ровно ОДНОГО события: метод deleteEvent вызывается один раз и только
+// при точно найденной цели (нет массового/диапазонного удаления — S3).
+function delete_(b) {
+  var f = findTarget_(b);
+  if (!f.ok) return json_({ ok: false, error: f.error });
+  var id = f.ev.getId();
+  try {
+    f.ev.deleteEvent();
+  } catch (err) {
+    // «призрак» уже удалённого события: getEventById его отдаёт, а удаление
+    // бросает «Мероприятие не существует или удалено» — это и есть повторное
+    // удаление (F7 → «не найдено»); прочие ошибки календаря — наружу как есть.
+    var msg = String((err && err.message) || err);
+    if (/не существует|удалено|not exist|deleted/i.test(msg)) {
+      return json_({ ok: false, error: 'id не найден: событие не найдено (возможно, уже удалено)' });
+    }
+    throw err;
+  }
+  return json_({ ok: true, id: id });
+}
+
+// Компоненты времени события в Asia/Krasnoyarsk (UTC+7, без перевода часов):
+// возвращает {date:"yyyy-MM-dd", time:"HH:mm"}.
+function localParts_(d) {
+  var t = new Date(d.getTime() + 7 * 3600000);
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  return {
+    date: t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate()),
+    time: p2(t.getUTCHours()) + ':' + p2(t.getUTCMinutes())
+  };
 }
 
 // Тело POST → {ok:true, title, start, end, daily, endDate} | {ok:false, error}
@@ -197,9 +372,7 @@ function isDate_(s) {
   return d >= 1 && d <= max;
 }
 
-// Задачи из всех списков Tasks (Advanced Service «Tasks»).
-// Только открытые (не completed) с дедлайнами в [start, end); без дедлайна — нет.
-// dbg — опциональный объект-статистика (его заполняет debug_).
+// Задачи из всех списков Tasks: И открытые, И закрытые (для статусов).
 function tasks_(start, end, dbg) {
   var res = [];
   try {
@@ -207,11 +380,11 @@ function tasks_(start, end, dbg) {
     for (var li = 0; li < lists.length; li++) {
       if (dbg) dbg.tasklists.push({ id: lists[li].id, title: lists[li].title || '' });
       var token = '';
-      for (var pg = 0; pg < 10; pg++) {          // защита от бесконечной пагинации
+      for (var pg = 0; pg < 10; pg++) {
         if (dbg) dbg.pages++;
         var opt = {
-          showCompleted: false,                  // выполненные задачи не нужны
-          dueMin: start.toISOString(),           // RFC3339 с Z
+          showCompleted: true,                   // закрытые задачи тоже видны
+          dueMin: start.toISOString(),
           dueMax: end.toISOString(),
           maxResults: 100
         };
@@ -221,12 +394,8 @@ function tasks_(start, end, dbg) {
         for (var i = 0; i < items.length; i++) {
           var t = items[i];
           if (dbg) dbg.items++;
-          if (!t.due || t.deleted) continue;      // без дедлайна — не включаем
+          if (!t.due || t.deleted) continue;
           if (dbg) dbg.withDue++;
-          if (t.status === 'completed') {         // страховка: выполненные — мимо
-            if (dbg) dbg.completedSkipped++;
-            continue;
-          }
           var d = new Date(t.due);
           if (isNaN(d.getTime()) || d < start || d >= end) continue;
           if (dbg) {
@@ -241,7 +410,7 @@ function tasks_(start, end, dbg) {
             allDay: true,
             marked: mark_(t.title),
             kind: 'task',
-            status: 'needsAction'
+            status: t.status === 'completed' ? 'completed' : 'needsAction'
           });
         }
         token = r.nextPageToken;
@@ -250,12 +419,11 @@ function tasks_(start, end, dbg) {
     }
   } catch (err) {
     if (dbg) dbg.error = String((err && err.message) || err);
-    // обычный режим: молча — отдаём только события
   }
   return res;
 }
 
-// ?debug=1: почему задач не видно — состояние сервиса, списки, счётчики, ошибка.
+// ?debug=1: диагностика Tasks API
 function debug_(start, end) {
   var st = {
     debug: true,
@@ -263,15 +431,13 @@ function debug_(start, end) {
     end: utcIso_(end),
     service: typeof Tasks === 'undefined' ? 'not added' : 'ok',
     tasklists: [],
-    pages: 0, items: 0, withDue: 0, dueInRange: 0, completedSkipped: 0,
+    pages: 0, items: 0, withDue: 0, dueInRange: 0,
     probe: null, sample: [], error: null, hint: null
   };
   tasks_(start, end, st);
-  // Проба первого списка БЕЗ фильтра дат (первые 20): отделяет «фильтр/диапазон»
-  // от «задач нет / нет дедлайна / сервис не отвечает».
   if (!st.error && st.tasklists.length) {
     try {
-      var pr = Tasks.Tasks.list(st.tasklists[0].id, { showCompleted: false, maxResults: 20 });
+      var pr = Tasks.Tasks.list(st.tasklists[0].id, { showCompleted: true, maxResults: 20 });
       var pi = pr.items || [];
       var wd = 0;
       for (var i = 0; i < pi.length; i++) { if (pi[i].due) wd++; }
@@ -291,41 +457,32 @@ function hint_(st) {
   if (st.error) {
     var e = st.error;
     if (/Access not configured|not configured/i.test(e)) {
-      return 'Сервис добавлен, но Cloud-проект НЕ настроен: Сервисы → Tasks API → значок шестерёнки «Configure» (Настроить) → повторить развёртывание.';
+      return 'Сервис добавлен, но Cloud-проект не настроен: Сервисы → Tasks API → Configure.';
     }
     if (/is not defined/i.test(e)) {
       return 'Advanced Service «Tasks» не добавлен: Сервисы → Tasks API → Добавить.';
     }
-    if (/permission|scope|недостаточно прав|запрос доступа/i.test(e)) {
-      return 'Нет права на Tasks: запустить «Авторизацию доступа» заново и разрешить Tasks.';
+    if (/permission|scope|недостаточно прав/i.test(e)) {
+      return 'Нет права на Tasks: авторизовать доступ заново и разрешить Tasks.';
     }
     if (/quota|rate limit/i.test(e)) {
       return 'Квота/лимит Tasks API — повторить позже.';
     }
-    return 'Ошибка сервиса в поле error — сверить с документацией Tasks API.';
+    return 'Ошибка сервиса в поле error.';
   }
   if (!st.tasklists.length) return 'Tasklists.list не вернул ни одного списка задач.';
   if (st.probe && st.probe.error) return 'Ошибка пробного вызова: см. probe.error.';
-  if (st.probe && st.probe.items === 0) {
-    return 'В списке нет ОТКРЫТЫХ задач (showCompleted:false): либо все выполнены, либо список пуст.';
-  }
-  if (st.probe && st.probe.withDue === 0) {
-    return 'Задачи есть, но БЕЗ дедлайна (due пустой) — в выдачу не попадают.';
-  }
-  if (st.items === 0) {
-    return 'Фильтр dueMin/dueMax вернул 0 items при наличии задач — проверьте диапазон (см. probe).';
-  }
-  if (st.dueInRange === 0) {
-    return 'Задачи с дедлайнами есть (' + st.withDue + '), но ни одного в диапазоне start..end — проверьте даты/диапазон.';
-  }
-  return 'Задачи в диапазоне есть: ' + st.dueInRange + ' — обычный doGet должен их отдавать.';
+  if (st.probe && st.probe.items === 0) return 'В списках нет задач.';
+  if (st.probe && st.probe.withDue === 0) return 'Задачи есть, но без дедлайна — в выдачу не попадают.';
+  if (st.items === 0) return 'Фильтр дат вернул 0 — проверьте диапазон (см. probe).';
+  if (st.dueInRange === 0) return 'Задачи с дедлайнами есть, но ни одного в диапазоне.';
+  return 'Задачи в диапазоне есть: ' + st.dueInRange + ' — всё работает.';
 }
 
 function isoDay_(d) {
   return Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd');
 }
 
-// Date → ISO-8601 UTC, независимо от часового пояса проекта скрипта
 function utcIso_(d) {
   return Utilities.formatDate(d, 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'");
 }
@@ -359,6 +516,9 @@ function json_(obj) {
 
 **При правке кода** (URL не изменится): «Развернуть» → «Управление
 развёртываниями» → карандаш ✏️ → «Версия»: «Новая» → «Развернуть».
+Код правится из репозитория: `tools\Code.gs` → (clasp) `clasp.cmd push` из
+`tools\apps-script\` → та же «Новая» версия развёртывания (см. раздел 5,
+«Как обновляется код»).
 
 ## 3. Что делает дальше клиент
 
@@ -376,8 +536,9 @@ function json_(obj) {
 с `kind:"task"`, см. формат выше); клиент `calendar_api.ps1` уже их понимает
 и показывает в логе отдельным счётчиком. Правила: в колонки
 `записи_новые`/`записи_старые` идут **только события** (сеансы клиентов) —
-задачи даже с пометкой «новый/старый» не считаются; отдаются только
-**открытые** задачи (выполненные и без дедлайна — мимо).
+задачи даже с пометкой «новый/старый» не считаются; отдаются задачи
+**с дедлайном в диапазоне** — открытые и выполненные (у каждой свой
+`status`), без дедлайна — мимо.
 
 Пререквизит (уже выполнен): в проекте Apps Script включён Advanced Service
 **Tasks API** (Сервисы → Tasks API → Добавить) — в коде используется
@@ -395,26 +556,70 @@ function json_(obj) {
 Если сервис Tasks вдруг отключили — ответ просто без задач, события и залитка
 работают как раньше.
 
-## 5. Запись событий (POST) — менеджер добавляет события
+## 5. Запись событий (POST) — создание, перенос, удаление
 
-Раньше скрипт только читал календарь; теперь умеет и **создавать** события
-(например, «Прогулка с собакой» ежедневно 18:00–19:00). Формат запроса:
+Раньше скрипт только читал календарь; теперь POST умеет **создавать**,
+**обновлять** (перенести время/сменить название) и **удалять** события.
+HTTP всегда 200 — судить по полю `ok`.
+
+### Действие `action`
+
+| `action` | что делает | тело запроса |
+|---|---|---|
+| `create` (или **без** `action` — обратная совместимость) | создаёт событие/серию | `title`, `date`, `time`, `durationMin`, `daily?`, `endDate?` |
+| `update` | меняет **только явно переданные** поля: `title` / `date` / `time` / `durationMin` | `action`, цель + переданные поля |
+| `delete` | удаляет **одно** событие | `action`, цель |
+
+**Цель операции (update/delete)** — ровно одно из:
+
+- `id` — iCalUID из выдачи GET (поле `id` у событий) — основной способ;
+- точный тройник `title` + `date` + `time`: точное равенство названия и времени
+  начала, подстрочные совпадения не принимаются. При 0 совпадений —
+  `ok:false` «не найдено»; при >1 — `ok:false` с числом найденных и просьбой
+  указать `id` («первый попавшийся» никогда не выбирается). Диапазонного и
+  массового удаления в API нет: один вызов = максимум одно событие.
+
+Примеры запросов:
 
 ```
 POST <URL>?token=<ТОКЕН>
 Content-Type: application/json
 
 {"title":"Прогулка с собакой","date":"2026-12-04","time":"18:00","durationMin":60,"daily":true,"endDate":"2026-12-31"}
+{"action":"update","id":"...","time":"15:30"}
+{"action":"update","id":"...","title":"...","date":"2026-12-06","durationMin":45}
+{"action":"delete","id":"..."}
 ```
 
-- Поля: `title` — название; `date` — yyyy-MM-dd (день начала); `time` — HH:mm,
-  время Asia/Krasnoyarsk; `durationMin` — минуты 1–1440; `daily` — `true`/
-  `false` (ежедневная серия); `endDate` — yyyy-MM-dd, последний день серии
-  (включительно, только при `daily:true`; без него серия бессрочная).
-- Ответ: `{"ok":true,"id":"..."}` — событие создано; `{"ok":false,"error":"..."}`
-  — живая причина (валидация поля / токен / ошибка календаря). HTTP всегда 200 —
-  судить по полю `ok`.
+- Поля create: `title` — название; `date` — yyyy-MM-dd (день начала); `time` —
+  HH:mm, время Asia/Krasnoyarsk; `durationMin` — минуты 1–1440; `daily` —
+  `true`/`false` (ежедневная серия); `endDate` — yyyy-MM-dd, последний день
+  серии (включительно, только при `daily:true`; без него серия бессрочная).
+- update: неуказанные поля не меняются — без `date`/`time` начало события
+  прежнее, без `durationMin` — длительность (`end − start`) прежняя;
+  `daily`/`endDate` в update не действуют.
+- Ответ: `{"ok":true,"id":"..."}` — операция выполнена; `{"ok":false,"error":"..."}`
+  — живая причина (валидация поля / «неверный токен» / «не найдено» / ошибка
+  календаря).
 - Чтение (`?from=&to=`) работает как раньше, без токена.
+- **Правило тестов (владелец):** любые проверки записи/переноса/удаления —
+  только на тест-событии с названием, начинающимся на `тест-qa`
+  (создал → перенёс → удалил; после тестов в выгрузке следов `тест-qa`
+  не остаётся). Реальные события (записи клиентов) не трогать.
+
+### Клиент с ПК: `tools\calendar_write.ps1`
+
+```powershell
+.\tools\calendar_write.ps1 -Title 'x' -Date 2026-12-06 -Time 10:00          # create (как раньше, без -Action)
+.\tools\calendar_write.ps1 -Action Update -Id '<id>' [-Title 'x'] [-Date 2026-12-06 -Time 15:30] [-DurationMin 45]
+.\tools\calendar_write.ps1 -Action Delete -Id '<id>'
+```
+
+- Exit-коды единообразны для create/update/delete: `0` — успех, `1` — сетевая
+  или календарная ошибка (`ok:false`), `2` — конфиг/валидация (проверяется
+  до сети).
+- Лог — одна строка, **без названия события и без токена** (в названиях бывают
+  имена клиентов).
 
 **Токен (настраивается один раз):**
 
@@ -432,10 +637,19 @@ Content-Type: application/json
 2. «**Развернуть**» справа вверху → «**Управление развёртываниями**» → карандаш
    ✏️ у действующего развёртывания → «Версия»: «**Новая**» → «**Развернуть**».
 
-Проверка (по желанию): `.\tools\calendar_write.ps1 -Title "Тест" -Date <сегодня>
--Time 23:50 -DurationMin 1` → строка `OK: событие создано id=...` (событие «Тест»
-потом удалить в календаре). Либо просто дождаться первого запроса менеджера.
+Проверка (по желанию): `.\tools\calendar_write.ps1 -Title 'тест-qa-проверка'
+-Date <сегодня> -Time 23:50 -DurationMin 1` → строка `OK: событие создано id=...`
+(тест-событие потом удалить: `-Action Delete -Id '<id>'` — так же проверяется
+удаление). Либо просто дождаться первого запроса менеджера.
 
-Клиент записи — `tools\calendar_write.ps1`: URL и токен берёт из `.env`, шлёт
-POST с JSON-телом, печатает одну строку лога (без названия события — в названиях
-бывают имена клиентов).
+Клиент записи/переноса/удаления — `tools\calendar_write.ps1`: URL и токен берёт
+из `.env`, шлёт POST с JSON-телом, печатает одну строку лога (без названия
+события — в названиях бывают имена клиентов).
+
+**Как обновляется код (clasp, настроен на ПК):** правки заливаются из
+`tools\apps-script\` командой `clasp.cmd push`, затем обязательно «Развернуть» →
+«Управление развёртываниями» → ✏️ → «Версия»: «**Новая**» → «**Развернуть**»
+(без новой версии веб-приложение продолжает отдавать старый код). Исходник в
+`tools\apps-script\Без названия.js` содержит реальный токен — **не коммитить**;
+канон для репозитория — `tools\Code.gs` (синхронизация блока в этом файле:
+`node tools/sync_apps_script_md.js`).
