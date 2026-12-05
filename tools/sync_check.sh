@@ -67,15 +67,22 @@ copy_from_manager() {
 
 # журналы единого хранилища из pc/data/ -> merge по ID в /opt/mentor/data
 # (ТЗ tz-two-entries, ADR-0002): append-only, идемпотентно; сбой merge —
-# WARN, sync не падает.
+# WARN, sync не падает. При реальных добавлениях — флаг публикации на сайт.
 merge_store_data() {
-  local latest
+  local latest out
   latest=$(ls -d "$REPO_DIR"/*/pc/data 2>/dev/null | sort | tail -1)
   [ -n "$latest" ] || return 0
   [ -f /opt/mentor/tools/store/merge_sync.py ] || return 0
   mkdir -p /opt/mentor/data
-  python3 /opt/mentor/tools/store/merge_sync.py "$latest" 2>&1 \
-    | sed "s/^/[store] /" || echo "[store] WARN: merge не прошёл"
+  out=$(python3 /opt/mentor/tools/store/merge_sync.py "$latest" 2>&1) \
+    || { echo "[store] WARN: merge не прошёл: $out"; return 0; }
+  echo "[store] $out"
+  # «+N» с N>0 -> бот опубликует снимок ближайшим тиком watchdog
+  if echo "$out" | grep -qE '\+[1-9][0-9]*'; then
+    mkdir -p /opt/mentor/bot/data
+    touch /opt/mentor/bot/data/publish_pending.flag
+    echo "[store] флаг публикации поставлен"
+  fi
 }
 
 # --- 0) свои данные к заливке? (бот записал диалог → флаг) -------------------
