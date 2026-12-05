@@ -100,6 +100,29 @@ Pop-Location
 $stateJson = '{"version":' + $remoteV + ',"updated":"' + (Get-Date -Format o) + '","by":"pc"}'
 [IO.File]::WriteAllText($StateFile, $stateJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
+# --- 4b. журналы единого хранилища с сервера -> merge по ID (ТЗ tz-two-entries) ---
+# server/data/*.jsonl -> tools/store/merge_sync.py -> massage-mentor-kb\data\
+# (append-only, идемпотентно; сбой merge — WARN, sync не падает)
+$storeMerge = Join-Path $Desktop 'opencode\massage-mentor-kb\tools\store\merge_sync.py'
+$dateDirsM = Get-ChildItem -LiteralPath $CloneDir -Directory |
+  Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
+  Sort-Object Name -Descending
+$mergedExtra = ''
+foreach ($dd in $dateDirsM) {
+  $srcM = Join-Path $dd.FullName 'server\data'
+  if (Test-Path -LiteralPath $srcM) {
+    if (Test-Path -LiteralPath $storeMerge) {
+      $out = & python $storeMerge $srcM 2>&1 | Out-String
+      if ($LASTEXITCODE -ne 0) {
+        Write-Host "WARN: merge store: $out" -ForegroundColor Yellow
+      } elseif ($out -match '\+\d') {
+        $mergedExtra += ', хранилище: ' + $out.Trim()
+      }
+    }
+    break   # только свежайший бэкап
+  }
+}
+
 # --- 5) кейсы, которых нет локально (только добавление, ничего не перезаписываем) ---
 # Источники: pc/knowledge/cases (ПК — авторитет) и server/knowledge/cases
 # (файлы, появившиеся на сервере). Обход всех дат от свежих, add-missing.
@@ -185,5 +208,6 @@ foreach ($dd in $dateDirs3) {
   }
 }
 if ($mgrCopied -gt 0) { $extra += ", входящих менеджера добавлено: $mgrCopied" }
+if ($mergedExtra) { $extra += $mergedExtra }
 Write-Host "SYNC: обновлено v$localV -> v$remoteV (pull ok$extra)"
 exit 0

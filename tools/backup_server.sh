@@ -91,6 +91,17 @@ for i in 1 2; do
     fi
   fi
 
+  # журналы единого хранилища (ТЗ tz-two-entries, ADR-0002): append-only
+  # jsonl -> на ПК (там merge по ID в рабочую копию через merge_sync.py)
+  if [ -d /opt/mentor/data ]; then
+    mkdir -p "$STAGE/data"
+    for f in ideas.jsonl dayplan.jsonl changelog.jsonl; do
+      if [ -f "/opt/mentor/data/$f" ]; then
+        cp -a "/opt/mentor/data/$f" "$STAGE/data/"
+      fi
+    done
+  fi
+
   # конфиги сервисов БЕЗ секретов
   for f in /etc/caddy/Caddyfile \
            /etc/systemd/system/mentor.service \

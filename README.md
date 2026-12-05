@@ -178,12 +178,17 @@ $env:PLAN_PASSWORD = '...'          # тот же пароль, что у пла
 ```
 index.html          — страница плана с парольным экраном
 avito.html          — страница статистики Авито (тот же пароль/контракт)
+ideas.html          — единый список идей + план дня (ТЗ tz-two-entries, двухуровневые ключи)
 data/plan.enc       — зашифрованный план (генерируется sync_plan.ps1)
 data/avito.enc      — зашифрованная статистика Авито (генерируется sync_avito.ps1)
-tools/crypt.js      — шифрование/расшифровка (Node, без зависимостей)
+data/store.enc      — снимок единого хранилища (идей/плана), шифр. CONTENT_ENC_KEY (ботовая публикация)
+data/kek.enc        — CONTENT_ENC_KEY под паролем сайта (создаётся на ПК; ротация — README «Секреты»)
+tools/crypt.js      — шифрование/расшифровка (Node, без зависимостей; --key-env для ключевых переменных)
 tools/sync_plan.ps1 — автозаливка плана в репозиторий (после неё — вызов бэкапа)
-tools/backup_pc.ps1 — бэкап файлов ПК в репо IvanMikheew/backups (<дата>/pc/)
-tools/backup_server.sh — серверный бэкап (на VPS лежит в /opt/mentor/tools/)
+tools/backup_pc.ps1 — бэкап файлов ПК в репо IvanMikheew/backups (<дата>/pc/, включая data/*.jsonl)
+tools/backup_server.sh — серверный бэкап (на VPS лежит в /opt/mentor/tools/; включает data/*.jsonl)
+tools/sync_check.ps1 — pull свежих данных сервера + merge журналов хранилища (merge_sync.py)
+tools/sync_check.sh  — серверный pull + merge pc/data -> /opt/mentor/data (cron 15 мин)
 tools/sync_avito.ps1— автозаливка статистики Авито в репозиторий
 tools/calendar_stats.ps1 — записи из Google Calendar → колонки CSV (записи новые/старые), ICS-парсинг
 tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS; сюда же приходят задачи Google Tasks (kind=task)
@@ -197,8 +202,49 @@ tests/report_server.py, tests/make_test_enc.js — помощники прого
 tests/test_code_gs.js — юнит Code.gs (doGet/doPost на заглушках Google) + сверка с apps_script_setup.md: node tests/test_code_gs.js
 tests/test_calendar_write.js — мок-тест calendar_write.ps1 (локальный HTTP-мок doPost): node tests/test_calendar_write.js
 docs/tz-dashboard-v2/ — ТЗ v2 (SPEC/IMPLEMENTATION/TASKS) и ADR-0001..0007
+docs/tz-two-entries/ — ТЗ «Два равных входа» (SPEC/TASKS/ADR/ПРИЁМКА)
 README.md           — этот файл
 ```
+
+## Единый список идей (ideas.html, ТЗ tz-two-entries)
+
+Отдельная вкладка (ссылки в шапке index.html и avito.html; редирект
+index→avito не трогался). Двухуровневые ключи (ADR-0001):
+
+1. `data/kek.enc` = `CONTENT_ENC_KEY`, зашифрованный **паролем сайта**
+   (тот же контейнер PBKDF2 200k → AES-256-GCM);
+2. `data/store.enc` = JSON-снимок `{ideas, dayplan, meta}`, зашифрованный
+   `CONTENT_ENC_KEY`.
+
+Сайт: пароль → расшифровка `kek.enc` → ключ → расшифровка `store.enc` →
+таблица идей (№/Название/Суть/Записано/Реализовать/Приоритет/Статус,
+сортировка приоритет→статус, 🔗 внизу) + план дня. Файлов нет/неверный
+пароль → тихая деградация (сообщение, без ошибок в консоли).
+
+`data/plan.enc` и `sync_plan.ps1` НЕ меняются — гонок с ботовой публикацией
+нет («один файл — один автор»).
+
+### Секреты и ротация (раздел обновлён ТЗ tz-two-entries)
+
+| Ключ | Что может | Где | Ротация |
+|---|---|---|---|
+| `PLAN_PASSWORD` | расшифровка всего на сайте | **только ПК/владелец** | по решению владельца |
+| `CONTENT_ENC_KEY` | шифрование `store.enc` | VPS (secrets.env) + `.env` ПК | квартал; смена пароля сайта его НЕ трогает |
+| `GH_PUBLISH_TOKEN` | contents:write ТОЛЬКО этот репо | VPS (secrets.env) | квартал + при утечке |
+
+**Смена пароля сайта** = перешифровка `kek.enc` на ПК (ботовой ключ и
+`store.enc` не трогаются):
+```powershell
+# содержимое нового kek.enc = base64-контейнер CONTENT_ENC_KEY под новым паролем
+$env:PLAN_PASSWORD = '<новый пароль>'   # из .env, не выводить
+node tools/crypt.js encrypt --in <файл-с-CONTENT_ENC_KEY> --out <kek.enc.tmp>
+# -> data/kek.enc, коммит+push; бота НЕ перезапускать
+```
+**Смена CONTENT_ENC_KEY:** новый ключ в secrets.env (VPS) + `.env` (ПК) →
+перешифровать `kek.enc` (см. выше) → `rm bot/data/publish_state.json` на VPS →
+рестарт бота (первая публикация пересоберёт `store.enc` новым ключом).
+
+Подробности деплоя/ротации: `massage-mentor-kb/bot/DEPLOY.md`.
 
 ## Безопасность
 

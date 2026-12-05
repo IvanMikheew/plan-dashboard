@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<title>Идеи и план дня — доступ по паролю</title>
+
+<!--
+  ==========================================================================
+  ЕДИНЫЙ СПИСОК ИДЕЙ + ПЛАН ДНЯ (ТЗ tz-two-entries T5, ADR-0001/0003)
+  --------------------------------------------------------------------------
+  Двухуровневые ключи:
+    1) fetch('data/kek.enc')  → base64-контейнер, расшифровывается ПАРОЛЕМ
+       сайта (PBKDF2 200k → AES-256-GCM) → открывается CONTENT_ENC_KEY.
+    2) fetch('data/store.enc') → тот же контейнер, расшифровывается
+       CONTENT_ENC_KEY → JSON-снимок {ideas:[…], dayplan:{…}, meta}.
+  Контейнер (НЕ менять): base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
+  PBKDF2-HMAC-SHA256(password, salt, 200000, 32).
+  Пароль — только из поля ввода пользователя (не localStorage/cookie/URL).
+  Ошибки/отсутствие файлов — тихая деградация: сообщение, без ошибок
+  в консоли, остальной сайт не затронут.
+  ==========================================================================
+-->
+
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f4f6; --bg-grad: #eceef3;
+    --card: #ffffff;
+    --txt: #17181b;
+    --muted: #5c6470;
+    --line: #e3e5ea;
+    --accent: #3451d8; --accent-fg: #ffffff; --accent-soft: #e8ecfb;
+    --err-bg: #fdecec; --err-tx: #a01b12;
+    --st-red: #fbe4e2; --st-orange: #fdedda; --st-yellow: #faf1cf;
+    --st-green: #dff2e4; --st-blue: #e2e9fb; --st-gray: #eceef2;
+    --shadow: 0 1px 2px rgba(16,20,30,.05), 0 10px 30px rgba(16,20,30,.07);
+    --radius: 16px;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --bg-grad: #12151b;
+      --card: #171a20; --txt: #e9ebef; --muted: #a2aab8; --line: #272c35;
+      --accent: #7d95ff; --accent-fg: #101216; --accent-soft: #222a42;
+      --err-bg: #3a2224; --err-tx: #ff9d92;
+      --st-red: #38201f; --st-orange: #382a17; --st-yellow: #373113;
+      --st-green: #172c1d; --st-blue: #1c2440; --st-gray: #22262e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans);
+    background: linear-gradient(180deg, var(--bg-grad) 0, var(--bg) 220px) fixed var(--bg);
+    color: var(--txt); font-size: 17px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+  }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  #lock { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 20px; }
+  .lock-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 22px;
+    padding: 36px 26px 30px; box-shadow: var(--shadow); text-align: center; }
+  .lock-mark { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px;
+    background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .lock-card h1 { font-size: 24px; margin: 0 0 8px; }
+  .lock-hint { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+  #password { width: 100%; padding: 14px 14px; font-size: 17px; border: 1.5px solid var(--line);
+    border-radius: 13px; background: var(--bg); color: inherit; }
+  #password:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #submit-btn { width: 100%; margin-top: 14px; padding: 14px 16px; font-size: 17px; font-weight: 650;
+    border: 0; border-radius: 13px; background: var(--accent); color: var(--accent-fg); cursor: pointer; min-height: 52px; }
+  #submit-btn:disabled { opacity: .65; cursor: progress; }
+  #error { display: none; margin-top: 14px; padding: 11px 13px; font-size: 15px; text-align: left;
+    background: var(--err-bg); color: var(--err-tx); border-radius: 11px; }
+  #error.show { display: block; }
+  .lock-foot { margin: 22px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  #app { display: none; }
+  #app.show { display: block; }
+  .topbar { position: sticky; top: 0; z-index: 20; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .topbar-main { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-wrap: wrap; }
+  .topbar-title { font-size: 18px; font-weight: 750; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .nav-links { display: flex; gap: 8px; margin-left: auto; }
+  .btn-nav { border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; min-height: 38px; }
+
+  #content { max-width: 860px; margin: 0 auto; padding: 18px 16px calc(48px + env(safe-area-inset-bottom)); display: none; }
+  #content.show { display: block; }
+  .meta-note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+  h2.sec { font-size: 17px; font-weight: 750; margin: 26px 0 10px; }
+  h2.sec:first-of-type { margin-top: 4px; }
+  .tw { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .tw table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.45; }
+  .tw th, .tw td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  .tw tr:last-child td { border-bottom: 0; }
+  .tw th { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); white-space: nowrap; background: color-mix(in srgb, var(--bg) 55%, var(--card)); }
+  .st-red { background: var(--st-red); } .st-orange { background: var(--st-orange); }
+  .st-yellow { background: var(--st-yellow); } .st-green { background: var(--st-green); }
+  .st-blue { background: var(--st-blue); } .st-gray { background: var(--st-gray); }
+  td[class*="st-"] { border-radius: 9px; font-weight: 600; }
+  .plan-md { white-space: pre-wrap; font-family: var(--mono, monospace); font-size: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow-x: auto; }
+  .empty { color: var(--muted); font-size: 15px; background: var(--card); border: 1px dashed var(--line);
+    border-radius: 12px; padding: 16px; }
+  @media (min-width: 720px) { #content { padding: 26px 24px 72px; } .lock-card { padding: 44px 36px 34px; } }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form class="lock-card" id="lock-form" autocomplete="off">
+    <div class="lock-mark" aria-hidden="true">💡</div>
+    <h1>Идеи и план дня</h1>
+    <p class="lock-hint">Введите пароль от сайта.</p>
+    <input type="password" id="password" placeholder="Пароль" aria-label="Пароль"
+           autocomplete="current-password" required>
+    <button type="submit" id="submit-btn">Открыть</button>
+    <div id="error" role="alert">Неверный пароль</div>
+    <p class="lock-foot">🔒&nbsp;Пароль запоминается только до закрытия вкладки</p>
+  </form>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-main">
+      <h1 class="topbar-title"><span aria-hidden="true">💡</span>Идеи</h1>
+      <div class="nav-links">
+        <a class="btn-nav" href="index.html">📋 План</a>
+        <a class="btn-nav" href="avito.html">📈 Авито</a>
+        <button type="button" class="btn-nav" id="lock-again">Выйти</button>
+      </div>
+    </div>
+  </header>
+  <div id="content"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PBKDF2_ITERATIONS = 200000;      // контракт (crypt.js / index.html)
+  var SALT_LEN = 16, IV_LEN = 12, TAG_LEN = 16;
+  var SESSION_KEY = 'plan_pw_v1';      // общий ключ сессии сайта
+  var KEK_URL = 'data/kek.enc';
+  var STORE_URL = 'data/store.enc';
+
+  var form = document.getElementById('lock-form');
+  var passInput = document.getElementById('password');
+  var errorBox = document.getElementById('error');
+  var submitBtn = document.getElementById('submit-btn');
+  var contentEl = document.getElementById('content');
+  var appEl = document.getElementById('app');
+
+  function showError(msg) {
+    errorBox.textContent = msg || 'Неверный пароль';
+    errorBox.classList.add('show');
+  }
+  function hideError() { errorBox.classList.remove('show'); }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64.replace(/\s+/g, ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // Тот же контейнер, что plan.enc: PBKDF2(200k) -> AES-256-GCM
+  async function decrypt(b64, password) {
+    var raw = b64ToBytes(b64);
+    if (raw.length < SALT_LEN + IV_LEN + TAG_LEN) throw new Error('bad format');
+    var salt = raw.subarray(0, SALT_LEN);
+    var iv = raw.subarray(SALT_LEN, SALT_LEN + IV_LEN);
+    var ct = raw.subarray(SALT_LEN + IV_LEN);
+    var enc = new TextEncoder();
+    var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    return new TextDecoder('utf-8').decode(pt);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function statusClass(st) {
+    var t = String(st || '');
+    if (t.indexOf('✅') === 0) return 'st-green';
+    if (t.indexOf('🔄') === 0) return 'st-blue';
+    if (t.indexOf('⏸') === 0) return 'st-gray';
+    if (t.indexOf('🔗') === 0) return 'st-orange';
+    return 'st-gray';
+  }
+
+  function prioRank(p) {
+    var m = String(p || '').match(/Тир\s*(\d+)/);
+    return m ? parseInt(m[1], 10) : 999;
+  }
+
+  function renderStore(snap) {
+    var ideas = (snap && snap.ideas) || [];
+    // сортировка приоритет -> статус; 🔗-объединённые — вниз (A1)
+    var order = { '🔄 в работе': 0, '⏸ пауза': 1, 'план': 2, '✅ сделано': 3 };
+    ideas.sort(function (a, b) {
+      var ma = a.merged ? 1 : 0, mb = b.merged ? 1 : 0;
+      if (ma !== mb) return ma - mb;
+      var pa = prioRank(a.priority), pb = prioRank(b.priority);
+      if (pa !== pb) return pa - pb;
+      var sa = order[a.status] == null ? 4 : order[a.status];
+      var sb = order[b.status] == null ? 4 : order[b.status];
+      if (sa !== sb) return sa - sb;
+      return String(a.id).localeCompare(String(b.id), 'ru');
+    });
+
+    var html = '';
+    var updated = snap && snap.meta && snap.meta.updated_at;
+    if (updated) {
+      html += '<p class="meta-note">Обновлено: ' + esc(updated) +
+              (snap.meta.rules_version != null
+                ? ' · правила v' + esc(snap.meta.rules_version) : '') + '</p>';
+    }
+
+    html += '<h2 class="sec">Единый список идей</h2>';
+    if (!ideas.length) {
+      html += '<div class="empty">Пока пусто — запишите идею боту или менеджеру.</div>';
+    } else {
+      html += '<div class="tw"><table><thead><tr>' +
+        '<th>№</th><th>Название</th><th>Суть</th><th>Записано</th>' +
+        '<th>Реализовать</th><th>Приоритет</th><th>Статус</th>' +
+        '</tr></thead><tbody>';
+      ideas.forEach(function (it) {
+        html += '<tr>' +
+          '<td>' + esc(it.id) + '</td>' +
+          '<td>' + esc(it.title) + '</td>' +
+          '<td>' + esc(it.body || '—') + '</td>' +
+          '<td>' + esc(it.recorded || '—') + '</td>' +
+          '<td>' + esc(it.when || '—') + '</td>' +
+          '<td>' + esc(it.priority || '—') + '</td>' +
+          '<td class="' + statusClass(it.status) + '">' + esc(it.status || '—') + '</td>' +
+          '</tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+
+    html += '<h2 class="sec">План дня</h2>';
+    var dp = snap && snap.dayplan;
+    if (dp && dp.table_md) {
+      html += '<p class="meta-note">' + esc(dp.date || '') +
+              ' · записал: ' + esc(dp.author === 'bot' ? 'бот' : 'менеджер') + '</p>';
+      html += '<div class="plan-md">' + esc(dp.table_md) + '</div>';
+    } else {
+      html += '<div class="empty">План дня ещё не записывался.</div>';
+    }
+
+    contentEl.innerHTML = html;
+    document.getElementById('lock').style.display = 'none';
+    appEl.classList.add('show');
+    contentEl.classList.add('show');
+    window.scrollTo(0, 0);
+  }
+
+  async function openStore(password) {
+    // 1) kek.enc: пароль сайта -> CONTENT_ENC_KEY
+    var kekResp = await fetch(KEK_URL, { cache: 'no-store' });
+    if (!kekResp.ok) throw new Error('load failed');
+    var contentKey = (await decrypt(await kekResp.text(), password)).trim();
+    if (!contentKey) throw new Error('bad key');
+    // 2) store.enc: CONTENT_ENC_KEY -> снимок
+    var stResp = await fetch(STORE_URL, { cache: 'no-store' });
+    if (!stResp.ok) throw new Error('load failed');
+    var snap = JSON.parse(await decrypt(await stResp.text(), contentKey));
+    contentKey = null;
+    renderStore(snap);
+    passInput.value = '';
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError();
+    var password = passInput.value;
+    if (!password) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Проверяю…';
+    try {
+      await openStore(password);
+      try { sessionStorage.setItem(SESSION_KEY, password); } catch (err) {}
+    } catch (err) {
+      // неверный пароль (GCM tag mismatch) или файлы не загрузились
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      } else {
+        showError('Неверный пароль');
+        passInput.select(); passInput.focus();
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Открыть';
+    }
+  });
+
+  document.getElementById('lock-again').addEventListener('click', function () {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+    contentEl.innerHTML = '';
+    contentEl.classList.remove('show');
+    appEl.classList.remove('show');
+    document.getElementById('lock').style.display = '';
+    passInput.value = '';
+    hideError();
+    passInput.focus();
+  });
+
+  // авто-вход из сессии (пароль уже введён на главной/статистике)
+  (async function restoreSession() {
+    var saved = null;
+    try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!saved) return;
+    try { await openStore(saved); } catch (err) {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e2) {}
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>

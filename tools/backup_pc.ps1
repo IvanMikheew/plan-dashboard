@@ -153,6 +153,21 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
       Copy-Item -Destination $dstFrom -Force
   }
 
+  # журналы единого хранилища (ТЗ tz-two-entries, ADR-0002): append-only
+  # jsonl -> в backups-репо (pc/data/); сервер забирает их же через
+  # sync_check.sh и мержит в /opt/mentor/data (merge по ID)
+  $storeData = Join-Path $Desktop 'opencode\massage-mentor-kb\data'
+  if (Test-Path -LiteralPath $storeData) {
+    $dstStore = Join-Path $stage 'data'
+    New-Item -ItemType Directory -Path $dstStore -Force | Out-Null
+    foreach ($f in @('ideas.jsonl', 'dayplan.jsonl', 'changelog.jsonl')) {
+      $srcF = Join-Path $storeData $f
+      if (Test-Path -LiteralPath $srcF) {
+        Copy-Item -LiteralPath $srcF -Destination $dstStore -Force
+      }
+    }
+  }
+
   # .env — зашифрованным (crypt.js, пароль шифрования = BACKUP_KEY)
   $oldPw = $env:PLAN_PASSWORD
   $env:PLAN_PASSWORD = $env:BACKUP_KEY

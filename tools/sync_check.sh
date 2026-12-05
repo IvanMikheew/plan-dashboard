@@ -65,6 +65,19 @@ copy_from_manager() {
   done
 }
 
+# журналы единого хранилища из pc/data/ -> merge по ID в /opt/mentor/data
+# (ТЗ tz-two-entries, ADR-0002): append-only, идемпотентно; сбой merge —
+# WARN, sync не падает.
+merge_store_data() {
+  local latest
+  latest=$(ls -d "$REPO_DIR"/*/pc/data 2>/dev/null | sort | tail -1)
+  [ -n "$latest" ] || return 0
+  [ -f /opt/mentor/tools/store/merge_sync.py ] || return 0
+  mkdir -p /opt/mentor/data
+  python3 /opt/mentor/tools/store/merge_sync.py "$latest" 2>&1 \
+    | sed "s/^/[store] /" || echo "[store] WARN: merge не прошёл"
+}
+
 # --- 0) свои данные к заливке? (бот записал диалог → флаг) -------------------
 NEEDS_COPY=0
 if [ -f "$FLAG" ]; then
@@ -92,6 +105,7 @@ if [ -f "$STATE" ]; then LOCAL=$(json_ver "$STATE"); LOCAL=${LOCAL:-0}; fi
 if [ "$REMOTE" -le "$LOCAL" ]; then
   if [ "$NEEDS_COPY" = 1 ]; then copy_cases; fi
   copy_from_manager
+  merge_store_data
   echo "$(TS) без изменений (v$REMOTE)"
   exit 0
 fi
@@ -111,5 +125,6 @@ printf '{"version":%d,"updated":"%s","by":"server"}\n' "$REMOTE" \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE"
 copy_cases
 copy_from_manager
+merge_store_data
 echo "$(TS) обновлено v$LOCAL -> v$REMOTE: pull ok"
 exit 0

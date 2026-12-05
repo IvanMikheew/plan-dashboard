@@ -14,6 +14,16 @@
  *   node tools/crypt.js encrypt --in <файл> [--out <файл>]   → base64 на stdout
  *   node tools/crypt.js decrypt --in <файл> [--out <файл>]   → открытый текст на stdout
  *   (без --in читается stdin, без --out пишется stdout)
+ *
+ * ДОПОЛНЕНИЕ (ТЗ tz-two-entries T5, двухуровневые ключи ADR-0001):
+ *   --key-env <ИМЯ>  — пароль/ключ брать из переменной <ИМЯ> вместо
+ *                      PLAN_PASSWORD (по умолчанию — PLAN_PASSWORD, поведение
+ *                      прежних вызовов НЕ меняется). Режим CONTENT_ENC_KEY:
+ *                        encrypt: stdin = CONTENT_ENC_KEY (байты), env
+ *                                 PLAN_PASSWORD = пароль сайта → kek.enc
+ *                        encrypt: stdin = снимок, env CONTENT_ENC_KEY
+ *                                 → store.enc (тот же контейнер)
+ *   Секция ФОРМАТ выше — неизменна (контракт с сайтом).
  */
 const crypto = require('crypto');
 const fs = require('fs');
@@ -24,10 +34,11 @@ const IV_LEN = 12;
 const TAG_LEN = 16;
 const KEY_LEN = 32;
 
-function getPassword() {
-  const pw = process.env.PLAN_PASSWORD;
+function getPassword(envName) {
+  const name = envName || 'PLAN_PASSWORD';
+  const pw = process.env[name];
   if (!pw) {
-    process.stderr.write('ERROR: переменная окружения PLAN_PASSWORD не задана (пароль не передаётся аргументом)\n');
+    process.stderr.write('ERROR: переменная окружения ' + name + ' не задана (пароль не передаётся аргументом)\n');
     process.exit(2);
   }
   return pw;
@@ -73,9 +84,11 @@ function main() {
   }
   const iIn = args.indexOf('--in');
   const iOut = args.indexOf('--out');
+  const iKey = args.indexOf('--key-env');
   const inFile = iIn >= 0 ? args[iIn + 1] : null;
   const outFile = iOut >= 0 ? args[iOut + 1] : null;
-  const password = getPassword();
+  const envName = iKey >= 0 ? args[iKey + 1] : null;
+  const password = getPassword(envName);
 
   const input = readInput(inFile);
   let output;
