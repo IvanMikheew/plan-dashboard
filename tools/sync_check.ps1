@@ -104,8 +104,21 @@ function Invoke-StoreMerge {
     }
   }
 }
+# E2 (фиксы по приёмке 05.12): авто-рендер раздела «💡 ИДЕИ» из журнала —
+# ПЛАН.md не отстаёт от хранилища (автомат, не ручной шаг).
+function Invoke-RenderIdeas {
+  $render = Join-Path $StoreDir 'tools\store\render_ideas.py'
+  if (-not (Test-Path -LiteralPath $render)) { return }
+  $out = & python $render 2>&1 | Out-String
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "WARN: render_ideas: $out" -ForegroundColor Yellow
+  } elseif ($out -match 'перерисован') {
+    $script:mergedExtra += ', ИДЕИ в ПЛАН.md перерисованы'
+  }
+}
 if ($remoteV -le $localV) {
   Invoke-StoreMerge
+  Invoke-RenderIdeas
   Write-Host "SYNC: без изменений (v$remoteV)$mergedExtra"
   exit 0
 }
@@ -125,8 +138,9 @@ $stateJson = '{"version":' + $remoteV + ',"updated":"' + (Get-Date -Format o) + 
 [IO.File]::WriteAllText($StateFile, $stateJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
 # --- 4b. журналы единого хранилища с сервера -> merge по ID (ТЗ tz-two-entries) ---
-# (функция Invoke-StoreMerge определена выше; идемпотентно, сбой = WARN)
+# (функции Invoke-StoreMerge/Invoke-RenderIdeas определены выше; идемпотентно)
 Invoke-StoreMerge
+Invoke-RenderIdeas
 
 # --- 5) кейсы, которых нет локально (только добавление, ничего не перезаписываем) ---
 # Источники: pc/knowledge/cases (ПК — авторитет) и server/knowledge/cases
