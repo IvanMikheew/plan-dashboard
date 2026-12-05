@@ -30,7 +30,8 @@ param(
   [string]$StateFile = 'C:\Users\user\Desktop\opencode\.sync-state.json',
   [string]$CasesDest = 'C:\Users\user\Desktop\opencode\massage-mentor-kb\knowledge\cases',
   [string]$ClientsDbDest = 'C:\Users\user\Desktop\opencode\бэкапы\клиенты',
-  [string]$MgrInbox  = 'C:\Users\user\Desktop\opencode\бот-менеджер'
+  [string]$MgrInbox  = 'C:\Users\user\Desktop\opencode\бот-менеджер',
+  [string]$StoreDir  = 'C:\Users\user\Desktop\opencode\massage-mentor-kb'
 )
 $ErrorActionPreference = 'Stop'
 $env:GIT_TERMINAL_PROMPT = '0'
@@ -80,9 +81,32 @@ if (Test-Path -LiteralPath $StateFile) {
   catch { $localV = 0 }
 }
 
-# --- 3) совпало → выходим, ничего не делая -----------------------------------
+# --- 3) совпало → merge идемпотентен, выходим --------------------------------
+# merge журналов хранилища (ТЗ tz-two-entries T6) выполняется и здесь:
+# идемпотентен и лечит прогон, прерванный до блока 4b.
+$storeMerge = Join-Path $StoreDir 'tools\store\merge_sync.py'
+$mergedExtra = ''
+function Invoke-StoreMerge {
+  if (-not (Test-Path -LiteralPath $script:storeMerge)) { return }
+  $dirs = Get-ChildItem -LiteralPath $CloneDir -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
+    Sort-Object Name -Descending
+  foreach ($dd in $dirs) {
+    $src = Join-Path $dd.FullName 'server\data'
+    if (Test-Path -LiteralPath $src) {
+      $out = & python $script:storeMerge $src 2>&1 | Out-String
+      if ($LASTEXITCODE -ne 0) {
+        Write-Host "WARN: merge store: $out" -ForegroundColor Yellow
+      } elseif ($out -match '\+[1-9]') {
+        $script:mergedExtra += ', хранилище: ' + $out.Trim()
+      }
+      break   # только свежайший бэкап
+    }
+  }
+}
 if ($remoteV -le $localV) {
-  Write-Host "SYNC: без изменений (v$remoteV)"
+  Invoke-StoreMerge
+  Write-Host "SYNC: без изменений (v$remoteV)$mergedExtra"
   exit 0
 }
 
@@ -101,27 +125,8 @@ $stateJson = '{"version":' + $remoteV + ',"updated":"' + (Get-Date -Format o) + 
 [IO.File]::WriteAllText($StateFile, $stateJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
 # --- 4b. журналы единого хранилища с сервера -> merge по ID (ТЗ tz-two-entries) ---
-# server/data/*.jsonl -> tools/store/merge_sync.py -> massage-mentor-kb\data\
-# (append-only, идемпотентно; сбой merge — WARN, sync не падает)
-$storeMerge = Join-Path $Desktop 'opencode\massage-mentor-kb\tools\store\merge_sync.py'
-$dateDirsM = Get-ChildItem -LiteralPath $CloneDir -Directory |
-  Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
-  Sort-Object Name -Descending
-$mergedExtra = ''
-foreach ($dd in $dateDirsM) {
-  $srcM = Join-Path $dd.FullName 'server\data'
-  if (Test-Path -LiteralPath $srcM) {
-    if (Test-Path -LiteralPath $storeMerge) {
-      $out = & python $storeMerge $srcM 2>&1 | Out-String
-      if ($LASTEXITCODE -ne 0) {
-        Write-Host "WARN: merge store: $out" -ForegroundColor Yellow
-      } elseif ($out -match '\+\d') {
-        $mergedExtra += ', хранилище: ' + $out.Trim()
-      }
-    }
-    break   # только свежайший бэкап
-  }
-}
+# (функция Invoke-StoreMerge определена выше; идемпотентно, сбой = WARN)
+Invoke-StoreMerge
 
 # --- 5) кейсы, которых нет локально (только добавление, ничего не перезаписываем) ---
 # Источники: pc/knowledge/cases (ПК — авторитет) и server/knowledge/cases
