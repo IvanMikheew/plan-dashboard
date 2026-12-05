@@ -305,9 +305,10 @@
     var cls = 'medal' + (st === 'locked' ? ' locked' : '')
       + (st === 'progress' ? ' progress' : '') + (st === 'fresh' ? ' new' : '');
     var pr = props.progress;
-    var sub = st === 'fresh' ? 'новая'
-      : (st === 'progress' && pr ? pr.current + '/' + pr.target
-        : (st === 'awarded' ? (props.awardDate || '') : ''));
+    // свежесть показывает ТОЛЬКО бейдж на диске (без дубля «новая» в
+    // подписи, находка приёмки); подпись — прогресс или дата получения
+    var sub = st === 'progress' && pr ? (pr.current + '/' + pr.target)
+      : ((st === 'awarded' || st === 'fresh') ? (props.awardDate || '') : '');
     var anim = (motion && !reduceMotion) ? {
       initial: { opacity: 0, y: 8 },
       animate: { opacity: 1, y: 0 },
