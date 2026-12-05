@@ -246,6 +246,34 @@ node tools/crypt.js encrypt --in <файл-с-CONTENT_ENC_KEY> --out <kek.enc.tm
 
 Подробности деплоя/ротации: `massage-mentor-kb/bot/DEPLOY.md`.
 
+## Мотиватор блога (tracker.html, ТЗ tz-motivator)
+
+Отдельная вкладка (🌙 Мотиватор в шапке index/ideas): трекер-путь за 30 дней,
+BigStats (с серия/рекорд/всего), стена ачивок и CTA «Снять рилс».
+
+**Данные.** Те же двухуровневые ключи, что у ideas (крипто-контракт НЕ
+менялся): `kek.enc` → `CONTENT_ENC_KEY` → `store.enc` → снимок v2
+`{ideas, dayplan, tracker, meta}` (`meta.version=2`). Блок `tracker`
+(аддитивный, старые страницы его игнорируют): `marks` (только ✅-даты),
+`stats` (серия/рекорд/всего/today_marked/miss_streak/неделя/месяц),
+`awards`, `progress`, `defs` (реестр ачивок), `social`, `meta`.
+**Числа считаются только Python-редуктором** (`tools/store/tracker.py`,
+ADR-0003) — сайт их не пересчитывает.
+
+**Кнопка CTA** = Telegram deep-link (ADR-0002): `t.me/<BOT>?start=trk_<дата>`
+(отмена: `trx_<дата>` → бот спрашивает подтверждение). Секретов в браузере нет.
+
+**Обновление:** тост [🔄], возврат на вкладку (`visibilitychange`), тихий
+рефреш раз в 5 минут; конфетти — только при новых ачивках ≤48 ч при загрузке.
+
+**Тест страницы без боевых секретов:**
+```powershell
+node tests/make_tracker_enc.js          # синтетические kek/store (пароль fixture-test)
+python tests/tracker_server.py 8079     # отдаёт tracker.html, data/*.enc -> фикстуры
+# открыть http://127.0.0.1:8079/tracker.html, пароль: fixture-test
+```
+Файлы `tests/_tracker/*.enc` — синтетика (реальных данных нет), в git не коммитятся.
+
 ## Безопасность
 
 - Пароль владелец держит сам: не в репо, не в `.env`, не в скриптах, не в логах.

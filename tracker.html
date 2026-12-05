@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F7F9">
+<title>Мотиватор блога — доступ по паролю</title>
+
+<!--
+  ==========================================================================
+  МОТИВАТОР БЛОГА — трекер-путь + стена ачивок (ТЗ tz-motivator T5/T6)
+  --------------------------------------------------------------------------
+  Крипто — ТОЧНО как в ideas.html (crypt.js не изменён):
+    1) fetch('data/kek.enc')  -> пароль сайта -> CONTENT_ENC_KEY
+    2) fetch('data/store.enc') -> CONTENT_ENC_KEY -> JSON-снимок v2
+       {ideas, dayplan, tracker:{marks,stats,awards,progress,defs,social,meta}, meta}
+  Числа (серия/рекорд/всего/прогресс) — ТОЛЬКО из snapshot.tracker
+  (ADR-0003: единый Python-редуктор; JS метрик НЕ пересчитывает;
+  сетка пути рисуется по marks — это визуализация, не метрика).
+  Кнопка CTA — Telegram deep-link (ADR-0002), секретов в браузере нет.
+  Конфетти — ТОЛЬКО при новых ачивках <=48ч (один бёрст), не на отметку.
+  ==========================================================================
+-->
+
+<link rel="stylesheet" href="tracker-assets/css/tracker.css">
+
+<!-- React 18 UMD + framer-motion + canvas-confetti (self-hosted vendor) -->
+<script src="tracker-assets/vendor/react-18.3.1.production.min.js"></script>
+<script src="tracker-assets/vendor/react-dom-18.3.1.production.min.js"></script>
+<script src="tracker-assets/vendor/framer-motion-11.15.0.js"></script>
+<script src="tracker-assets/vendor/canvas-confetti-1.9.3.browser.js"></script>
+
+<style>
+  /* тёмная тема сайта-владельца НЕ тянется: трекер всегда светлый (D1) */
+  html { color-scheme: only light; }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form class="lock-card" id="lock-form" autocomplete="off">
+    <div class="lock-mark" aria-hidden="true">🌙</div>
+    <h1>Мотиватор блога</h1>
+    <p class="lock-hint">Введите пароль от сайта.</p>
+    <input type="password" id="password" placeholder="Пароль" aria-label="Пароль"
+           autocomplete="current-password" required>
+    <button type="submit" id="submit-btn">Открыть</button>
+    <div id="error" role="alert">Неверный пароль</div>
+    <p class="lock-foot">🔒&nbsp;Пароль запоминается только до закрытия вкладки</p>
+  </form>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-main">
+      <a class="btn-nav" href="index.html" id="btn-back">← Назад</a>
+      <h1>🌙 Мотиватор блога</h1>
+      <button type="button" class="btn-nav" id="btn-refresh"
+              aria-label="Обновить">🔄</button>
+    </div>
+  </header>
+  <main id="root"></main>
+  <div id="toast-layer" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- crypto
+  var PBKDF2_ITERATIONS = 200000;   // контракт crypt.js / index.html
+  var SALT_LEN = 16, IV_LEN = 12, TAG_LEN = 16;
+  var SESSION_KEY = 'plan_pw_v1';   // общий ключ сессии сайта
+  var KEK_URL = 'data/kek.enc';
+  var STORE_URL = 'data/store.enc';
+
+  // публичный username бота (не секрет, SPEC §19.5): getMe с VPS 06.12.2026
+  var BOT_USERNAME = 'super_massage_mentor_bot';
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64.replace(/\s+/g, ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decrypt(b64, password) {
+    var raw = b64ToBytes(b64);
+    if (raw.length < SALT_LEN + IV_LEN + TAG_LEN) throw new Error('bad format');
+    var salt = raw.subarray(0, SALT_LEN);
+    var iv = raw.subarray(SALT_LEN, SALT_LEN + IV_LEN);
+    var ct = raw.subarray(SALT_LEN + IV_LEN);
+    var enc = new TextEncoder();
+    var baseKey = await crypto.subtle.importKey('raw', enc.encode(password),
+      'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    return new TextDecoder('utf-8').decode(pt);
+  }
+
+  // ------------------------------------------------------------- состояние
+  var contentKey = null;          // CONTENT_ENC_KEY в памяти (не в storage)
+  var latestSnap = null;           // последний расшифрованный снимок
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var h = React.createElement;
+  var motion = (window.Motion && window.Motion.motion) || null;
+  var mDiv = motion ? motion.div : 'div';
+  var mA = motion ? motion.a : 'a';
+
+  // ------------------------------------------------------------- утилиты
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function todayISO() {
+    // «сегодня» — по Asia/Krasnoyarsk (не по TZ браузера, SPEC §14/§5)
+    try {
+      var fmt = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Krasnoyarsk', year: 'numeric', month: '2-digit',
+        day: '2-digit' });
+      return fmt.format(new Date());
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+        + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+
+  var MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля',
+    'августа','сентября','октября','ноября','декабря'];
+
+  function humanDate(iso) {
+    var p = String(iso).split('-');
+    if (p.length !== 3) return iso;
+    return parseInt(p[2], 10) + ' ' + MONTHS_GEN[parseInt(p[1], 10) - 1];
+  }
+
+  function last30(today) {
+    // последние 30 дней, включая сегодня (oldest -> newest)
+    var out = [];
+    var base = new Date(today + 'T12:00:00');
+    for (var i = 29; i >= 0; i--) {
+      var d = new Date(base.getTime() - i * 86400000);
+      out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+        + '-' + String(d.getDate()).padStart(2, '0'));
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------- toast
+  var toastTimer = null;
+  function showToast(text, ms) {
+    var layer = document.getElementById('toast-layer');
+    layer.innerHTML = '<div class="tip">' + esc(text) + '</div>';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { layer.innerHTML = ''; },
+      ms || 5000);
+  }
+
+  // ------------------------------------------------------------- конфетти
+  function burstNewAwards(awards) {
+    // ТОЛЬКО новые ачивки (получены <=48ч назад) — один бёрст (T5-6)
+    if (reduceMotion || !awards || !awards.length) return;
+    if (typeof window.confetti !== 'function') return;
+    var now = Date.now();
+    var fresh = awards.filter(function (a) {
+      var t = Date.parse(String(a.date || '').slice(0, 10) + 'T12:00:00');
+      return !isNaN(t) && (now - t) <= 48 * 3600 * 1000;
+    });
+    if (!fresh.length) return;
+    window.confetti({
+      particleCount: 90, spread: 70, origin: { y: 0.6 },
+      colors: ['#58CC02', '#F5B83D', '#2F80ED'], disableForReducedMotion: true
+    });
+  }
+
+  // ============================================================ компоненты
+
+  function BigStats(props) {
+    var s = props.stats || {};
+    var cells = [
+      { n: s.series, l: '🔥 Серия', hot: true },
+      { n: s.record, l: '🏆 Рекорд', hot: false },
+      { n: s.total, l: '🎬 Всего', hot: false }
+    ];
+    return h('div', { className: 'bigstats' }, cells.map(function (c, i) {
+      var anim = (motion && !reduceMotion) ? {
+        initial: { opacity: 0, y: 10 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.25, delay: i * 0.03 }
+      } : {};
+      return h(mDiv, Object.assign({
+        className: 'bigstat' + (c.hot ? ' hot' : ''), key: c.l
+      }, anim),
+        h('div', { className: 'num' }, String(c.n == null ? 0 : c.n)),
+        h('div', { className: 'lbl' }, c.l));
+    }));
+  }
+
+  function DayCell(props) {
+    var date = props.date, marked = props.marked, today = props.today;
+    var cls = 'day' + (marked ? ' hit' : (today ? '' : ' miss'))
+      + (today ? ' today' : '');
+    var inner = marked ? '✅' : (today ? '•' : '✕');
+    var anim = (motion && !reduceMotion) ? {
+      initial: { scale: 0.85, opacity: 0 },
+      animate: { scale: 1, opacity: 1 },
+      transition: { duration: 0.2, delay: Math.min(props.idx * 0.01, 0.3) }
+    } : {};
+    return h(mDiv, Object.assign({
+      className: cls, role: 'button', tabIndex: 0,
+      'aria-label': humanDate(date) + ': ' + (marked ? 'снял' : 'пропуск'),
+      onClick: function () { props.onPick(date); },
+      onKeyDown: function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); props.onPick(date); }
+      }
+    }, anim), inner);
+  }
+
+  function Path(props) {
+    var marks = props.marks || {};
+    var today = props.today;
+    var days = last30(today);
+    var picked = props.picked;
+    return h('section', { className: 'path-card' },
+      h('h2', null, 'Путь'),
+      h('div', { className: 'path' }, days.map(function (d, i) {
+        return h(DayCell, {
+          key: d, date: d, idx: i, marked: !!marks[d], today: d === today,
+          onPick: props.onPick
+        });
+      })),
+      h('div', { className: 'day-nums' }, days.map(function (d, i) {
+        return h('span', { key: d + i }, d.slice(8));
+      })),
+      picked ? h('p', {
+        className: 'meta-note', style: { marginTop: '12px', marginBottom: 0 }
+      }, humanDate(picked) + ' · ' + (marks[picked] ? '✅ снял' :
+        (picked === today ? 'сегодня ещё не отмечено' : '❌ пропуск'))) : null);
+  }
+
+  function Cta(props) {
+    var today = props.today, marked = !!props.marks[today];
+    var anim = (motion && !reduceMotion) ? {
+      initial: { opacity: 0.9 }, animate: { opacity: 1 },
+      transition: { duration: 0.25 }
+    } : {};
+    if (marked) {
+      var unmarkUrl = 'https://t.me/' + BOT_USERNAME + '?start=trx_' + today;
+      return h('div', null,
+        h(mA, Object.assign({
+          className: 'cta', href: unmarkUrl, target: '_blank',
+          rel: 'noopener',
+          onClick: function () {
+            showToast('Отправь боту — и вернись, обновим 🔄', 6000);
+          }
+        }, anim), 'Сегодня снято ✓ · отменить'),
+        h('p', { className: 'cta-sub' },
+          'Нажми, чтобы снять отметку — бот спросит подтверждение.'));
+    }
+    var markUrl = 'https://t.me/' + BOT_USERNAME + '?start=trk_' + today;
+    return h('div', null,
+      h(mA, Object.assign({
+        className: 'cta', href: markUrl, target: '_blank', rel: 'noopener',
+        onClick: function () {
+          showToast('Отправь боту — и вернись, обновим 🔄', 6000);
+        }
+      }, anim), '✅ Снять рилс за сегодня'),
+      h('p', { className: 'cta-sub' },
+        'Отправь боту — и вернись, нажми 🔄'));
+  }
+
+  function progressRing(current, target) {
+    var r = 40, c = 2 * Math.PI * r;
+    var frac = target ? Math.min(current / target, 1) : 0;
+    return h('svg', {
+      className: 'ring', viewBox: '0 0 90 90', 'aria-hidden': 'true'
+    },
+      h('circle', {
+        cx: 45, cy: 45, r: r, fill: 'none', stroke: '#E5E8EC', 'stroke-width': 5
+      }),
+      h('circle', {
+        cx: 45, cy: 45, r: r, fill: 'none', stroke: '#F5B83D',
+        'stroke-width': 5, 'stroke-linecap': 'round',
+        'stroke-dasharray': c, 'stroke-dashoffset': c * (1 - frac),
+        transform: 'rotate(-90 45 45)'
+      }));
+  }
+
+  var GROUP_TITLES = {
+    start: '⭐ Первые шаги', streak: '🔥 Серии', calendar: '📅 Календарь',
+    reels: '🎬 Рилсы', social: '💬 Соц', custom: '💰 Блог'
+  };
+  var GROUP_ORDER = ['start', 'streak', 'calendar', 'reels', 'social', 'custom'];
+
+  function Medal(props) {
+    var a = props.def, st = props.state;   // st: awarded|fresh|progress|locked
+    var cls = 'medal' + (st === 'locked' ? ' locked' : '')
+      + (st === 'progress' ? ' progress' : '') + (st === 'fresh' ? ' new' : '');
+    var pr = props.progress;
+    var sub = st === 'fresh' ? 'новая'
+      : (st === 'progress' && pr ? pr.current + '/' + pr.target
+        : (st === 'awarded' ? (props.awardDate || '') : ''));
+    var anim = (motion && !reduceMotion) ? {
+      initial: { opacity: 0, y: 8 },
+      animate: { opacity: 1, y: 0 },
+      transition: { duration: 0.25, delay: Math.min(props.idx * 0.03, 0.36) }
+    } : {};
+    return h(mDiv, Object.assign({ className: cls, key: a.code }, anim),
+      h('div', { className: 'disc', title: a.desc || a.title },
+        st === 'progress' && pr ? progressRing(pr.current, pr.target) : null,
+        h('span', null, a.emoji || '🏅'),
+        st === 'fresh' ? h('span', { className: 'badge' }, 'новая') : null),
+      h('div', { className: 'cap' }, a.title),
+      sub ? h('div', { className: 'sub' }, sub) : null);
+  }
+
+  function Wall(props) {
+    var defs = props.defs || [];
+    var awards = props.awards || [];      // [{code,date}]
+    var progress = props.progress || {};
+    var awardedMap = {};
+    awards.forEach(function (a) { awardedMap[a.code] = a.date; });
+    var now = Date.now();
+    var byGroup = {};
+    defs.forEach(function (a) {
+      (byGroup[a.group] = byGroup[a.group] || []).push(a);
+    });
+    var groups = GROUP_ORDER.filter(function (g) { return byGroup[g]; });
+    return h('section', { className: 'wall' },
+      h('h2', null, 'Стена ачивок'),
+      groups.map(function (g) {
+        return h('div', { className: 'group', key: g },
+          h('h3', null, GROUP_TITLES[g] || g),
+          h('div', { className: 'medals' }, byGroup[g].map(function (a, i) {
+            var st, awardDate = awardedMap[a.code];
+            if (awardDate) {
+              var t = Date.parse(awardDate.slice(0, 10) + 'T12:00:00');
+              st = (!isNaN(t) && now - t <= 48 * 3600 * 1000) ? 'fresh' : 'awarded';
+            } else if (progress[a.code]) {
+              st = 'progress';
+            } else {
+              st = 'locked';
+            }
+            return h(Medal, {
+              key: a.code, def: a, state: st, idx: i,
+              progress: progress[a.code], awardDate: awardDate
+            });
+          })));
+      }));
+  }
+
+  function EmptyState(props) {
+    return h('div', { className: 'state-card' },
+      h('div', { className: 'em' }, '🌙'),
+      h('h2', null, 'Пока пусто…'),
+      h('p', null, 'Отметь первый день кнопкой ниже — путь начнётся здесь.'),
+      h('button', { className: 'retry', onClick: props.onRetry },
+        'Попробовать снова'));
+  }
+
+  function ErrorState(props) {
+    return h('div', { className: 'state-card' },
+      h('div', { className: 'em' }, '🔒'),
+      h('h2', null, 'Не получилось открыть'),
+      h('p', null, props.message || 'Данные не загрузились.'),
+      h('button', { className: 'retry', onClick: props.onRetry },
+        'Повторить'));
+  }
+
+  // ============================================================ приложение
+
+  var App = function (props) {
+    var snap = props.snap;
+    var tr = snap && snap.tracker;
+    var pickedState = React.useState(null);
+    var picked = pickedState[0], setPicked = pickedState[1];
+
+    if (!tr || !tr.stats) {
+      // R8: снимок без ключа tracker (старый снимок) -> дружелюбный экран
+      return h(EmptyState, { onRetry: props.onReload });
+    }
+    var marks = tr.marks || {};
+    var stats = tr.stats;
+    var updated = snap.meta && snap.meta.updated_at;
+
+    return h(React.Fragment, null,
+      updated ? h('p', { className: 'meta-note' }, 'Обновлено: ' + updated) : null,
+      h(BigStats, { stats: stats }),
+      h(Path, {
+        marks: marks, today: props.today, picked: picked,
+        onPick: function (d) {
+          var next = picked === d ? null : d;
+          setPicked(next);
+          if (next) {
+            var txt = humanDate(next) + ' · ' + (marks[next] ? '✅ снял' :
+              (next === props.today ? 'сегодня ещё не отмечено' : '❌ пропуск'));
+            showToast(txt, 3000);   // всплывашка при тапе (T5-3)
+          }
+        }
+      }),
+      h(Cta, { today: props.today, marks: marks, onToast: showToast }),
+      h(Wall, {
+        defs: tr.defs, awards: tr.awards, progress: tr.progress
+      }));
+  };
+
+  // ------------------------------------------------------------ загрузка
+  var rootEl = document.getElementById('root');
+  var reactRoot = null;
+  var appState = { snap: null, error: null, today: todayISO() };
+
+  function renderApp() {
+    if (!reactRoot) {
+      reactRoot = ReactDOM.createRoot(rootEl);
+    }
+    var props = {
+      snap: appState.snap, today: appState.today,
+      onReload: function () { loadStore(true); }
+    };
+    if (appState.error) {
+      reactRoot.render(h(ErrorState, {
+        message: appState.error, onRetry: function () { loadStore(true); }
+      }));
+    } else if (!appState.snap) {
+      reactRoot.render(h('div', { className: 'state-card' },
+        h('div', { className: 'em' }, '⏳'), h('h2', null, 'Загружаю…')));
+    } else {
+      reactRoot.render(h(App, props));
+    }
+  }
+
+  async function loadStore(showToasts) {
+    try {
+      var resp = await fetch(STORE_URL, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('load failed');
+      var snap = JSON.parse(await decrypt(await resp.text(), contentKey));
+      // ключ держим в памяти до закрытия вкладки (не в storage) —
+      // иначе авто-обновление T6-2 не сможет перечитать store.enc
+      appState.snap = snap;
+      appState.error = null;
+      appState.today = todayISO();
+      renderApp();
+      // конфетти ТОЛЬКО при первом открытии (вызовет openStore), T5-6:
+      // на тихий рефреш/🔄/возврат на вкладку — НЕТ
+      if (showToasts) showToast('Обновлено ✓', 2200);
+      return true;
+    } catch (e) {
+      // ошибка расшифровки/сети -> понятный экран + повтор (T5-12)
+      appState.error = (e && e.message === 'load failed')
+        ? 'Данные ещё не опубликованы — попробуйте позже.'
+        : 'Не удалось расшифровать данные (пароль или файл повреждён).';
+      renderApp();
+      return false;
+    }
+  }
+
+  async function openStore(password) {
+    var kekResp = await fetch(KEK_URL, { cache: 'no-store' });
+    if (!kekResp.ok) throw new Error('load failed');
+    var key = (await decrypt(await kekResp.text(), password)).trim();
+    if (!key) throw new Error('bad key');
+    contentKey = key;
+    document.getElementById('lock').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+    var ok = await loadStore(false);
+    if (!ok) {
+      // ошибка после разблокировки -> показать экран ошибки поверх
+      contentKey = null;
+      return;
+    }
+    // первый вход: конфетти на свежие ачивки (один бёрст)
+    burstNewAwards(appState.snap.tracker && appState.snap.tracker.awards);
+    try { sessionStorage.setItem(SESSION_KEY, password); } catch (e) {}
+    passInput.value = '';
+  }
+
+  // ------------------------------------------------------------ lock UI
+  var form = document.getElementById('lock-form');
+  var passInput = document.getElementById('password');
+  var errorBox = document.getElementById('error');
+  var submitBtn = document.getElementById('submit-btn');
+
+  function showError(msg) {
+    errorBox.textContent = msg || 'Неверный пароль';
+    errorBox.classList.add('show');
+  }
+  function hideError() { errorBox.classList.remove('show'); }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError();
+    var password = passInput.value;
+    if (!password) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Проверяю…';
+    try {
+      await openStore(password);
+    } catch (err) {
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      } else {
+        showError('Неверный пароль');
+        passInput.select(); passInput.focus();
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Открыть';
+    }
+  });
+
+  document.getElementById('btn-refresh').addEventListener('click', function () {
+    if (contentKey || appState.snap) loadStore(true);
+  });
+
+  // авто-вход из сессии (пароль уже введён на главной/статистике/идеях)
+  (async function restoreSession() {
+    var saved = null;
+    try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!saved) return;
+    try {
+      await openStore(saved);
+    } catch (err) {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e2) {}
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      } else {
+        showError('Неверный пароль');
+      }
+    }
+  })();
+
+  // ------------------------------------------------------- авто-обновление (T6-2)
+  // 1) возврат на вкладку -> перечитать store.enc
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && appState.snap) {
+      loadStore(false);
+    }
+  });
+  // 2) тихий рефреш раз в 5 минут (без fetch-штормов)
+  setInterval(function () {
+    if (appState.snap && document.visibilityState === 'visible') {
+      loadStore(false);
+    }
+  }, 5 * 60 * 1000);
+  // 3) «сегодня» может смениться за полночь -> перерисовать
+  setInterval(function () {
+    var t = todayISO();
+    if (t !== appState.today) {
+      appState.today = t;
+      if (appState.snap) renderApp();
+    }
+  }, 60 * 1000);
+})();
+</script>
+</body>
+</html>

@@ -3,6 +3,8 @@ tests/last-report.json
 # синтетический .enc для теста расшифровки (генерируется make_test_enc.js)
 tests/test.enc
 tests/_fixture.json
+# синтетические kek/store трекера (make_tracker_enc.js, пароль fixture-test)
+tests/_tracker/
 
 # clasp token (������� �� ���������)
 .clasprc.json

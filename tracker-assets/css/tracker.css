@@ -1,0 +1,286 @@
+/* tracker.css — «Мотиватор блога» (ТЗ tz-motivator, SPEC §14).
+   Чистый светлый минимализм: Duolingo (понятность), Streaks (путь),
+   Nike Run Club (воздух, крупные цифры). Self-hosted шрифты Onest /
+   Golos Text / JetBrains Mono (OFL в tracker-assets/fonts/). */
+
+@font-face {
+  font-family: "Onest";
+  src: url("../fonts/Onest-var-cyrillic.woff2") format("woff2");
+  font-weight: 100 900; font-display: swap;
+  unicode-range: U+0400-045F, U+2116; /* кириллица + № */
+}
+@font-face {
+  font-family: "Onest";
+  src: url("../fonts/Onest-var-latin.woff2") format("woff2");
+  font-weight: 100 900; font-display: swap;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/GolosText-var-cyrillic.woff2") format("woff2");
+  font-weight: 400 700; font-display: swap;
+  unicode-range: U+0400-045F, U+2116;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/GolosText-var-latin.woff2") format("woff2");
+  font-weight: 400 700; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-var-cyrillic.woff2") format("woff2");
+  font-weight: 100 800; font-display: swap;
+  unicode-range: U+0400-045F, U+2116;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-var-latin.woff2") format("woff2");
+  font-weight: 100 800; font-display: swap;
+}
+
+:root {
+  /* палитра (SPEC §14) */
+  --bg: #F6F7F9;
+  --card: #FFFFFF;
+  --soft: #EEF1F5;
+  --ink: #16181D;
+  --muted: #6B7280;
+  --line: #E5E8EC;
+  --accent: #58CC02;        /* серия, CTA */
+  --accent-text: #43A702;
+  --accent-soft: #EAF7DC;
+  --today: #2F80ED;         /* «сегодня» */
+  --today-soft: #E7F0FF;
+  --miss: #C9CDD4;          /* пропуск — мягкий нейтральный, НЕ красный */
+  --miss-icon: #9AA1AC;
+  --gold: #F5B83D;
+  --gold-soft: #FDF2D7;
+  /* шкалы */
+  --r-btn: 8px; --r-card: 12px; --r-big: 20px; --r-pill: 999px;
+  --sh-1: 0 1px 2px rgba(22,24,29,.06);
+  --sh-2: 0 8px 24px rgba(22,24,29,.08);
+  --font-head: "Onest", system-ui, sans-serif;
+  --font-text: "Golos Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+button { font-family: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--today); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------------------------------------------------------- lock */
+#lock {
+  min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  padding: 24px 20px;
+}
+.lock-card {
+  width: 100%; max-width: 380px; background: var(--card); border-radius: var(--r-big);
+  padding: 36px 26px 30px; box-shadow: var(--sh-2); text-align: center;
+}
+.lock-mark {
+  width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px;
+  background: var(--accent-soft); display: flex; align-items: center;
+  justify-content: center; font-size: 30px;
+}
+.lock-card h1 { font-family: var(--font-head); font-size: 24px; margin: 0 0 8px; }
+.lock-hint { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+#password {
+  width: 100%; padding: 14px; font-size: 17px; border: 1.5px solid var(--line);
+  border-radius: var(--r-card); background: var(--bg); color: inherit;
+}
+#password:focus { outline: none; border-color: var(--today); box-shadow: 0 0 0 3px var(--today-soft); }
+#submit-btn {
+  width: 100%; margin-top: 14px; padding: 14px 16px; font-size: 17px;
+  font-weight: 650; border: 0; border-radius: var(--r-card);
+  background: var(--accent); color: #fff; min-height: 52px;
+}
+#submit-btn:disabled { opacity: .65; cursor: progress; }
+#error {
+  display: none; margin-top: 14px; padding: 11px 13px; font-size: 15px;
+  background: #FDECEC; color: #A01B12; border-radius: 11px; text-align: left;
+}
+#error.show { display: block; }
+.lock-foot { margin: 22px 0 0; color: var(--muted); font-size: 12.5px; }
+
+/* ---------------------------------------------------------- app */
+#app { display: none; }
+#app.show { display: block; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: rgba(246,247,249,.92);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-main {
+  max-width: 880px; margin: 0 auto; display: flex; align-items: center;
+  gap: 10px; min-height: 44px;
+}
+.topbar h1 {
+  font-family: var(--font-head); font-size: 18px; font-weight: 750;
+  margin: 0; flex: 1; text-align: center;
+}
+.btn-nav {
+  border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+  font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px;
+  text-decoration: none; display: inline-flex; align-items: center;
+  gap: 6px; min-height: 40px; min-width: 44px; justify-content: center;
+}
+
+main {
+  max-width: 880px; margin: 0 auto;
+  padding: 24px 16px calc(64px + env(safe-area-inset-bottom));
+}
+
+/* -------------------------------------------------- BigStats */
+.bigstats {
+  display: flex; gap: 12px; margin-bottom: 24px;
+}
+.bigstat {
+  flex: 1; background: var(--card); border-radius: var(--r-big);
+  box-shadow: var(--sh-1); padding: 18px 12px 14px; text-align: center;
+}
+.bigstat .num {
+  font-family: var(--font-mono); font-weight: 800;
+  font-size: 48px; line-height: 1.1; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.bigstat .lbl {
+  font-family: var(--font-head); font-size: 13px; font-weight: 650;
+  color: var(--muted); margin-top: 4px;
+}
+.bigstat.hot .num { color: var(--accent-text); }
+
+/* ------------------------------------------------------ путь */
+.path-card {
+  background: var(--card); border-radius: var(--r-big); box-shadow: var(--sh-1);
+  padding: 20px 16px 16px; margin-bottom: 24px;
+}
+.path-card h2, .wall h2 {
+  font-family: var(--font-head); font-size: 20px; font-weight: 750;
+  margin: 0 0 14px;
+}
+.path {
+  display: grid; grid-template-columns: repeat(10, 1fr);
+  gap: 8px; margin-bottom: 10px;
+}
+.day {
+  aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; background: var(--soft); position: relative;
+  min-width: 44px; min-height: 44px; padding: 0;
+  transition: transform .15s ease;
+}
+.day.hit { background: var(--accent-soft); }
+.day.miss { background: transparent; border-color: var(--line); color: var(--miss-icon); }
+.day.today { border-color: var(--today); box-shadow: 0 0 0 3px var(--today-soft); }
+.day:active { transform: scale(.94); }
+.day-nums {
+  display: grid; grid-template-columns: repeat(10, 1fr);
+  gap: 8px; color: var(--muted); font-family: var(--font-mono);
+  font-size: 12px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.day-nums span { min-width: 0; }
+
+.tip {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); background: var(--ink); color: #fff;
+  padding: 10px 16px; border-radius: var(--r-pill); font-size: 14px;
+  box-shadow: var(--sh-2); z-index: 50; white-space: nowrap;
+}
+
+/* ------------------------------------------------------ CTA */
+.cta {
+  display: block; width: 100%; border: 0; border-radius: var(--r-card);
+  background: var(--accent); color: #fff; font-family: var(--font-head);
+  font-size: 17px; font-weight: 750; padding: 16px; min-height: 56px;
+  box-shadow: var(--sh-1); margin-bottom: 10px; text-decoration: none;
+  text-align: center;
+}
+.cta:active { transform: translateY(1px); }
+.cta.done {
+  background: var(--accent-soft); color: var(--accent-text);
+  border: 1.5px solid var(--accent);
+}
+.cta-sub { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 28px; }
+
+/* -------------------------------------------------- стена ачивок */
+.wall .group { margin-bottom: 26px; }
+.wall .group h3 {
+  font-family: var(--font-head); font-size: 15px; font-weight: 750;
+  color: var(--muted); margin: 0 0 12px; text-transform: none;
+}
+.medals { display: flex; flex-wrap: wrap; gap: 16px; }
+.medal { width: 96px; text-align: center; background: none; border: 0; padding: 0; }
+.medal .disc {
+  width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; position: relative; background: var(--gold-soft);
+  border: 2px solid var(--gold);
+}
+.medal.locked .disc {
+  filter: grayscale(1); opacity: .55; background: var(--soft);
+  border-color: var(--line);
+}
+.medal.progress .disc { background: var(--gold-soft); border-color: #E8C877; }
+.medal.new .disc { box-shadow: 0 0 0 4px rgba(245,184,61,.28), var(--sh-2); }
+.medal .badge {
+  position: absolute; top: -8px; right: -14px; background: var(--gold);
+  color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px;
+  border-radius: var(--r-pill); font-family: var(--font-head);
+}
+.medal .ring { position: absolute; inset: -5px; pointer-events: none; }
+.medal .cap {
+  font-family: var(--font-head); font-size: 12px; font-weight: 650;
+  line-height: 1.25; color: var(--ink);
+}
+.medal .sub { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.medal.locked .cap { color: var(--muted); }
+
+/* -------------------------------------------------- пустое/ошибка */
+.state-card {
+  background: var(--card); border-radius: var(--r-big); box-shadow: var(--sh-1);
+  padding: 40px 24px; text-align: center; margin-bottom: 24px;
+}
+.state-card .em { font-size: 44px; margin-bottom: 12px; }
+.state-card h2 { font-family: var(--font-head); font-size: 22px; margin: 0 0 8px; }
+.state-card p { color: var(--muted); margin: 0 0 20px; }
+.retry {
+  border: 0; background: var(--accent); color: #fff; font-weight: 700;
+  font-family: var(--font-head); border-radius: var(--r-card);
+  padding: 12px 22px; min-height: 44px; font-size: 16px;
+}
+
+.meta-note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+/* -------------------------------------------------- мобильный */
+@media (max-width: 560px) {
+  .bigstats { gap: 8px; }
+  .bigstat { padding: 14px 6px 12px; }
+  .bigstat .num { font-size: 34px; }
+  .bigstat .lbl { font-size: 12px; }
+  .path, .day-nums { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .day { min-width: 44px; min-height: 44px; font-size: 16px; }
+  .medal { width: 84px; }
+  .medal .disc { width: 72px; height: 72px; font-size: 30px; }
+  .topbar h1 { font-size: 16px; }
+}
+@media (min-width: 720px) {
+  .bigstat .num { font-size: 60px; }
+  main { padding-top: 32px; }
+}
+
+/* -------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

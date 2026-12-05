@@ -1,0 +1,31 @@
+﻿{
+  "name": "plan-dashboard-tracker-assets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Р—Р°РіРѕС‚РѕРІРєРё РґР»СЏ СЃС‚СЂР°РЅРёС†С‹ В«С‚СЂРµРєРµСЂ-РїСѓС‚СЊ + СЃС‚РµРЅР° Р°С‡РёРІРѕРєВ». Vendor-СЃР±РѕСЂРєРё Р»РµР¶Р°С‚ РІ vendor/ (Р±РµР· node_modules, CDN РЅРµ РЅСѓР¶РµРЅ).",
+  "licenses": {
+    "fonts": "OFL-1.1 (С„Р°Р№Р»С‹ fonts/*-OFL.txt)",
+    "canvas-confetti": "ISC",
+    "framer-motion": "MIT",
+    "react": "MIT"
+  },
+  "dependencies": {
+    "canvas-confetti": "1.9.3",
+    "framer-motion": "11.15.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "vendorFiles": {
+    "canvas-confetti": "vendor/canvas-confetti-1.9.3.browser.js (UMD, СЃР°РјРѕРґРѕСЃС‚Р°С‚РѕС‡РµРЅ)",
+    "framer-motion": "vendor/framer-motion-11.15.0.js (UMD, РІРЅРµС€РЅСЏСЏ Р·Р°РІРёСЃРёРјРѕСЃС‚СЊ React)",
+    "react": "vendor/react-18.3.1.production.min.js (UMD)",
+    "react-dom": "vendor/react-dom-18.3.1.production.min.js (UMD)"
+  },
+  "fonts": {
+    "files": "fonts/<Family>-var-<subset>.woff2",
+    "families": ["Onest", "Golos Text", "JetBrains Mono"],
+    "subsets": ["cyrillic", "cyrillic-ext", "latin", "latin-ext"],
+    "source": "Google Fonts CSS2 API (РІР°СЂРёР°С‚РёРІРЅС‹Рµ woff2)",
+    "note": "font-weight: 100 900 РІ @font-face вЂ” С„Р°Р№Р» РѕРґРёРЅ РЅР° РІСЃРµ РЅР°С‡РµСЂС‚Р°РЅРёСЏ"
+  }
+}
