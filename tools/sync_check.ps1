@@ -112,8 +112,9 @@ function Invoke-RenderIdeas {
   $out = & python $render 2>&1 | Out-String
   if ($LASTEXITCODE -ne 0) {
     Write-Host "WARN: render_ideas: $out" -ForegroundColor Yellow
-  } elseif ($out -match 'перерисован') {
-    $script:mergedExtra += ', ИДЕИ в ПЛАН.md перерисованы'
+  } else {
+    # ASCII-маркер (не зависит от кодировки вывода python)
+    $script:mergedExtra += ', render OK'
   }
 }
 if ($remoteV -le $localV) {
