@@ -426,7 +426,7 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
 {
   const r = get(t, '2026-12-01', '2026-12-03');
   ok(Array.isArray(r), 'doGet: массив');
-  eq(r.length, 4, 'doGet: 2 события + 2 задачи (needsAction и completed)');
+  eq(r.length, 3, 'doGet: 2 события + 1 задача (completed исключён)');
   eq(r[0].summary, 'Маша, массаж 16:00', 'doGet: событие 1 (после update)');
   eq(r[0].id, 'ev1', 'doGet: id у события');
   eq(r[0].marked, null, 'doGet: без пометки');
@@ -436,9 +436,8 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
   eq(r[2].status, 'needsAction', 'doGet: статус needsAction');
   eq(r[2].allDay, true, 'doGet: задача allDay');
   ok(!('id' in r[2]), 'doGet: у задачи НЕТ id (F8.1)');
-  eq(r[3].status, 'completed', 'doGet: выполненная задача status=completed');
-  ok(!('id' in r[3]), 'doGet: у выполненной задачи нет id');
-  eq(r[3].allDay, true, 'doGet: задача allDay');
+  ok(!r.some((x) => x.status === 'completed'),
+    'doGet: выполненные задачи (completed) не отдаются — фикс 6f284c6');
 }
 {
   const r = JSON.parse(t.sb.doGet({ parameter: {} }).body);

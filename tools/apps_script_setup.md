@@ -49,7 +49,8 @@
  * GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd → [{summary, start, end, allDay,
  * marked, id, kind?}]  (marked: "new" | "old" | null); поле id — только у событий.
  * Задачи: kind:"task", start = дедлайн (date), allDay:true,
- * status:"needsAction"|"completed" (без id).
+ * status:"needsAction" (выполненные completed сервер НЕ отдаёт — план не
+ * засоряется; фикс менеджера 6f284c6, возвращён 05.12; без id).
  * ?debug=1 — диагностика Tasks API: что вернул сервис / какая ошибка (без секретов).
  * Advanced Service «Tasks» (Сервисы → Tasks API); сбой Tasks не ломает события.
  * POST <url>?token=... — запись (HTTP всегда 200, судить по полю ok):
@@ -372,7 +373,8 @@ function isDate_(s) {
   return d >= 1 && d <= max;
 }
 
-// Задачи из всех списков Tasks: И открытые, И закрытые (для статусов).
+// Задачи из всех списков Tasks: ТОЛЬКО открытые (needsAction) — закрытые
+// (completed) в план/календарь не показываем (фикс менеджера 6f284c6).
 function tasks_(start, end, dbg) {
   var res = [];
   try {
@@ -383,7 +385,7 @@ function tasks_(start, end, dbg) {
       for (var pg = 0; pg < 10; pg++) {
         if (dbg) dbg.pages++;
         var opt = {
-          showCompleted: true,                   // закрытые задачи тоже видны
+          showCompleted: false,                  // закрытые (completed) не отдаём
           dueMin: start.toISOString(),
           dueMax: end.toISOString(),
           maxResults: 100
@@ -395,6 +397,7 @@ function tasks_(start, end, dbg) {
           var t = items[i];
           if (dbg) dbg.items++;
           if (!t.due || t.deleted) continue;
+          if (t.status === 'completed') continue; // страховка: закрытые не показываем
           if (dbg) dbg.withDue++;
           var d = new Date(t.due);
           if (isNaN(d.getTime()) || d < start || d >= end) continue;

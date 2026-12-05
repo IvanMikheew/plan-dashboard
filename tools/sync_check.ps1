@@ -36,6 +36,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $env:GIT_TERMINAL_PROMPT = '0'
 $env:GCM_INTERACTIVE = 'never'
+# python из PS: stdout в cp1251 -> UnicodeEncodeError на эмодзи (render_ideas)
+# и NativeCommandError роняет скрипт (EAP=Stop) -> UTF-8 для всех python-вызовов
+$env:PYTHONIOENCODING = 'utf-8'
 
 function Fail([string]$msg, [int]$code) {
   Write-Host "SYNC FAIL: $msg" -ForegroundColor Red
@@ -86,6 +89,31 @@ if (Test-Path -LiteralPath $StateFile) {
 # идемпотентен и лечит прогон, прерванный до блока 4b.
 $storeMerge = Join-Path $StoreDir 'tools\store\merge_sync.py'
 $mergedExtra = ''
+# --- синхра канона правил/скиллов (ТЗ tz-neural-entry T6) -------------------
+# tools\sync_rules.py apply <дата>/server pc — слияние rules/*+skills/* с
+# сервера: «последняя правка» побеждает, конфликт -> changelog+эскалация.
+function Invoke-RulesSync {
+  $syncRules = Join-Path $StoreDir 'tools\sync_rules.py'
+  if (-not (Test-Path -LiteralPath $syncRules)) { return }
+  $dateDirs = Get-ChildItem -LiteralPath $CloneDir -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } |
+    Sort-Object Name -Descending
+  foreach ($dd in $dateDirs) {
+    foreach ($sub in @('server\rules', 'server\skills')) {
+      $src = Join-Path $dd.FullName $sub
+      if (Test-Path -LiteralPath $src) {
+        $stage = Join-Path $dd.FullName 'server'
+        $out = & python $syncRules apply $stage pc 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) {
+          Write-Host "WARN: sync_rules: $out" -ForegroundColor Yellow
+        } elseif ($out -match 'обновлено [1-9]' -or $out -match 'конфликт') {
+          $script:mergedExtra += ', канон: ' + ($out.Trim() -replace '\r?\n', '; ')
+        }
+        return
+      }
+    }
+  }
+}
 function Invoke-StoreMerge {
   if (-not (Test-Path -LiteralPath $script:storeMerge)) { return }
   $dirs = Get-ChildItem -LiteralPath $CloneDir -Directory -ErrorAction SilentlyContinue |
@@ -119,6 +147,7 @@ function Invoke-RenderIdeas {
 }
 if ($remoteV -le $localV) {
   Invoke-StoreMerge
+  Invoke-RulesSync
   Invoke-RenderIdeas
   Write-Host "SYNC: без изменений (v$remoteV)$mergedExtra"
   exit 0
@@ -139,8 +168,10 @@ $stateJson = '{"version":' + $remoteV + ',"updated":"' + (Get-Date -Format o) + 
 [IO.File]::WriteAllText($StateFile, $stateJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
 # --- 4b. журналы единого хранилища с сервера -> merge по ID (ТЗ tz-two-entries) ---
-# (функции Invoke-StoreMerge/Invoke-RenderIdeas определены выше; идемпотентно)
+# (функции Invoke-StoreMerge/Invoke-RulesSync/Invoke-RenderIdeas определены выше;
+#  идемпотентно)
 Invoke-StoreMerge
+Invoke-RulesSync
 Invoke-RenderIdeas
 
 # --- 5) кейсы, которых нет локально (только добавление, ничего не перезаписываем) ---

@@ -43,6 +43,10 @@ $ErrorActionPreference = 'Stop'
 # Окна авторизации/git-менеджера запрещены: промпты и GCM-диалоги не должны появляться никогда.
 $env:GIT_TERMINAL_PROMPT = '0'
 $env:GCM_INTERACTIVE = 'never'
+# python из PS: child stdout в cp1251 -> UnicodeEncodeError на эмодзи
+# (render_ideas «💡») и NativeCommandError роняет скрипт (EAP=Stop) —
+# UTF-8 для всех python-вызовов ( находка T6, 05.12)
+$env:PYTHONIOENCODING = 'utf-8'
 $Date = Get-Date -Format 'yyyy-MM-dd'
 
 function Fail([string]$msg, [int]$code) {
@@ -179,6 +183,17 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
 
   # core.autocrlf=false: файлы копируются как есть (LF) — add хранит их так же,
   # предупреждений «LF will be replaced by CRLF» в лог каждого бэкапа нет
+  # --- 3b. канон правил/скиллов в бэкап (ТЗ tz-neural-entry T6) -------------
+  # stage копирует rules/* и skills/* + SYNC_MANIFEST.json (ts правок) —
+  # сервер применяет их через apply («последняя правка» побеждает, §9.3)
+  $syncRules = Join-Path $PSScriptRoot '..\..\massage-mentor-kb\tools\sync_rules.py'
+  if (Test-Path -LiteralPath $syncRules) {
+    $out = & python $syncRules stage $stage 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host "WARN: sync_rules stage: $out" -ForegroundColor Yellow
+    }
+  }
+
   git -c core.autocrlf=false -c core.quotepath=false add -A
   if ($LASTEXITCODE -ne 0) { Fail 'git add' 7 }
   $status = (git -c core.quotepath=false status --porcelain) -join "`n"

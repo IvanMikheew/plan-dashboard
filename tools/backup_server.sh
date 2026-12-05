@@ -126,6 +126,12 @@ for i in 1 2; do
     fi
   done
 
+  # канон правил/скиллов в бэкап (ТЗ tz-neural-entry T6): rules/* + skills/*
+  # + SYNC_MANIFEST.json (ts правок) — ПК применяет через apply (side=pc)
+  if [ -f /opt/mentor/tools/sync_rules.py ]; then
+    python3 /opt/mentor/tools/sync_rules.py stage "$STAGE" >/dev/null 2>&1 || true
+  fi
+
   git -c core.quotepath=false add -A
   CHANGED=0
   V=0

@@ -47,6 +47,29 @@ copy_cases() {
   fi
 }
 
+# канон правил/скиллов из backups (ТЗ tz-neural-entry T6): rules/* и skills/*
+# едут в ОБЕ стороны; слияние — sync_rules.py apply («последняя правка»
+# побеждает, конфликт -> changelog + эскалация менеджеру). Идемпотентно.
+apply_rules() {
+  local latest out
+  latest=$(ls -d "$REPO_DIR"/*/pc 2>/dev/null | sort | tail -1)
+  [ -n "$latest" ] || return 0
+  [ -f /opt/mentor/tools/sync_rules.py ] || return 0
+  out=$(python3 /opt/mentor/tools/sync_rules.py apply "$latest" server 2>&1) \
+    || { echo "[rules] WARN: merge канона не прошёл: $out"; return 0; }
+  case "$out" in
+    *"без изменений"*) : ;;
+    "") : ;;
+    *) echo "[rules] $out"
+       # рабочая копия /opt/mentor — git: фиксируем применённый канон, чтобы
+       # ежедневный git pull не спотыкался о локальные правки
+       git -C /opt/mentor add rules skills >/dev/null 2>&1 || true
+       git -C /opt/mentor -c user.name=bot -c user.email=bot@mentor \
+         commit -m "sync: канон правил/скиллов из backups" >/dev/null 2>&1 || true
+       ;;
+  esac
+}
+
 # ответы менеджера из pc/from-manager/ → боту (ТЗ tz-bot-notes §6.1).
 # add-missing по имени файла: bot/data/from-manager принадлежит боту,
 # уже доставленные файлы не перезаписываем и не удаляем.
@@ -113,6 +136,7 @@ if [ "$REMOTE" -le "$LOCAL" ]; then
   if [ "$NEEDS_COPY" = 1 ]; then copy_cases; fi
   copy_from_manager
   merge_store_data
+  apply_rules
   echo "$(TS) без изменений (v$REMOTE)"
   exit 0
 fi
@@ -133,5 +157,6 @@ printf '{"version":%d,"updated":"%s","by":"server"}\n' "$REMOTE" \
 copy_cases
 copy_from_manager
 merge_store_data
+apply_rules
 echo "$(TS) обновлено v$LOCAL -> v$REMOTE: pull ok"
 exit 0
