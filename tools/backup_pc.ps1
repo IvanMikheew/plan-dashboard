@@ -164,7 +164,7 @@ for ($i = 1; $i -le 2 -and -not $pushed; $i++) {
   if (Test-Path -LiteralPath $storeData) {
     $dstStore = Join-Path $stage 'data'
     New-Item -ItemType Directory -Path $dstStore -Force | Out-Null
-    foreach ($f in @('ideas.jsonl', 'dayplan.jsonl', 'changelog.jsonl', 'tracker.jsonl')) {
+    foreach ($f in @('ideas.jsonl', 'dayplan.jsonl', 'changelog.jsonl', 'tracker.jsonl', 'plans.jsonl', 'content.jsonl')) {
       $srcF = Join-Path $storeData $f
       if (Test-Path -LiteralPath $srcF) {
         Copy-Item -LiteralPath $srcF -Destination $dstStore -Force

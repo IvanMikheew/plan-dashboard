@@ -95,7 +95,7 @@ for i in 1 2; do
   # jsonl -> на ПК (там merge по ID в рабочую копию через merge_sync.py)
   if [ -d /opt/mentor/data ]; then
     mkdir -p "$STAGE/data"
-    for f in ideas.jsonl dayplan.jsonl changelog.jsonl tracker.jsonl; do
+    for f in ideas.jsonl dayplan.jsonl changelog.jsonl tracker.jsonl plans.jsonl content.jsonl; do
       if [ -f "/opt/mentor/data/$f" ]; then
         cp -a "/opt/mentor/data/$f" "$STAGE/data/"
       fi

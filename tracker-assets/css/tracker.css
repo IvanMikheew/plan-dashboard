@@ -284,3 +284,106 @@ main {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ========================================== ТЗ tz-daily2 T6: План дня + ачивки v2 */
+/* ТОЛЬКО добавленные классы (существующую разметку обводок/кругов не трогаем) */
+
+/* Блок «📋 План дня» */
+.plan-card {
+  background: var(--card); border-radius: var(--r-big); box-shadow: var(--sh-1);
+  padding: 20px 18px 18px; margin-bottom: 24px;
+}
+.plan-card h2 {
+  font-family: var(--font-head); font-size: 20px; font-weight: 750;
+  margin: 0 0 12px;
+}
+.plan-empty-msg {
+  color: var(--muted); font-size: 14.5px; margin: 0;
+}
+.plan-overdue {
+  background: #FFF6EB; border: 1px solid #F6D29E; border-radius: var(--r-card);
+  padding: 10px 14px; margin-bottom: 12px; font-size: 14px;
+}
+.plan-overdue-ok {
+  color: var(--accent-text); font-size: 14px; font-weight: 600;
+  margin: 0 0 12px;
+}
+.plan-subhead {
+  font-family: var(--font-head); font-size: 13.5px; font-weight: 750;
+  margin: 0 0 6px; color: var(--ink);
+}
+.plan-list {
+  margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45;
+}
+.plan-list li { margin-bottom: 3px; }
+.plan-notes {
+  color: var(--muted); font-size: 13px; margin: 0 0 12px;
+  padding-left: 18px;
+}
+.plan-table-wrap {
+  width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin-bottom: 14px;
+}
+.plan-table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+}
+.plan-table th, .plan-table td {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line);
+  vertical-align: top; overflow-wrap: anywhere;
+}
+.plan-table th {
+  font-family: var(--font-head); font-size: 12px; font-weight: 700;
+  color: var(--muted); background: var(--soft); white-space: nowrap;
+}
+.plan-table td:first-child {
+  font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap;
+  color: var(--ink);
+}
+.plan-table td:nth-child(3) {
+  font-family: var(--font-mono); font-size: 12px; white-space: nowrap;
+  color: var(--muted); text-align: center;
+}
+.plan-table td:nth-child(4) {
+  font-size: 12.5px; color: var(--muted);
+}
+.plan-radar {
+  background: var(--bg); border-radius: var(--r-card);
+  padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
+}
+.plan-radar .plan-subhead + .plan-subhead,
+.plan-radar .plan-list + .plan-subhead,
+.plan-radar .plan-muted + .plan-subhead { margin-top: 10px; }
+.plan-muted { color: var(--muted); font-size: 13.5px; margin: 0; }
+.plan-streak {
+  font-family: var(--font-head); font-size: 14.5px; font-weight: 700;
+  color: var(--ink); margin: 0;
+}
+
+@media (max-width: 560px) {
+  .plan-card { padding: 16px 12px 14px; }
+  .plan-table { font-size: 13px; table-layout: fixed; }
+  .plan-table th, .plan-table td { padding: 6px 5px; }
+  .plan-table th:nth-child(1), .plan-table td:nth-child(1) { width: 22%; white-space: normal; font-size: 11.5px; }
+  .plan-table th:nth-child(2), .plan-table td:nth-child(2) { width: 46%; }
+  .plan-table th:nth-child(3), .plan-table td:nth-child(3) { width: 10%; font-size: 11px; }
+  .plan-table th:nth-child(4), .plan-table td:nth-child(4) { width: 22%; font-size: 11px; }
+}
+
+/* Ачивки v2: редкость (свечение rare/legendary) + бейдж уровня */
+.medal.rarity-rare .disc {
+  box-shadow: 0 0 14px 3px rgba(47, 128, 237, .42), 0 0 4px rgba(47, 128, 237, .3);
+}
+.medal.rarity-legendary .disc {
+  box-shadow: 0 0 18px 5px rgba(245, 184, 61, .62), 0 0 28px 2px rgba(168, 85, 247, .35);
+}
+.medal.rarity-rare.locked .disc {
+  box-shadow: 0 0 10px 2px rgba(47, 128, 237, .26);
+}
+.medal.rarity-legendary.locked .disc {
+  box-shadow: 0 0 14px 3px rgba(245, 184, 61, .40);
+}
+.medal .lvl {
+  position: absolute; bottom: -4px; right: -4px;
+  font-size: 16px; line-height: 1; background: var(--card);
+  border-radius: 50%; padding: 2px; box-shadow: var(--sh-1);
+}

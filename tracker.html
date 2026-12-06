@@ -295,31 +295,132 @@
   }
 
   var GROUP_TITLES = {
-    start: '⭐ Первые шаги', streak: '🔥 Серии', calendar: '📅 Календарь',
-    reels: '🎬 Рилсы', social: '💬 Соц', custom: '💰 Блог'
+    start: '⭐ Первые шаги',
+    streak: '🔥 Серии',
+    reels: '🎬 Объёмы рилсов',
+    calendar: '📅 Календари',
+    rhythm: '⏱ Ритм',
+    social: '💬 Социальные',
+    money: '💰 Деньги',
+    collection: '💎 Коллекция',
+    secret: '🤫 Секретные',
+    custom: '🏅 Блог'
   };
-  var GROUP_ORDER = ['start', 'streak', 'calendar', 'reels', 'social', 'custom'];
+  var GROUP_ORDER = [
+    'start', 'streak', 'reels', 'calendar', 'rhythm',
+    'social', 'money', 'collection', 'secret', 'custom'
+  ];
+  var LEVEL_BADGE = {
+    bronze: '🥉', silver: '🥈', gold: '🥇', platinum: '💎'
+  };
+
+  function parseMdTable(md) {
+    if (!md) return null;
+    var lines = String(md).split(/\r?\n/).map(function (l) { return l.trim(); })
+      .filter(function (l) { return l.indexOf('|') !== -1; });
+    if (lines.length < 2) return null;
+    function splitRow(line) {
+      var s = line.replace(/^\|/, '').replace(/\|$/, '');
+      return s.split('|').map(function (c) { return c.trim(); });
+    }
+    var headers = splitRow(lines[0]);
+    var rows = [];
+    for (var i = 1; i < lines.length; i++) {
+      if (/^\|?[\s\-:|]+\|?$/.test(lines[i])) continue;
+      rows.push(splitRow(lines[i]));
+    }
+    return { headers: headers, rows: rows };
+  }
+
+  function DayPlan(props) {
+    var dp = props.dayplan;
+    var tableMd = dp && (dp.table_md || dp.table);
+    if (!dp || !tableMd) {
+      return h('section', { className: 'plan-card plan-empty', id: 'dayplan-block' },
+        h('h2', null, '📋 План дня'),
+        h('p', { className: 'plan-empty-msg' }, 'План на сегодня ещё не собран'));
+    }
+    var sec = dp.sections || null;
+    var parsed = parseMdTable(tableMd);
+    var overdue = (sec && Array.isArray(sec.overdue)) ? sec.overdue : [];
+    var radar = (sec && Array.isArray(sec.radar)) ? sec.radar : [];
+    var bigDates = (sec && Array.isArray(sec.big_dates)) ? sec.big_dates : [];
+    var notes = (sec && Array.isArray(sec.notes)) ? sec.notes : [];
+    var streakLine = sec && sec.streak_line;
+
+    return h('section', { className: 'plan-card', id: 'dayplan-block' },
+      h('h2', null, '📋 План на ' + (dp.date || props.today || '')),
+      sec ? (overdue.length
+        ? h('div', { className: 'plan-overdue' },
+            h('div', { className: 'plan-subhead' }, '⚠️ Висит (просрочено):'),
+            h('ul', { className: 'plan-list' }, overdue.map(function (o, i) {
+              return h('li', { key: i }, o.title + ' — дедлайн ' + (o.due || ''));
+            })))
+        : h('p', { className: 'plan-overdue-ok' }, '✅ Висящих задач нет')) : null,
+      notes.length ? h('ul', { className: 'plan-notes' }, notes.map(function (n, i) {
+        return h('li', { key: i }, n);
+      })) : null,
+      parsed ? h('div', { className: 'plan-table-wrap' },
+        h('table', { className: 'plan-table' },
+          h('thead', null, h('tr', null, parsed.headers.map(function (hd, i) {
+            return h('th', { key: i }, hd);
+          }))),
+          h('tbody', null, parsed.rows.map(function (row, ri) {
+            return h('tr', { key: ri }, row.map(function (cell, ci) {
+              return h('td', { key: ci }, cell);
+            }));
+          })))) : null,
+      sec ? h('div', { className: 'plan-radar' },
+        h('div', { className: 'plan-subhead' }, '📅 Радар месяца (7 дней):'),
+        radar.length
+          ? h('ul', { className: 'plan-list' }, radar.map(function (r, i) {
+              return h('li', { key: i }, (r.ddmm || r.date || '') + ' — ' + (r.summary || ''));
+            }))
+          : h('p', { className: 'plan-muted' }, 'Радар: событий на 7 дней нет'),
+        h('div', { className: 'plan-subhead' }, 'Крупные даты:'),
+        bigDates.length
+          ? h('ul', { className: 'plan-list' }, bigDates.map(function (b, i) {
+              return h('li', { key: i }, (b.ddmm || b.date || '') + ' — ' + (b.title || ''));
+            }))
+          : h('p', { className: 'plan-muted' }, 'Крупных дат нет')) : null,
+      streakLine ? h('p', { className: 'plan-streak' }, streakLine) : null);
+  }
 
   function Medal(props) {
     var a = props.def, st = props.state;   // st: awarded|fresh|progress|locked
+    var isSecretLocked = !!(a.secret && st !== 'awarded' && st !== 'fresh');
+    var rarity = a.rarity || 'common';
+    var rarityCls = (rarity === 'rare' || rarity === 'legendary')
+      ? (' rarity-' + rarity) : '';
     var cls = 'medal' + (st === 'locked' ? ' locked' : '')
-      + (st === 'progress' ? ' progress' : '') + (st === 'fresh' ? ' new' : '');
-    var pr = props.progress;
+      + (st === 'progress' ? ' progress' : '') + (st === 'fresh' ? ' new' : '')
+      + rarityCls;
+    var pr = isSecretLocked ? null : props.progress;
     // свежесть показывает ТОЛЬКО бейдж на диске (без дубля «новая» в
     // подписи, находка приёмки); подпись — прогресс или дата получения
-    var sub = st === 'progress' && pr ? (pr.current + '/' + pr.target)
+    var sub = (!isSecretLocked && st === 'progress' && pr) ? (pr.current + '/' + pr.target)
       : ((st === 'awarded' || st === 'fresh') ? (props.awardDate || '') : '');
+    var lvlIcon = (!isSecretLocked && a.level && LEVEL_BADGE[a.level])
+      ? LEVEL_BADGE[a.level] : null;
+    var discTitle = isSecretLocked ? 'Секретная ачивка' : (a.desc || a.title);
+    var emoji = isSecretLocked ? '🤫' : (a.emoji || '🏅');
+    var capTitle = isSecretLocked ? '🤫 Секретная ачивка' : a.title;
     var anim = (motion && !reduceMotion) ? {
       initial: { opacity: 0, y: 8 },
       animate: { opacity: 1, y: 0 },
       transition: { duration: 0.25, delay: Math.min(props.idx * 0.03, 0.36) }
     } : {};
-    return h(mDiv, Object.assign({ className: cls, key: a.code }, anim),
-      h('div', { className: 'disc', title: a.desc || a.title },
+    return h(mDiv, Object.assign({
+      className: cls, key: a.code,
+      'data-level': a.level || 'bronze',
+      'data-rarity': rarity
+    }, anim),
+      h('div', { className: 'disc', title: discTitle },
         st === 'progress' && pr ? progressRing(pr.current, pr.target) : null,
-        h('span', null, a.emoji || '🏅'),
+        h('span', null, emoji),
+        lvlIcon ? h('span', { className: 'lvl', 'aria-label': a.level }, lvlIcon) : null,
         st === 'fresh' ? h('span', { className: 'badge' }, 'новая') : null),
-      h('div', { className: 'cap' }, a.title),
+      h('div', { className: 'cap' }, capTitle),
       sub ? h('div', { className: 'sub' }, sub) : null);
   }
 
@@ -394,6 +495,7 @@
 
     return h(React.Fragment, null,
       updated ? h('p', { className: 'meta-note' }, 'Обновлено: ' + updated) : null,
+      h(DayPlan, { dayplan: snap.dayplan, today: props.today }),
       h(BigStats, { stats: stats }),
       h(Path, {
         marks: marks, today: props.today, picked: picked,

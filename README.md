@@ -252,13 +252,28 @@ node tools/crypt.js encrypt --in <файл-с-CONTENT_ENC_KEY> --out <kek.enc.tm
 BigStats (с серия/рекорд/всего), стена ачивок и CTA «Снять рилс».
 
 **Данные.** Те же двухуровневые ключи, что у ideas (крипто-контракт НЕ
-менялся): `kek.enc` → `CONTENT_ENC_KEY` → `store.enc` → снимок v2
-`{ideas, dayplan, tracker, meta}` (`meta.version=2`). Блок `tracker`
+менялся): `kek.enc` → `CONTENT_ENC_KEY` → `store.enc` → снимок v3
+`{ideas, content, dayplan, tracker, plans, meta}` (`meta.version=3`,
+аддитивно: старые страницы читают и v2). Блок `tracker`
 (аддитивный, старые страницы его игнорируют): `marks` (только ✅-даты),
 `stats` (серия/рекорд/всего/today_marked/miss_streak/неделя/месяц),
 `awards`, `progress`, `defs` (реестр ачивок), `social`, `meta`.
 **Числа считаются только Python-редуктором** (`tools/store/tracker.py`,
 ADR-0003) — сайт их не пересчитывает.
+
+**Блок «📋 План дня»** (ТЗ tz-daily2, ADR-0003): сверху страницы
+Мотиватора рендерится `snapshot.dayplan` — таблица плана (Markdown → 4
+колонки), блоки «⚠️ Висит», «📅 Радар», крупные даты, строка серии.
+Нет `dayplan`/`sections` (старый снимок v2) → «План на сегодня ещё не
+собран» и мягкая деградация блоков. Обновление — общий механизм
+(visibilitychange + 5 мин); публикация — существующий publish-поток
+(watchdog ≤60 с, Pages ≤2–3 мин).
+
+**Ачивки v2** (тот же снимок): карточки несут `level`
+(🥉Б→💎П) и `rarity` — у `rare`/`legendary` CSS-свечение (`.rarity-*`
+ glow), `common` без свечения. Секретные (`secret:true`) до начисления —
+«🤫 Секретная ачивка» без условий/прогресса, после — полные данные из
+снимка. Разметка обводок/кругов — территория «быстрого пакета», не трогать.
 
 **Кнопка CTA** = Telegram deep-link (ADR-0002): `t.me/<BOT>?start=trk_<дата>`
 (отмена: `trx_<дата>` → бот спрашивает подтверждение). Секретов в браузере нет.
@@ -269,6 +284,8 @@ ADR-0003) — сайт их не пересчитывает.
 **Тест страницы без боевых секретов:**
 ```powershell
 node tests/make_tracker_enc.js          # синтетические kek/store (пароль fixture-test)
+node tests/make_tracker_enc.js --v2     # старый снимок v2 (проверка совместимости)
+node tests/make_tracker_enc.js --no-fresh # без свежих ачивок (конфетти не стреляет)
 python tests/tracker_server.py 8079     # отдаёт tracker.html, data/*.enc -> фикстуры
 # открыть http://127.0.0.1:8079/tracker.html, пароль: fixture-test
 ```
