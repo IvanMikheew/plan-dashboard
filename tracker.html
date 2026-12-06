@@ -521,7 +521,10 @@
 
     return h(React.Fragment, null,
       updated ? h('p', { className: 'meta-note' }, 'Обновлено: ' + updated) : null,
-      h(DayPlan, { dayplan: snap.dayplan, today: props.today, content: snap.content }),
+      // Блок «План дня» + «Контент-идеи» убраны с мотиватора (владелец 06.12):
+      // план — вкладка «План» (index.html), контент — вкладка «Контент»
+      // (content.html). Данные не трогаем, рендер отключён; DayPlan/ContentIdeas
+      // оставлены в коде (выключены), чтобы чужой блок было видно в истории.
       h(BigStats, { stats: stats }),
       h(Path, {
         marks: marks, today: props.today, picked: picked,
