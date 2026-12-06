@@ -145,6 +145,19 @@ const snapshot = {
   ideas: [{ id: 'М-1', title: 'тест', body: '', recorded: '2026-12-01',
             when: 'не задано', priority: '—', status: 'план',
             author: 'mgr', dup_of: null, merged: false }],
+  // банк контента (пакет 06.12): колонки шаг/время/результат-признак/цель
+  content: [
+    { id: 'R-3', title: 'Рилс: ИИ пишет план дня вместо меня',
+      body: 'Прикол: сама пишет мне план на день.', recorded: '2026-12-06',
+      when: 'ближайшие дни', priority: 'высокий', status: '🔄 в работе',
+      author: 'bot', origin: 'идея Б-3', dup_of: null, merged: false,
+      step: 'Открыть ноутбук', time: 'вечер',
+      sign: 'ролик выложен', goal: 'Первые 10 000 ₽' },
+    { id: 'R-1', title: 'Как за 1000 рублей разработать куча всего',
+      body: '(с оговоркой про дороговизну времени)', recorded: '2026-12-04',
+      when: 'план', priority: '—', status: '✅ сделано', author: 'mgr',
+      origin: 'ПЛАН.md R1', dup_of: null, merged: false }
+  ],
   dayplan: MODE === 'v3' ? dayplanV3 : null,
   tracker: {
     marks: marks,

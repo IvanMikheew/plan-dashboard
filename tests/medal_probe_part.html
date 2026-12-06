@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>part</title>
+<link rel="stylesheet" href="../tracker-assets/css/tracker.css">
+</head>
+<body>
+<main>
+  <section class="wall">
+    <div class="medals">
+      <div class="medal progress" id="m1">
+        <div class="disc" title="прогресс">
+          <svg class="ring" viewBox="0 0 90 90" aria-hidden="true">
+            <circle cx="45" cy="45" r="40" fill="none" stroke="#E5E8EC" stroke-width="5"></circle>
+            <circle cx="45" cy="45" r="40" fill="none" stroke="#F5B83D"
+                    stroke-width="5" stroke-linecap="round"
+                    stroke-dasharray="251.3" stroke-dashoffset="60"
+                    transform="rotate(-90 45 45)"></circle>
+          </svg>
+          <span>🏅</span>
+        </div>
+        <div class="cap">Прогресс</div>
+        <div class="sub">7/10</div>
+      </div>
+      <div class="medal new" id="m2">
+        <div class="disc" title="новая">
+          <span>🎯</span>
+          <span class="badge">новая</span>
+        </div>
+        <div class="cap">Новая</div>
+        <div class="sub">2026-12-06</div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+function measure(id) {
+  var disc = document.querySelector('#' + id + ' .disc');
+  var c = document.querySelector('#' + id + ' .ring circle');
+  var svg = document.querySelector('#' + id + ' .ring');
+  var dr = disc.getBoundingClientRect();
+  var cr = c.getBoundingClientRect();
+  var sr = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+  var d = { cx: dr.left + dr.width / 2, cy: dr.top + dr.height / 2,
+            w: Math.round(dr.width), h: Math.round(dr.height) };
+  var k = { cx: cr.left + cr.width / 2, cy: cr.top + cr.height / 2,
+            w: Math.round(cr.width), h: Math.round(cr.height) };
+  var off = Math.sqrt(Math.pow(k.cx - d.cx, 2) + Math.pow(k.cy - d.cy, 2));
+  // обводка диска (border) должна лежать внутри тени «новая» симметрично
+  return { disc: d, circle: k, svg: { w: sr.width, h: sr.height },
+           offsetPx: Math.round(off * 100) / 100,
+           round: Math.abs(cr.width - cr.height) < 0.5 };
+}
+window.__measure = function () {
+  return { vw: window.innerWidth, ring: measure('m1') };
+};
+var res = window.__measure();
+if (window.parent && window.parent !== window && window.parent.__setPart) {
+  window.parent.__setPart(res);
+}
+document.title = 'part ' + res.ring.offsetPx;
+</script>
+</body>
+</html>

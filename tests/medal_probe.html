@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>medal probe</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  iframe { border: 0; display: block; }
+  #mob { width: 360px; height: 260px; border-top: 4px dashed #ccc; }
+  #wide { width: 100%; height: 260px; }
+</style>
+</head>
+<body>
+<h1>Медальон: концентричность обводки</h1>
+<iframe id="wide" src="medal_probe_part.html"></iframe>
+<iframe id="mob" src="medal_probe_part.html"></iframe>
+<pre id="out">collecting…</pre>
+<script>
+window.__results = { wide: null, mob: null };
+window.__setPart = function (res) {
+  // какой это фрейм — по ширине его окна
+  var key = res.vw <= 480 ? 'mob' : 'wide';
+  window.__results[key] = res;
+  var w = window.__results.wide, m = window.__results.mob;
+  if (w && m) {
+    window.__probe = { wide: w, mob: m };
+    window.__probePass = w.ring.offsetPx <= 1 && m.ring.offsetPx <= 1
+      && w.ring.round && m.ring.round;
+    document.getElementById('out').textContent = JSON.stringify(
+      window.__probe, null, 2);
+    document.title = 'probe ' + (window.__probePass ? 'PASS' : 'FAIL');
+  }
+};
+</script>
+</body>
+</html>

@@ -239,7 +239,16 @@ main {
   color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px;
   border-radius: var(--r-pill); font-family: var(--font-head);
 }
-.medal .ring { position: absolute; inset: -5px; pointer-events: none; }
+/* Кольцо прогресса: ЯВНЫЕ размеры (left/top + width/height) — svg без
+   width/height в разных движках (iOS Safari vs Chrome) sizing 'auto' по-разному
+   и круг уезжал влево-вверх (баг 06.12). calc от размера диска -> ровно
+   концентричный круг на любом экране (88px и 72px). */
+.medal .ring {
+  position: absolute; left: -5px; top: -5px;
+  right: auto; bottom: auto;
+  width: calc(100% + 10px); height: calc(100% + 10px);
+  display: block; pointer-events: none; overflow: visible;
+}
 .medal .cap {
   font-family: var(--font-head); font-size: 12px; font-weight: 650;
   line-height: 1.25; color: var(--ink);

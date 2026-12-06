@@ -332,13 +332,38 @@
     return { headers: headers, rows: rows };
   }
 
+  // Контент-идеи (банк R-N) в блоке «План дня» (пакет 06.12, пожелание
+  // владельца): показываем с колонками шаг/время/результат-признак/цель.
+  function ContentIdeas(props) {
+    var items = Array.isArray(props.items) ? props.items : [];
+    if (!items.length) return null;
+    return h('div', { className: 'plan-radar', id: 'content-ideas' },
+      h('div', { className: 'plan-subhead' }, '🎬 Контент-идеи (банк):'),
+      h('ul', { className: 'plan-list' }, items.map(function (c, i) {
+        var extra = [];
+        [['Шаг', c.step], ['Время', c.time],
+         ['Результат/признак', c.sign], ['Движет целью', c.goal]]
+          .forEach(function (p) { if (p[1]) extra.push(p[0] + ': ' + p[1]); });
+        return h('li', { key: i },
+          [h('span', { key: 't' },
+             (c.id || '') + '. ' + (c.title || '') +
+             (c.body ? ' — ' + c.body : '')),
+           extra.length
+             ? h('div', { key: 'e', className: 'plan-muted' },
+                 extra.join(' · '))
+             : null]);
+      })));
+  }
+
   function DayPlan(props) {
     var dp = props.dayplan;
     var tableMd = dp && (dp.table_md || dp.table);
+    var contentIdeas = h(ContentIdeas, { items: props.content });
     if (!dp || !tableMd) {
       return h('section', { className: 'plan-card plan-empty', id: 'dayplan-block' },
         h('h2', null, '📋 План дня'),
-        h('p', { className: 'plan-empty-msg' }, 'План на сегодня ещё не собран'));
+        h('p', { className: 'plan-empty-msg' }, 'План на сегодня ещё не собран'),
+        contentIdeas);
     }
     var sec = dp.sections || null;
     var parsed = parseMdTable(tableMd);
@@ -383,7 +408,8 @@
               return h('li', { key: i }, (b.ddmm || b.date || '') + ' — ' + (b.title || ''));
             }))
           : h('p', { className: 'plan-muted' }, 'Крупных дат нет')) : null,
-      streakLine ? h('p', { className: 'plan-streak' }, streakLine) : null);
+      streakLine ? h('p', { className: 'plan-streak' }, streakLine) : null,
+      contentIdeas);
   }
 
   function Medal(props) {
@@ -495,7 +521,7 @@
 
     return h(React.Fragment, null,
       updated ? h('p', { className: 'meta-note' }, 'Обновлено: ' + updated) : null,
-      h(DayPlan, { dayplan: snap.dayplan, today: props.today }),
+      h(DayPlan, { dayplan: snap.dayplan, today: props.today, content: snap.content }),
       h(BigStats, { stats: stats }),
       h(Path, {
         marks: marks, today: props.today, picked: picked,

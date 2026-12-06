@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>wrap360</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  iframe { width: 360px; height: 1100px; border: 0; display: block; }
+  #out { font-size: 13px; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="fr" src=""></iframe>
+<pre id="out">collecting…</pre>
+<script>
+// Мобильный вид (360px): iframe задаёт viewport для media-запросов страницы.
+// Пароль берётся из sessionStorage того же origin (страница уже открывалась).
+var page = new URLSearchParams(location.search).get('page') || 'ideas.html';
+var fr = document.getElementById('fr');
+fr.src = page;
+var tries = 0;
+var iv = setInterval(function () {
+  tries++;
+  var d = null;
+  try { d = fr.contentDocument; } catch (e) {}
+  var done = d && d.getElementById('app') && d.getElementById('app').classList.contains('show');
+  if ((done && d.querySelector('.idea-card')) || tries > 80) {
+    clearInterval(iv);
+    var cards = d ? d.querySelectorAll('.idea-card') : [];
+    var cardsBox = d ? d.querySelector('.idea-cards') : null;
+    var table = d ? d.querySelector('.tw.ideas-table') : null;
+    var title = d ? d.querySelector('.ic-title') : null;
+    var body = d ? d.querySelector('.ic-body') : null;
+    var st = d ? d.querySelector('.ic-status') : null;
+    var res = {
+      page: page, tries: tries, ready: !!done,
+      cards: cards.length,
+      cardsVisible: cardsBox ? getComputedStyle(cardsBox).display !== 'none' : false,
+      tableVisible: table ? getComputedStyle(table).display !== 'none' : (table === null ? null : false),
+      titleSize: title ? getComputedStyle(title).fontSize : null,
+      bodyChars: body ? body.textContent.trim().length : 0,
+      rows: d ? d.querySelectorAll('.ic-row').length : 0,
+      status: st ? st.textContent.trim() : null,
+      lockVisible: d ? (getComputedStyle(d.getElementById('lock')).display !== 'none') : null,
+      err: d ? (d.getElementById('error').textContent || '') : ''
+    };
+    window.__res = res;
+    document.getElementById('out').textContent = JSON.stringify(res, null, 2);
+    document.title = 'res ' + (res.ready ? 'OK' : 'NO');
+  }
+}, 250);
+</script>
+</body>
+</html>
