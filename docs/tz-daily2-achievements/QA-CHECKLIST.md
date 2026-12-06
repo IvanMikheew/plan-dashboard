@@ -87,7 +87,7 @@
 | # | Критерий | Статус | Доказательство |
 |---|---|---|---|
 | T7-1 | R1–R15 PASS с доказательствами | ✅ | Таблица регресса ниже |
-| T7-2 | pytest все наборы зелёные; smoke без ручных действий | ✅ | store **81 passed** + bot **177 passed**; `python bot/_tmp/smoke_daily2.py` → **PASS=34 FAIL=0, exit 0** |
+| T7-2 | pytest все наборы зелёные; smoke без ручных действий | ✅ | ПК: store+bot+clients-api **287 passed**; `python bot/_tmp/smoke_daily2.py` → **PASS=34 FAIL=0, exit 0**. VPS (после деплоя): **286 passed, 1 skipped** (T1-6 skip — на VPS нет соседнего репо plan-dashboard, на ПК тест идёт) + бот `active`, снимок опубликован |
 | T7-3 | README: схемы plans/reестра v2, маппинг дедлайна, mark_time, integration | ✅ | `tools/store/README.md` (таблица журналов + CLI целей + раздел «Снимок v3» + маппинг `start` подтверждён живым API 06.12), `bot/README.md` (раздел «Реестр v2»), `plan-dashboard/README.md` (блок «План дня» + ачивки v2 + флаги `--v2/--no-fresh`) |
 | T7-4 | QA-CHECKLIST содержит T1–T6 (нумерованы) + R1–R15 | ✅ | Этот файл |
 
@@ -108,7 +108,7 @@
 | R9 | Публикация после save_plan, повтор идемпотентен | ✅ | smoke `PASS R9 флаг публикации поставлен`; `test_publish_idempotent_unchanged`, `test_publish_409_retries_and_succeeds`, digest включает tracker/dayplan/plans |
 | R10 | neural_tools: tracker.*, confirm на unmark, поля count/amount валидируются | ✅ | `test_t2_1_mark_tool`…`test_t2_4_status_tool`, `test_t2_3_unmark_needs_confirm`, `test_t5_3_invalid_inputs_rejected` |
 | R11 | Совместимость снимка: страницы читают v2 и v3 | ✅ | Живо: `--v2` → страница работает без ошибок консоли; v3 → полный рендер; `ideas.html` — `test_content_status_and_snapshot`/общие store-тесты (формат снимка аддитивный) |
-| R12 | Все pytest-наборы зелёные + новые | ✅ | `tools/store/tests` **81 passed**, `bot/tests` **177 passed** (локально) |
+| R12 | Все pytest-наборы зелёные + новые | ✅ | ПК: `tools/store/tests` + `bot/tests` + `clients-api/tests` → **287 passed**; VPS: **286 passed, 1 skipped** (skip = T1-6, нет соседнего репо) |
 | R13 | Неотзывность: unmark не снимает ачивки | ✅ | `test_t2_7_unmark_keeps_award` + smoke `PASS T2-7/R13` |
 | R14 | Секретность до начисления (сайт + бот) | ✅ | DOM-скан сайта (11/11 титулов скрыты, у начисленной — раскрыто по §5.4); `test_t5_4_secret_never_leaks_in_bot_status`; `test_t2_5_secret_masking` |
 | R15 | Мобилка базово: блок плана читаем, ничего не «уезжает» | ✅ | media-query `(max-width:560px)` для `.plan-card/.plan-table` (+ ширины колонок 22/46/10/22%), `.plan-table-wrap{overflow-x:auto}`, `overflow-wrap:anywhere` у ячеек; горизонтального переполнения нет (scrollWidth == clientWidth) |
