@@ -59,6 +59,11 @@
       <button type="button" class="btn-nav" id="btn-refresh"
               aria-label="Обновить">🔄</button>
     </div>
+    <!-- ТЗ tz-treker-ucheby T5: таб-бар [🌙 Мой трекер] [📚 Учёба] -->
+    <nav class="tabbar" id="tabbar" aria-label="Вкладки мотиватора">
+      <button type="button" class="tabbtn active" data-tab="main">🌙 Мой трекер</button>
+      <button type="button" class="tabbtn" data-tab="study">📚 Учёба</button>
+    </nav>
   </header>
   <main id="root"></main>
   <div id="toast-layer" aria-live="polite"></div>
@@ -505,6 +510,184 @@
 
   // ============================================================ приложение
 
+  // ------------------------------------------- ТЗ tz-treker-ucheby T5:
+  // вкладки [🌙 Мой трекер] [📚 Учёба]; активная запоминается в hash
+  // (#study) и localStorage, восстанавливается при перезагрузке (5.1)
+  var TAB_KEY = 'tracker_tab_v1';
+  function initTab() {
+    var h = (location.hash || '').replace('#', '');
+    if (h === 'study' || h === 'main') return h;
+    try {
+      var s = localStorage.getItem(TAB_KEY);
+      if (s === 'study' || s === 'main') return s;
+    } catch (e) {}
+    return 'main';
+  }
+
+  function last28(today) {
+    // последние 28 дней, включая сегодня (oldest -> newest)
+    var out = [];
+    var base = new Date(today + 'T12:00:00');
+    for (var i = 27; i >= 0; i--) {
+      var d = new Date(base.getTime() - i * 86400000);
+      out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+        + '-' + String(d.getDate()).padStart(2, '0'));
+    }
+    return out;
+  }
+
+  function studyFeedEmoji(f) {
+    if (f.op === 'milestone') return '🎉';
+    if (f.op === 'reset') return '↩️';
+    if (f.status === 'full' || f.op === 'apply') return '✅';
+    if (f.status === 'partial') return '🟡';
+    return '•';
+  }
+
+  var studyBurstDone = false;
+  function burstStudyMilestones(feed) {
+    // 5.9: конфетти ТОЛЬКО на свежих вехах (≤48ч), один бёрст
+    if (studyBurstDone || reduceMotion || !feed || !feed.length) return;
+    var fresh = feed.filter(function (f) {
+      if (f.op !== 'milestone') return false;
+      var t = Date.parse(String(f.date || '').slice(0, 10) + 'T12:00:00');
+      return !isNaN(t) && (Date.now() - t) <= 48 * 3600 * 1000;
+    });
+    if (!fresh.length) return;
+    studyBurstDone = true;
+    if (typeof window.confetti === 'function') {
+      window.confetti({
+        particleCount: 90, spread: 70, origin: { y: 0.6 },
+        colors: ['#58CC02', '#F5B83D', '#2F80ED'],
+        disableForReducedMotion: true
+      });
+    }
+  }
+
+  function StudyDay(props) {
+    var marked = props.marked, today = props.today;
+    var cls = 'sday' + (marked ? ' hit' : '') + (today ? ' today' : '');
+    return h('div', {
+      className: cls,
+      role: 'img',
+      'aria-label': humanDate(props.date) + ': ' + (marked ? 'учился' : 'без отметки')
+    }, marked ? '✅' : '·');
+  }
+
+  function StudyApp(props) {
+    var snap = props.snap;
+    var st = snap && snap.study;
+    if (!st) {
+      // 5.7: без ключа study — человечное пустое состояние, без ошибок
+      return h('section', { className: 'study-card', id: 'study-block' },
+        h('h2', null, '📚 Учёба'),
+        h('p', { className: 'study-empty' },
+          'Данных учёбы пока нет. Напиши боту «сегодня ✅» или ' +
+          '«сегодня изучил …» — прогресс появится здесь.'));
+    }
+    var marks = st.marks || {};
+    var stats = st.stats || {};
+    var groups = st.groups || [];
+    var items = st.items || [];
+    var feed = (st.feed || []).slice().reverse();
+    var updated = snap.meta && snap.meta.updated_at;
+    var days = last28(props.today);
+
+    var byGroup = {};
+    items.forEach(function (it) {
+      (byGroup[it.group] = byGroup[it.group] || []).push(it);
+    });
+    var groupOrder = groups.length
+      ? groups.map(function (g) { return g.id; })
+      : ['mmt', 'chains', 'triggers'];
+
+    var blocks = [];
+    if (updated) {
+      blocks.push(h('p', { className: 'meta-note' },
+        'Обновлено: ' + updated));
+    }
+
+    // 1) трекер дня: последние 28 дней + «всего ✅ дней / серия» (5.3)
+    blocks.push(h('section', { className: 'study-card' },
+      h('h2', null, '📅 Трекер дня'),
+      h('div', { className: 'sgrid' }, days.map(function (d, i) {
+        return h(StudyDay, {
+          key: d, date: d, marked: !!marks[d],
+          today: d === props.today
+        });
+      })),
+      h('div', { className: 'sstats' },
+        h('span', null, '✅ всего: ' + (stats.days_done || 0)),
+        h('span', { className: 'dim' },
+          'серия: ' + (stats.series || 0)),
+        h('span', { className: 'dim' },
+          'закрыто: ' + (stats.closed || 0) + '/' + (stats.total_items || 0)))));
+
+    // 2) прогресс-бары трёх групп: ✅ закрыто + 🟡 в работе (5.4)
+    blocks.push(h('section', { className: 'study-card' },
+      h('h2', null, '📊 Прогресс'),
+      groups.length ? groups.map(function (g) {
+        var closed = g.pct_closed || 0;
+        var pending = Math.max(0, (g.pct_started || 0) - closed);
+        return h('div', { className: 'pgroup', key: g.id },
+          h('div', { className: 'pgroup-head' },
+            h('span', null, (g.emoji || '') + ' ' + g.title),
+            h('span', { className: 'pct' }, closed + '%')),
+          h('div', { className: 'pbar', role: 'img',
+                     'aria-label': g.title + ': ' + closed + '%' },
+            h('div', { className: 'fill-closed',
+                       style: { width: closed + '%' } }),
+            h('div', { className: 'fill-pending',
+                       style: { width: pending + '%' } })),
+          h('div', { className: 'pgroup-sub' },
+            '✅ ' + g.closed + '/' + g.total +
+            ' · 🟡 в работе ' + Math.max(0, (g.started || 0) - (g.closed || 0))));
+      }) : h('p', { className: 'study-empty' }, 'Группы ачивок не найдены.')));
+
+    // 3) стена ачивок: статусы ✅/🟡/☐, группировка, порядок по group (5.5)
+    blocks.push(h('section', { className: 'study-card' },
+      h('h2', null, '🧱 Стена ачивок'),
+      groupOrder.map(function (gid) {
+        var list = byGroup[gid] || [];
+        if (!list.length) return null;
+        var g = groups.filter(function (x) { return x.id === gid; })[0] || {};
+        return h('div', { className: 'swall-group', key: gid },
+          h('h3', null, (g.emoji || '') + ' ' + (g.title || gid) +
+            ' · ' + list.filter(function (i) { return i.status === 'full'; }).length +
+            '/' + list.length),
+          h('div', { className: 'sitems' }, list.map(function (it) {
+            var stt = it.status || 'none';
+            var mark = stt === 'full' ? '✅' : (stt === 'partial' ? '🟡' : '☐');
+            return h('span', {
+              className: 'sitem ' + stt, key: it.code,
+              title: it.desc || it.title
+            }, h('span', { className: 'st' }, mark),
+              h('span', { className: 'ttl' }, it.title));
+          })));
+      })));
+
+    // 4) лента учёбы СВОЯ (от рилсов отдельно): дата, что изучил, статус (5.6)
+    blocks.push(h('section', { className: 'study-card' },
+      h('h2', null, '📖 Лента учёбы'),
+      feed.length
+        ? h('ul', { className: 'sfeed' }, feed.map(function (f, i) {
+            return h('li', { key: i },
+              h('span', { className: 'd' },
+                String(f.date || '').slice(5).replace('-', '.')),
+              h('span', { className: 't' },
+                studyFeedEmoji(f) + ' ' + (f.title || '') +
+                (f.detail ? ' — ' + f.detail : '')));
+          }))
+        : h('p', { className: 'study-empty' },
+            'Пока записей нет — расскажи боту, что изучил.')));
+
+    // 5) мотивационный футер (5.11)
+    blocks.push(h('p', { className: 'sfooter' },
+      'Экспертность → чек → дом 🏡'));
+
+    return h(React.Fragment, null, blocks);
+  }
+
   var App = function (props) {
     var snap = props.snap;
     var tr = snap && snap.tracker;
@@ -547,7 +730,39 @@
   // ------------------------------------------------------------ загрузка
   var rootEl = document.getElementById('root');
   var reactRoot = null;
-  var appState = { snap: null, error: null, today: todayISO() };
+  var appState = { snap: null, error: null, today: todayISO(),
+                   tab: initTab() };
+
+  function syncTabbar() {
+    var bar = document.getElementById('tabbar');
+    if (!bar || !bar.querySelectorAll) return;
+    Array.prototype.forEach.call(bar.querySelectorAll('.tabbtn'),
+      function (b) {
+        b.classList.toggle('active',
+          b.getAttribute('data-tab') === appState.tab);
+      });
+  }
+
+  function setTab(tab) {
+    appState.tab = tab;
+    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+    try {
+      history.replaceState(null, '',
+        tab === 'study' ? '#study'
+          : (location.pathname + location.search));
+    } catch (e) {}
+    if (appState.snap) renderApp();
+    else syncTabbar();
+  }
+
+  var tabBar = document.getElementById('tabbar');
+  if (tabBar) {
+    tabBar.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest
+        ? e.target.closest('.tabbtn') : null;
+      if (b) setTab(b.getAttribute('data-tab'));
+    });
+  }
 
   function renderApp() {
     if (!reactRoot) {
@@ -564,9 +779,16 @@
     } else if (!appState.snap) {
       reactRoot.render(h('div', { className: 'state-card' },
         h('div', { className: 'em' }, '⏳'), h('h2', null, 'Загружаю…')));
+    } else if (appState.tab === 'study') {
+      // конфетти только на свежих вехах (5.9), один бёрст за открытие
+      if (appState.snap.study) {
+        burstStudyMilestones(appState.snap.study.feed);
+      }
+      reactRoot.render(h(StudyApp, props));
     } else {
       reactRoot.render(h(App, props));
     }
+    syncTabbar();
   }
 
   async function loadStore(showToasts) {

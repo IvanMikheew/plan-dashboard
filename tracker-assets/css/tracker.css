@@ -396,3 +396,106 @@ main {
   font-size: 16px; line-height: 1; background: var(--card);
   border-radius: 50%; padding: 2px; box-shadow: var(--sh-1);
 }
+
+/* ==================== ТЗ tz-treker-ucheby T5: таб «📚 Учёба» ============ */
+.tabbar {
+  display: flex; gap: 8px; padding: 10px 14px 0;
+}
+.tabbtn {
+  flex: 1; max-width: 220px;
+  font-family: var(--font-head); font-size: 14px; font-weight: 600;
+  padding: 9px 12px; border-radius: var(--r-pill);
+  background: var(--card); color: var(--muted);
+  border: 1px solid var(--line); cursor: pointer;
+  box-shadow: var(--sh-1);
+}
+.tabbtn.active {
+  background: var(--accent-soft); color: var(--accent-text);
+  border-color: #CBE9AE;
+}
+.tabbtn:active { transform: translateY(1px); }
+
+.study-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-big); box-shadow: var(--sh-1);
+  padding: 18px 16px; margin: 0 0 14px;
+}
+.study-card h2 {
+  font-family: var(--font-head); font-size: 17px; font-weight: 700;
+  margin: 0 0 12px;
+}
+.study-empty { color: var(--muted); font-size: 14px; margin: 0; }
+.sgrid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 6px; max-width: 340px;
+}
+.sday {
+  aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; background: transparent; color: var(--miss-icon);
+  box-sizing: border-box;
+}
+.sday.hit { background: var(--accent-soft); border-color: #CBE9AE; }
+.sday.today { border-color: var(--today); box-shadow: 0 0 0 3px var(--today-soft); }
+.sday-legend {
+  display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px;
+  color: var(--muted); font-size: 13px;
+}
+.sstats {
+  display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px;
+  font-family: var(--font-head); font-weight: 700; font-size: 14.5px;
+}
+.sstats .dim { color: var(--muted); font-weight: 500; }
+.pgroup { margin-bottom: 14px; }
+.pgroup:last-child { margin-bottom: 0; }
+.pgroup-head {
+  display: flex; justify-content: space-between; gap: 8px;
+  font-family: var(--font-head); font-size: 14px; font-weight: 600;
+  margin-bottom: 6px;
+}
+.pgroup-head .pct { font-family: var(--font-mono); color: var(--accent-text); }
+.pbar {
+  display: flex; height: 14px; border-radius: var(--r-pill);
+  background: var(--soft); overflow: hidden; border: 1px solid var(--line);
+}
+.pbar .fill-closed { background: var(--accent); height: 100%; }
+.pbar .fill-pending { background: var(--gold); height: 100%; }
+.pgroup-sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.swall-group { margin-bottom: 16px; }
+.swall-group h3 {
+  font-family: var(--font-head); font-size: 14.5px; font-weight: 700;
+  margin: 0 0 8px; color: var(--ink);
+}
+.sitems { display: flex; flex-wrap: wrap; gap: 8px; }
+.sitem {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--r-pill); padding: 5px 11px;
+  font-size: 13px; max-width: 100%;
+}
+.sitem .st { font-size: 13px; }
+.sitem.full { background: var(--accent-soft); border-color: #CBE9AE; }
+.sitem.partial { background: var(--gold-soft); border-color: #E8C877; }
+.sitem.none { color: var(--muted); }
+.sitem .ttl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfeed { list-style: none; margin: 0; padding: 0; }
+.sfeed li {
+  display: flex; gap: 8px; padding: 7px 0;
+  border-bottom: 1px dashed var(--line); font-size: 13.5px;
+}
+.sfeed li:last-child { border-bottom: 0; }
+.sfeed .d {
+  font-family: var(--font-mono); color: var(--muted);
+  flex: 0 0 auto; font-size: 12.5px;
+}
+.sfeed .t { min-width: 0; overflow-wrap: anywhere; }
+.sfooter {
+  text-align: center; color: var(--muted); font-size: 13.5px;
+  font-family: var(--font-head); margin: 4px 0 24px;
+}
+@media (max-width: 400px) {
+  .tabbar { padding: 8px 10px 0; }
+  .tabbtn { font-size: 13px; padding: 8px 8px; }
+  .study-card { padding: 14px 12px; }
+  .sgrid { max-width: 100%; }
+}

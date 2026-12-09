@@ -22,6 +22,7 @@ const PW = process.env.TEST_TRACKER_PASSWORD || 'fixture-test';
 const CONTENT_KEY = 'fixture-content-key-tracker-0123456789';
 const MODE = process.argv.includes('--v2') ? 'v2' : 'v3';
 const NO_FRESH = process.argv.includes('--no-fresh');
+const NO_STUDY = process.argv.includes('--no-study');   // старый снимок без ключа study
 
 // ---- синтетический снимок v2 / v3 (SPEC §4.3, tz-daily2 §6) ---------------
 const today = new Date();
@@ -190,6 +191,66 @@ if (MODE === 'v3') {
               money: true, deadline: '2026-12-20', order: 1, active: true }],
     dates: [{ id: 'Д-1', date: '2026-12-31', title: 'Новый год', big: true }],
     meta: { goals: 1, dates: 1, skipped: 0 }
+  };
+}
+
+if (MODE === 'v3' && !NO_STUDY) {
+  // ТЗ tz-treker-ucheby T5: ключ study (аддитивно) — синтетика для вкладки
+  const studyMarks = {};
+  for (const i of [1, 2, 3, 5, 6]) {
+    studyMarks[iso(new Date(today.getTime() - i * 86400000))] = true;
+  }
+  studyMarks[iso(new Date(today.getTime() - 4 * 86400000))] = false;
+  const studyItems = [
+    { code: 'mmt.kambalovidnoi-myshcy', group: 'mmt',
+      title: 'ММТ: тест камбаловидной', emoji: '🩺', status: 'full',
+      desc: 'Курс ММТ (Касаткин): камбаловидной', updated: yest },
+    { code: 'mmt.deltovidnoi-myshcy', group: 'mmt',
+      title: 'ММТ: тест дельтовидной', emoji: '🩺', status: 'partial',
+      desc: 'Курс ММТ (Касаткин): дельтовидной', updated: todayStr },
+    { code: 'mmt.grushevidnoi-myshcy', group: 'mmt',
+      title: 'ММТ: тест грушевидной', emoji: '🩺', status: 'none',
+      desc: '', updated: '' },
+    { code: 'chains.sbl', group: 'chains',
+      title: 'Поверхностная задняя МФЦ', emoji: '🧬', status: 'full',
+      desc: 'Поверхностная задняя миофасциальная цепь (Myers: SBL)',
+      updated: '2026-12-05' },
+    { code: 'chains.sfl', group: 'chains',
+      title: 'Поверхностная фронтальная МФЦ', emoji: '🧬', status: 'none',
+      desc: '', updated: '' },
+    { code: 'triggers.kambalovidnaya-myshca', group: 'triggers',
+      title: 'ТТ: Камбаловидная мышца', emoji: '💥', status: 'none',
+      desc: '', updated: '' }
+  ];
+  snapshot.study = {
+    marks: studyMarks,
+    stats: { days_done: 5, series: 2, total_items: 143,
+             closed: 2, started: 3 },
+    groups: [
+      { id: 'mmt', title: 'ММТ', emoji: '💪', total: 69, closed: 1,
+        started: 2, pct_closed: 1, pct_started: 3 },
+      { id: 'chains', title: 'Цепи', emoji: '🔗', total: 10, closed: 1,
+        started: 1, pct_closed: 10, pct_started: 10 },
+      { id: 'triggers', title: 'Триггеры', emoji: '💥', total: 64,
+        closed: 0, started: 0, pct_closed: 0, pct_started: 0 }
+    ],
+    items: studyItems,
+    feed: [
+      { date: yest, op: 'milestone', code: null,
+        title: 'Веха: chains 10%', status: null, detail: null },
+      { date: yest, op: 'learn', code: 'mmt.kambalovidnoi-myshcy',
+        title: 'ММТ: тест камбаловидной', status: 'full',
+        detail: 'тест на камбаловидную' },
+      { date: todayStr, op: 'learn', code: 'mmt.deltovidnoi-myshcy',
+        title: 'ММТ: тест дельтовидной', status: 'partial',
+        detail: 'дельтовидная' },
+      { date: '2026-12-05', op: 'apply', code: 'chains.sbl',
+        title: 'Поверхностная задняя МФЦ', status: null,
+        detail: 'применил на сеансе' },
+      { date: '2026-12-04', op: 'reset', code: 'mmt.grushevidnoi-myshcy',
+        title: 'ММТ: тест грушевидной', status: null, detail: null }
+    ],
+    meta: { built_at: new Date().toISOString(), registry_version: 1 }
   };
 }
 
