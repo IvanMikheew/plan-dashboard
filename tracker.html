@@ -309,11 +309,12 @@
     money: '💰 Деньги',
     collection: '💎 Коллекция',
     secret: '🤫 Секретные',
-    custom: '🏅 Блог'
+    custom: '🏅 Блог',
+    calib: '📡 Калибровка'
   };
   var GROUP_ORDER = [
     'start', 'streak', 'reels', 'calendar', 'rhythm',
-    'social', 'money', 'collection', 'secret', 'custom'
+    'social', 'money', 'collection', 'secret', 'custom', 'calib'
   ];
   var LEVEL_BADGE = {
     bronze: '🥉', silver: '🥈', gold: '🥇', platinum: '💎'
@@ -490,6 +491,64 @@
       }));
   }
 
+  // ТЗ tz-kalibrovka (SPEC §7): блок «📡 Калибровка алгоритма» в табе
+  // «🌙 Мой трекер», после «📋 План дня» (убран владельцем 06.12) и перед
+  // «Стена ачивок». Данные ТОЛЬКО из снимка: tracker.calib + defs/awards/
+  // progress; JS ничего не пересчитывает — только ширина бара (5.2).
+  function CalibCard(props) {
+    var calib = props.calib;
+    if (!calib) return null;            // старый снимок без calib (5.4)
+    var target = calib.target || 50;
+    var signal = calib.signal || 0;
+    var shown = Math.min(signal, target);
+    var frac = target ? Math.min(signal / target, 1) : 0;
+    var defs = (props.defs || []).filter(function (a) {
+      return a.group === 'calib' && !a.secret;   // 13 несекретных (5.3)
+    }).slice().sort(function (a, b) {
+      return (a.order || 0) - (b.order || 0);
+    });
+    var awards = props.awards || [];
+    var awardedMap = {};
+    awards.forEach(function (a) { awardedMap[a.code] = a.date; });
+    var progress = props.progress || {};
+    var now = Date.now();
+    var subtitle = calib.completed
+      ? 'Фаза «' + calib.phase + '» · 50/50 · завершена'
+      : 'Фаза «' + calib.phase + '» · следующая веха: ' +
+        (calib.next == null ? '—' : calib.next);
+    return h('section', { className: 'calib-card', id: 'calib-card' },
+      h('h2', null, '📡 Калибровка алгоритма'),
+      h('div', { className: 'calib-row' },
+        h('div', {
+          className: 'calib-bar', role: 'progressbar',
+          'aria-valuemin': 0, 'aria-valuemax': target, 'aria-valuenow': shown,
+          'aria-label': 'Калибровка ' + shown + ' из ' + target
+        },
+          h('div', {
+            className: 'calib-fill',
+            style: { width: (frac * 100).toFixed(1) + '%' }
+          })),
+        h('span', { className: 'calib-count' }, shown + '/' + target)),
+      h('p', { className: 'calib-sub' }, subtitle),
+      signal === 0
+        ? h('p', { className: 'meta-note' }, 'сигналов пока нет') : null,
+      h('div', { className: 'medals' }, defs.map(function (a, i) {
+        var st, awardDate = awardedMap[a.code];
+        if (awardDate) {
+          var t = Date.parse(awardDate.slice(0, 10) + 'T12:00:00');
+          st = (!isNaN(t) && now - t <= 48 * 3600 * 1000) ? 'fresh' : 'awarded';
+        } else if (progress[a.code]) {
+          st = 'progress';
+        } else {
+          st = 'locked';
+        }
+        return h(Medal, {
+          key: a.code, def: a, state: st, idx: i,
+          progress: progress[a.code], awardDate: awardDate
+        });
+      })));
+  }
+
   function EmptyState(props) {
     return h('div', { className: 'state-card' },
       h('div', { className: 'em' }, '🌙'),
@@ -497,9 +556,7 @@
       h('p', null, 'Отметь первый день кнопкой ниже — путь начнётся здесь.'),
       h('button', { className: 'retry', onClick: props.onRetry },
         'Попробовать снова'));
-  }
-
-  function ErrorState(props) {
+  }  function ErrorState(props) {
     return h('div', { className: 'state-card' },
       h('div', { className: 'em' }, '🔒'),
       h('h2', null, 'Не получилось открыть'),
@@ -722,6 +779,11 @@
         }
       }),
       h(Cta, { today: props.today, marks: marks, onToast: showToast }),
+      // ТЗ tz-kalibrovka: calib-card между «План дня» (убран) и «Стеной ачивок»
+      h(CalibCard, {
+        calib: tr.calib, defs: tr.defs, awards: tr.awards,
+        progress: tr.progress
+      }),
       h(Wall, {
         defs: tr.defs, awards: tr.awards, progress: tr.progress
       }));

@@ -23,6 +23,8 @@ const CONTENT_KEY = 'fixture-content-key-tracker-0123456789';
 const MODE = process.argv.includes('--v2') ? 'v2' : 'v3';
 const NO_FRESH = process.argv.includes('--no-fresh');
 const NO_STUDY = process.argv.includes('--no-study');   // старый снимок без ключа study
+const NO_CALIB = process.argv.includes('--no-calib');   // старый снимок без ключа calib
+const CALIB_ZERO = process.argv.includes('--calib-zero'); // пустое состояние X=0
 
 // ---- синтетический снимок v2 / v3 (SPEC §4.3, tz-daily2 §6) ---------------
 const today = new Date();
@@ -99,7 +101,56 @@ const defsV3 = [
   // секретная НАЧИСЛЕННАЯ (полное название раскрыто)
   { code: 'secret_early_bird', title: 'Ранняя пташка', emoji: '🌅',
     group: 'secret', order: 1020, desc: 'Отметка до 06:30', level: 'gold', rarity: 'rare',
-    secret: true, rule: { type: 'mark_time', before: '06:30', target: 1 } }
+    secret: true, rule: { type: 'mark_time', before: '06:30', target: 1 } },
+  // ТЗ tz-kalibrovka: 13 несекретных calib_* + 2 секретных (как в боевом
+  // реестре data/achievements.json, порядок order 2000..2140)
+  { code: 'calib_m5', title: 'Разгон', emoji: '📡', group: 'calib',
+    order: 2000, desc: '5 сигналов алгоритму', level: 'bronze', rarity: 'common',
+    rule: { type: 'total', target: 5 } },
+  { code: 'calib_m10', title: 'Сигнал слышен', emoji: '📡', group: 'calib',
+    order: 2010, desc: '10 сигналов алгоритму', level: 'bronze', rarity: 'common',
+    rule: { type: 'total', target: 10 } },
+  { code: 'calib_m15', title: 'Профиль складывается', emoji: '📡', group: 'calib',
+    order: 2020, desc: '15 сигналов алгоритму', level: 'silver', rarity: 'common',
+    rule: { type: 'total', target: 15 } },
+  { code: 'calib_m20', title: 'Половина обучения', emoji: '📡', group: 'calib',
+    order: 2030, desc: '20 сигналов алгоритму', level: 'silver', rarity: 'common',
+    rule: { type: 'total', target: 20 } },
+  { code: 'calib_m25', title: 'Алгоритм начинает понимать', emoji: '📡', group: 'calib',
+    order: 2040, desc: '25 сигналов алгоритму', level: 'silver', rarity: 'rare',
+    rule: { type: 'total', target: 25 } },
+  { code: 'calib_m30', title: 'Целевые показы', emoji: '📡', group: 'calib',
+    order: 2050, desc: '30 сигналов алгоритму', level: 'gold', rarity: 'common',
+    rule: { type: 'total', target: 30 } },
+  { code: 'calib_m35', title: 'Устойчивый сигнал', emoji: '📡', group: 'calib',
+    order: 2060, desc: '35 сигналов алгоритму', level: 'gold', rarity: 'rare',
+    rule: { type: 'total', target: 35 } },
+  { code: 'calib_m40', title: 'Почти обучен', emoji: '📡', group: 'calib',
+    order: 2070, desc: '40 сигналов алгоритму', level: 'gold', rarity: 'rare',
+    rule: { type: 'total', target: 40 } },
+  { code: 'calib_m45', title: 'Финишная прямая', emoji: '📡', group: 'calib',
+    order: 2080, desc: '45 сигналов алгоритму', level: 'platinum', rarity: 'rare',
+    rule: { type: 'total', target: 45 } },
+  { code: 'calib_m50', title: 'Калибровка завершена', emoji: '💎', group: 'calib',
+    order: 2090, desc: '50 сигналов алгоритму', level: 'platinum', rarity: 'legendary',
+    rule: { type: 'total', target: 50 } },
+  { code: 'calib_first', title: 'Первый сигнал', emoji: '🎯', group: 'calib',
+    order: 2100, desc: 'первый сигнал алгоритму', level: 'bronze', rarity: 'common',
+    rule: { type: 'total', target: 1 } },
+  { code: 'calib_week', title: 'Неделя сигнала', emoji: '📅', group: 'calib',
+    order: 2110, desc: 'сигналы 7 дней подряд', level: 'silver', rarity: 'common',
+    rule: { type: 'streak', target: 7 } },
+  { code: 'calib_comeback', title: 'Сигнал восстановлен', emoji: '🔄', group: 'calib',
+    order: 2120, desc: 'сигнал после паузы', level: 'gold', rarity: 'rare',
+    rule: { type: 'comeback', target: 1, min_gap: 3 } },
+  // секретная калибровки НЕ начислена (замаскирована редуктором)
+  { code: 'calib_secret_weekend', title: '🤫 Секретная ачивка', emoji: '🤫',
+    group: 'secret', order: 2130, desc: '', level: 'gold', rarity: 'rare',
+    secret: true },
+  // секретная калибровки НАЧИСЛЕНА (полное название раскрыто)
+  { code: 'calib_secret_lead', title: 'Сигнал сработал', emoji: '💥',
+    group: 'secret', order: 2140, desc: '', level: 'platinum', rarity: 'legendary',
+    secret: true, rule: { type: 'day_combo', target: 1, kinds: ['lead'] } }
 ];
 
 const dayplanV3 = {
@@ -133,14 +184,23 @@ const dayplanV3 = {
   }
 };
 
-const awardsList = NO_FRESH
+const awardsList = CALIB_ZERO
+  ? [{ code: 'streak_3', date: '2026-11-20' }]
+  : (NO_FRESH
   ? [{ code: 'streak_3', date: '2026-11-20' }]
   : (MODE === 'v3'
       ? [{ code: 'first_reel', date: yest },
          { code: 'streak_3', date: '2026-11-20' },
-         { code: 'secret_early_bird', date: '2026-11-25' }]
+         { code: 'secret_early_bird', date: '2026-11-25' },
+         { code: 'calib_first', date: '2026-10-15' },
+         { code: 'calib_m5', date: '2026-10-19' },
+         { code: 'calib_m10', date: '2026-10-24' },
+         { code: 'calib_m15', date: '2026-11-28' },
+         { code: 'calib_m20', date: yest },           // свежая веха (<48ч)
+         { code: 'calib_week', date: '2026-10-21' },
+         { code: 'calib_secret_lead', date: '2026-11-30' }]
       : [{ code: 'first_reel', date: yest },
-         { code: 'streak_3', date: '2026-11-20' }]);
+         { code: 'streak_3', date: '2026-11-20' }]));
 
 const snapshot = {
   ideas: [{ id: 'М-1', title: 'тест', body: '', recorded: '2026-12-01',
@@ -168,11 +228,13 @@ const snapshot = {
       month: { marked: 12, days: 31, month: iso(today).slice(0, 7) }
     },
     awards: awardsList,
-    progress: {
+    progress: Object.assign({
       streak_14: { current: 9, target: 14 },
       reels_10: { current: 7, target: 10 },
       week_no_miss: { current: 5, target: 7 }
-    },
+    }, CALIB_ZERO ? {} : {
+      calib_m25: { current: 23, target: 25 }
+    }),
     defs: MODE === 'v3' ? defsV3 : defsV2,
     social: {
       comment: { count: 3, first: '2026-11-10' },
@@ -192,6 +254,16 @@ if (MODE === 'v3') {
     dates: [{ id: 'Д-1', date: '2026-12-31', title: 'Новый год', big: true }],
     meta: { goals: 1, dates: 1, skipped: 0 }
   };
+}
+
+if (MODE === 'v3' && !NO_CALIB) {
+  // ТЗ tz-kalibrovka T5: ключ calib (аддитивно); --no-calib = старый снимок,
+  // --calib-zero = пустое состояние X=0
+  snapshot.tracker.calib = CALIB_ZERO
+    ? { signal: 0, target: 50, phase: 'Обучение', next: 5,
+        done: [], completed: false }
+    : { signal: 23, target: 50, phase: 'Обучение', next: 25,
+        done: [5, 10, 15, 20], completed: false };
 }
 
 if (MODE === 'v3' && !NO_STUDY) {

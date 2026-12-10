@@ -166,7 +166,7 @@ main {
   background: var(--card); border-radius: var(--r-big); box-shadow: var(--sh-1);
   padding: 20px 16px 16px; margin-bottom: 24px;
 }
-.path-card h2, .wall h2 {
+.path-card h2, .wall h2, .calib-card h2 {
   font-family: var(--font-head); font-size: 20px; font-weight: 750;
   margin: 0 0 14px;
 }
@@ -213,6 +213,29 @@ main {
   border: 1.5px solid var(--accent);
 }
 .cta-sub { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 28px; }
+
+/* ---------------------------------------- калибровка (tz-kalibrovka T5) */
+.calib-card {
+  background: var(--card); border-radius: var(--r-big); box-shadow: var(--sh-1);
+  padding: 20px 16px 16px; margin-bottom: 24px;
+}
+.calib-row {
+  display: flex; align-items: center; gap: 12px;
+}
+.calib-bar {
+  flex: 1 1 auto; min-width: 0; height: 12px; background: var(--soft);
+  border-radius: var(--r-pill); overflow: hidden;
+}
+.calib-fill {
+  height: 100%; background: var(--today); border-radius: var(--r-pill);
+}
+.calib-count {
+  font-family: var(--font-mono); font-weight: 700; font-size: 15px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.calib-sub {
+  margin: 10px 0 14px; color: var(--muted); font-size: 13px;
+}
 
 /* -------------------------------------------------- стена ачивок */
 .wall .group { margin-bottom: 26px; }
