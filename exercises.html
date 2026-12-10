@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<title>База упражнений — доступ по паролю</title>
+
+<!--
+  ==========================================================================
+  💪 БАЗА УПРАЖНЕНИЙ — каталог 1324 упражнений с GIF-анимациями
+  --------------------------------------------------------------------------
+  Тот же крипто-контракт, что ideas.html/content.html (не менялся):
+    1) fetch('data/kek.enc')      → пароль сайта → CONTENT_ENC_KEY
+    2) fetch('data/exercises.enc') → CONTENT_ENC_KEY → JSON-каталог
+       {generated, count, attribution, sections[], items[]}
+    3) гиф карточки лениво: fetch('exercises-media/{id}.gif.enc')
+       → CONTENT_ENC_KEY → Blob image/gif → <img>
+  Контейнер: base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
+  PBKDF2-HMAC-SHA256(password, salt, 200000, 32). Сессия — sessionStorage
+  plan_pw_v1 (авто-вход с других вкладок).
+  Медиа © Gym Visual — https://gymvisual.com/ ; тексты — MIT (attribution внизу).
+  ==========================================================================
+-->
+
+<style>
+  /* шрифт — self-hosted Onest (как у tracker.html) */
+  @font-face {
+    font-family: "Onest"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("tracker-assets/fonts/Onest-var-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: "Onest"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("tracker-assets/fonts/Onest-var-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+      U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f4f6; --bg-grad: #eceef3;
+    --card: #ffffff;
+    --txt: #17181b;
+    --muted: #5c6470;
+    --line: #e3e5ea;
+    --accent: #3451d8; --accent-fg: #ffffff; --accent-soft: #e8ecfb;
+    --err-bg: #fdecec; --err-tx: #a01b12;
+    --st-blue: #e2e9fb; --st-gray: #eceef2;
+    --shadow: 0 1px 2px rgba(16,20,30,.05), 0 10px 30px rgba(16,20,30,.07);
+    --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --bg-grad: #12151b;
+      --card: #171a20; --txt: #e9ebef; --muted: #a2aab8; --line: #272c35;
+      --accent: #7d95ff; --accent-fg: #101216; --accent-soft: #222a42;
+      --err-bg: #3a2224; --err-tx: #ff9d92;
+      --st-blue: #1c2440; --st-gray: #22262e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans);
+    background: linear-gradient(180deg, var(--bg-grad) 0, var(--bg) 220px) fixed var(--bg);
+    color: var(--txt); font-size: 17px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+  }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* ---------- экран пароля (как у ideas/content) ---------- */
+  #lock { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 20px; }
+  .lock-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 22px;
+    padding: 36px 26px 30px; box-shadow: var(--shadow); text-align: center; }
+  .lock-mark { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px;
+    background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .lock-card h1 { font-size: 24px; margin: 0 0 8px; }
+  .lock-hint { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+  #password { width: 100%; padding: 14px 14px; font-size: 17px; border: 1.5px solid var(--line);
+    border-radius: 13px; background: var(--bg); color: inherit; }
+  #password:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #submit-btn { width: 100%; margin-top: 14px; padding: 14px 16px; font-size: 17px; font-weight: 650;
+    border: 0; border-radius: 13px; background: var(--accent); color: var(--accent-fg); cursor: pointer; min-height: 52px; }
+  #submit-btn:disabled { opacity: .65; cursor: progress; }
+  #error { display: none; margin-top: 14px; padding: 11px 13px; font-size: 15px; text-align: left;
+    background: var(--err-bg); color: var(--err-tx); border-radius: 11px; }
+  #error.show { display: block; }
+  .lock-foot { margin: 22px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- шапка / навигация ---------- */
+  #app { display: none; }
+  #app.show { display: block; }
+  .topbar { position: sticky; top: 0; z-index: 20; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .topbar-main { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-wrap: wrap; }
+  .topbar-title { font-size: 18px; font-weight: 750; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .nav-links { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .btn-nav { border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; min-height: 38px; }
+  .btn-nav.here { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  #content { max-width: 980px; margin: 0 auto; padding: 18px 16px calc(64px + env(safe-area-inset-bottom)); display: none; }
+  #content.show { display: block; }
+  .meta-note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+  /* ---------- содержание ---------- */
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px 18px; margin: 0 0 18px; box-shadow: var(--shadow); scroll-margin-top: 90px; }
+  .toc h2 { font-size: 17px; font-weight: 750; margin: 0 0 10px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .toc a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 11px; text-decoration: none;
+    color: var(--txt); font-size: 15px; font-weight: 600; background: var(--bg); }
+  .toc a:hover { border-color: var(--accent); color: var(--accent); }
+  .toc a .n { color: var(--muted); font-weight: 600; font-size: 13.5px; }
+
+  /* ---------- поиск и фильтры ---------- */
+  .controls { position: sticky; top: 64px; z-index: 15; display: flex; gap: 10px; flex-wrap: wrap;
+    align-items: center; margin: 0 0 14px; padding: 10px 12px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid var(--line); border-radius: 14px; }
+  .controls input[type="search"] { flex: 1 1 220px; min-width: 180px; padding: 11px 13px; font-size: 15.5px;
+    border: 1.5px solid var(--line); border-radius: 11px; background: var(--card); color: inherit; }
+  .controls select { padding: 11px 12px; font-size: 15px; border: 1.5px solid var(--line);
+    border-radius: 11px; background: var(--card); color: inherit; max-width: 230px; }
+  .controls .counter { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+  .controls .reset { border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+    padding: 10px 14px; border-radius: 11px; font-size: 14px; font-weight: 650; cursor: pointer; }
+
+  /* ---------- разделы и карточки ---------- */
+  h2.sec { font-size: 18px; font-weight: 750; margin: 30px 0 12px; scroll-margin-top: 150px;
+    display: flex; align-items: baseline; gap: 10px; }
+  h2.sec .n { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+  .ex-card { display: flex; gap: 16px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .ex-gif { flex: 0 0 210px; width: 210px; height: 210px; border-radius: 12px; overflow: hidden;
+    background: var(--st-gray); display: flex; align-items: center; justify-content: center; }
+  .ex-gif img { width: 100%; height: 100%; object-fit: contain; display: block;
+    image-rendering: auto; background: var(--st-gray); }
+  .gif-ph { color: var(--muted); font-size: 26px; }
+  .ex-info { flex: 1 1 auto; min-width: 0; }
+  .ex-title { font-size: 18px; font-weight: 750; line-height: 1.3; margin: 2px 0 8px; }
+  .ex-title .ex-en { font-size: 14px; color: var(--muted); font-weight: 550; }
+  .ex-row { display: flex; gap: 8px; font-size: 14.5px; padding: 3px 0; overflow-wrap: anywhere; }
+  .ex-row .k { color: var(--muted); flex: 0 0 auto; }
+  .ex-attr { margin-top: 8px; color: var(--muted); font-size: 11.5px; }
+  .ex-badge { display: inline-block; background: var(--st-blue); color: var(--accent);
+    border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 650; margin: 0 6px 6px 0; }
+  .empty { color: var(--muted); font-size: 15px; background: var(--card); border: 1px dashed var(--line);
+    border-radius: 12px; padding: 16px; }
+  .foot-note { color: var(--muted); font-size: 12.5px; margin: 26px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
+
+  /* кнопка «↑ к содержанию» */
+  #to-top { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--txt); border-radius: 999px;
+    padding: 12px 16px; font-size: 14px; font-weight: 650; cursor: pointer; box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+  #to-top.show { opacity: 1; pointer-events: auto; }
+
+  @media (max-width: 640px) {
+    .ex-card { flex-direction: column; }
+    .ex-gif { flex: none; width: 100%; height: 240px; }
+    .controls { top: 60px; }
+    h2.sec { scroll-margin-top: 170px; }
+    .toc ul { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form class="lock-card" id="lock-form" autocomplete="off">
+    <div class="lock-mark" aria-hidden="true">💪</div>
+    <h1>База упражнений</h1>
+    <p class="lock-hint">Введите пароль от сайта.</p>
+    <input type="password" id="password" placeholder="Пароль" aria-label="Пароль"
+           autocomplete="current-password" required>
+    <button type="submit" id="submit-btn">Открыть</button>
+    <div id="error" role="alert">Неверный пароль</div>
+    <p class="lock-foot">🔒 Пароль запоминается только до закрытия вкладки</p>
+  </form>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-main">
+      <h1 class="topbar-title"><span aria-hidden="true">💪</span>База упражнений</h1>
+      <div class="nav-links">
+        <a class="btn-nav" href="index.html">📋 План</a>
+        <a class="btn-nav" href="ideas.html">💡 Идеи</a>
+        <a class="btn-nav" href="content.html">🎬 Контент</a>
+        <a class="btn-nav" href="tracker.html">🌙 Мотиватор</a>
+        <a class="btn-nav" href="avito.html">📈 Авито</a>
+        <button type="button" class="btn-nav" id="lock-again">Выйти</button>
+      </div>
+    </div>
+  </header>
+  <div id="content"></div>
+</div>
+
+<button type="button" id="to-top" aria-label="К содержанию">↑ к содержанию</button>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- крипто-контракт (НЕ менять; тот же, что content.html) ----
+  var PBKDF2_ITERATIONS = 200000;
+  var SALT_LEN = 16, IV_LEN = 12, TAG_LEN = 16;
+  var SESSION_KEY = 'plan_pw_v1';      // общий ключ сессии сайта
+  var KEK_URL = 'data/kek.enc';
+  var EX_URL = 'data/exercises.enc';
+  var MEDIA_BASE = 'exercises-media/';
+  var GIF_CACHE_MAX = 80;              // LRU расшифрованных гиф (object URL)
+
+  var form = document.getElementById('lock-form');
+  var passInput = document.getElementById('password');
+  var errorBox = document.getElementById('error');
+  var submitBtn = document.getElementById('submit-btn');
+  var contentEl = document.getElementById('content');
+  var appEl = document.getElementById('app');
+  var toTopBtn = document.getElementById('to-top');
+
+  function showError(msg) {
+    errorBox.textContent = msg || 'Неверный пароль';
+    errorBox.classList.add('show');
+  }
+  function hideError() { errorBox.classList.remove('show'); }
+
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64).replace(/\s+/g, ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveKey(password, salt) {
+    var enc = new TextEncoder();
+    var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+
+  // возвращает ArrayBuffer (для гиф — байты, без TextDecoder)
+  async function decryptRaw(b64, password) {
+    var raw = b64ToBytes(b64);
+    if (raw.length < SALT_LEN + IV_LEN + TAG_LEN) throw new Error('bad format');
+    var salt = raw.subarray(0, SALT_LEN);
+    var iv = raw.subarray(SALT_LEN, SALT_LEN + IV_LEN);
+    var ct = raw.subarray(SALT_LEN + IV_LEN);
+    var key = await deriveKey(password, salt);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+  }
+
+  async function decryptText(b64, password) {
+    return new TextDecoder('utf-8').decode(await decryptRaw(b64, password));
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&' + 'amp;')
+      .replace(/</g, '&' + 'lt;')
+      .replace(/>/g, '&' + 'gt;')
+      .replace(/"/g, '&' + 'quot;');
+  }
+
+  // ---- состояние каталога ----
+  var catalog = null;          // расшифрованный payload
+  var contentKey = null;       // CONTENT_ENC_KEY (в памяти страницы)
+  var itemHtml = {};           // id -> готовый HTML карточки
+  var itemSearch = {};         // id -> поисковая строка (lower)
+  var gifCache = new Map();    // id -> object URL (LRU)
+  var gifLoading = new Map();  // id -> Promise
+  var observer = null;
+  var state = { q: '', body: '', eq: '' };
+
+  // ---- рендер ----
+  function muscleLine(it) {
+    var m = it.muscles || {};
+    var out = [];
+    if (m.target) out.push('Цель — ' + esc(m.target));
+    if (m.also && m.also.length) out.push('Также — ' + esc(m.also.join(', ')));
+    return out.join('; ');
+  }
+
+  function buildItemHtml(it) {
+    var title = '<h3 class="ex-title">' + esc(it.ru) +
+      (it.en ? ' <span class="ex-en">(' + esc(it.en) + ')</span>' : '') + '</h3>';
+    var badges = '';
+    if (it.body) badges += '<span class="ex-badge">' + esc(it.body) + '</span>';
+    if (it.eq) badges += '<span class="ex-badge">' + esc(it.eq) + '</span>';
+    var rows = '';
+    var ml = muscleLine(it);
+    if (ml) rows += '<div class="ex-row"><span class="k">Мышцы:</span><span class="v">' + ml + '</span></div>';
+    if (it.instr) rows += '<div class="ex-row"><span class="k">Техника:</span><span class="v">' + esc(it.instr) + '</span></div>';
+    var gifInner = it.gif
+      ? '<div class="gif-ph" aria-hidden="true">⏳</div>'
+      : '<div class="gif-ph" aria-hidden="true">—</div>';
+    return '<article class="ex-card" id="ex-' + esc(it.id) + '">' +
+      '<div class="ex-gif" data-gif="' + esc(it.id) + '">' + gifInner + '</div>' +
+      '<div class="ex-info">' + title + badges + rows +
+      '<div class="ex-attr">© Gym Visual — https://gymvisual.com/</div>' +
+      '</div></article>';
+  }
+
+  function render() {
+    var html = '';
+    var q = state.q.trim().toLowerCase();
+
+    html += '<p class="meta-note">Обновлено: ' + esc(catalog.generated) +
+      ' · упражнений: ' + esc(catalog.count) + '</p>';
+
+    // содержание (с якорями)
+    html += '<section class="toc" id="toc"><h2>Содержание</h2><ul>';
+    catalog.sections.forEach(function (s) {
+      html += '<li><a href="#' + esc(s.anchor) + '"><span>' + esc(s.ru) +
+        '</span><span class="n">' + esc(s.count) + '</span></a></li>';
+    });
+    html += '</ul></section>';
+
+    // поиск + фильтры
+    html += '<div class="controls">' +
+      '<input type="search" id="f-q" placeholder="Поиск: название RU / EN…" aria-label="Поиск" value="' + esc(state.q) + '">' +
+      '<select id="f-body" aria-label="Часть тела"><option value="">Все части тела</option>' +
+      catalog.sections.map(function (s) {
+        return '<option value="' + esc(s.key) + '"' + (state.body === s.key ? ' selected' : '') + '>' +
+          esc(s.ru) + '</option>';
+      }).join('') + '</select>' +
+      '<select id="f-eq" aria-label="Инвентарь"><option value="">Весь инвентарь</option>' +
+      eqOptions() + '</select>' +
+      '<span class="counter" id="f-counter"></span>' +
+      '<button type="button" class="reset" id="f-reset">Сбросить</button>' +
+      '</div>';
+
+    // разделы + карточки
+    var shown = 0;
+    catalog.sections.forEach(function (s) {
+      var group = catalog.items.filter(function (it) {
+        return it.bodyKey === s.key && matchItem(it, q);
+      });
+      if (!group.length) return;
+      shown += group.length;
+      html += '<h2 class="sec" id="' + esc(s.anchor) + '">' + esc(s.ru) +
+        ' <span class="n">' + group.length + '</span></h2>';
+      group.forEach(function (it) { html += itemHtml[it.id]; });
+    });
+    if (!shown) {
+      html += '<div class="empty">Ничего не найдено — измените запрос или фильтры.</div>';
+    }
+    html += '<p class="foot-note">' + esc(catalog.attribution) +
+      ' · Каталог собран из open-датасета exercises-dataset (названия и техника — наш перевод).</p>';
+
+    contentEl.innerHTML = html;
+    document.getElementById('f-counter').textContent = 'Показано ' + shown + ' из ' + catalog.count;
+    bindControls();
+    observeGifs();
+  }
+
+  function eqOptions() {
+    var seen = {};
+    var list = [];
+    catalog.items.forEach(function (it) {
+      if (it.eqKey && !seen[it.eqKey]) { seen[it.eqKey] = 1; list.push([it.eqKey, it.eq || it.eqKey]); }
+    });
+    list.sort(function (a, b) { return a[1].toLowerCase().localeCompare(b[1].toLowerCase(), 'ru'); });
+    return list.map(function (p) {
+      return '<option value="' + esc(p[0]) + '"' + (state.eq === p[0] ? ' selected' : '') + '>' +
+        esc(p[1]) + '</option>';
+    }).join('');
+  }
+
+  function matchItem(it, q) {
+    if (state.body && it.bodyKey !== state.body) return false;
+    if (state.eq && it.eqKey !== state.eq) return false;
+    if (q && itemSearch[it.id].indexOf(q) === -1) return false;
+    return true;
+  }
+
+  function bindControls() {
+    var qEl = document.getElementById('f-q');
+    var t = null;
+    qEl.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        state.q = qEl.value;
+        render();
+        document.getElementById('f-q').focus();
+        var el = document.getElementById('f-q');
+        el.setSelectionRange(el.value.length, el.value.length);
+      }, 160);
+    });
+    document.getElementById('f-body').addEventListener('change', function (e) {
+      state.body = e.target.value; render();
+    });
+    document.getElementById('f-eq').addEventListener('change', function (e) {
+      state.eq = e.target.value; render();
+    });
+    document.getElementById('f-reset').addEventListener('click', function () {
+      state.q = ''; state.body = ''; state.eq = ''; render();
+    });
+  }
+
+  // ---- ленивые гиф: IntersectionObserver + LRU ----
+  function observeGifs() {
+    if (observer) observer.disconnect();
+    var slots = contentEl.querySelectorAll('.ex-gif[data-gif]');
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(slots, function (el) { loadGif(el); });
+      return;
+    }
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          loadGif(en.target);
+          observer.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '400px 0px' });
+    Array.prototype.forEach.call(slots, function (el) {
+      var id = el.getAttribute('data-gif');
+      if (gifCache.has(id)) { paintGif(el, gifCache.get(id)); }
+      else { observer.observe(el); }
+    });
+  }
+
+  function paintGif(el, url) {
+    el.innerHTML = '<img alt="" loading="lazy" decoding="async" src="' + url + '">';
+  }
+
+  function cachePut(id, url) {
+    if (gifCache.has(id)) gifCache.delete(id);
+    gifCache.set(id, url);
+    while (gifCache.size > GIF_CACHE_MAX) {
+      var oldest = gifCache.keys().next().value;
+      URL.revokeObjectURL(gifCache.get(oldest));
+      gifCache.delete(oldest);
+    }
+  }
+
+  async function loadGif(el) {
+    var id = el.getAttribute('data-gif');
+    if (gifCache.has(id)) { paintGif(el, gifCache.get(id)); return; }
+    if (gifLoading.has(id)) { return gifLoading.get(id); }
+    var p = (async function () {
+      try {
+        var resp = await fetch(MEDIA_BASE + id + '.gif.enc', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('no media');
+        var bytes = await decryptRaw(await resp.text(), contentKey);
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'image/gif' }));
+        cachePut(id, url);
+        paintGif(el, url);
+      } catch (err) {
+        el.innerHTML = '<div class="gif-ph" aria-hidden="true">—</div>';
+      } finally {
+        gifLoading.delete(id);
+      }
+    })();
+    gifLoading.set(id, p);
+    return p;
+  }
+
+  // ---- кнопка «↑ к содержанию» ----
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 700) toTopBtn.classList.add('show');
+    else toTopBtn.classList.remove('show');
+  }, { passive: true });
+  toTopBtn.addEventListener('click', function () {
+    var toc = document.getElementById('toc');
+    if (toc) toc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---- открытие каталога ----
+  async function openCatalog(password) {
+    var kekResp = await fetch(KEK_URL, { cache: 'no-store' });
+    if (!kekResp.ok) throw new Error('load failed');
+    var key = (await decryptText(await kekResp.text(), password)).trim();
+    if (!key) throw new Error('bad key');
+    var exResp = await fetch(EX_URL, { cache: 'no-store' });
+    if (!exResp.ok) throw new Error('load failed');
+    catalog = JSON.parse(await decryptText(await exResp.text(), key));
+    contentKey = key;
+
+    catalog.items.forEach(function (it) {
+      itemHtml[it.id] = buildItemHtml(it);
+      itemSearch[it.id] = (it.ru + ' ' + it.en + ' ' + it.body + ' ' + it.eq + ' ' +
+        (it.muscles ? (it.muscles.target || '') + ' ' + (it.muscles.also || []).join(' ') : '')
+        ).toLowerCase();
+    });
+
+    render();
+    document.getElementById('lock').style.display = 'none';
+    appEl.classList.add('show');
+    contentEl.classList.add('show');
+    // гиф-слоты наблюдаются только когда контент видим: после показа —
+    // перенаблюдаем (иначе IntersectionObserver на display:none не грузит)
+    observeGifs();
+    window.scrollTo(0, 0);
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError();
+    var password = passInput.value;
+    if (!password) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Проверяю…';
+    try {
+      await openCatalog(password);
+      try { sessionStorage.setItem(SESSION_KEY, password); } catch (err) {}
+    } catch (err) {
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      } else {
+        showError('Неверный пароль');
+        passInput.select(); passInput.focus();
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Открыть';
+    }
+  });
+
+  document.getElementById('lock-again').addEventListener('click', function () {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+    contentEl.innerHTML = '';
+    contentEl.classList.remove('show');
+    appEl.classList.remove('show');
+    document.getElementById('lock').style.display = '';
+    passInput.value = '';
+    hideError();
+    passInput.focus();
+    window.scrollTo(0, 0);
+  });
+
+  (async function restoreSession() {
+    var saved = null;
+    try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!saved) return;
+    try { await openCatalog(saved); } catch (err) {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e2) {}
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>

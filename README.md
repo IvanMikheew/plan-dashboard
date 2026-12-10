@@ -179,8 +179,11 @@ $env:PLAN_PASSWORD = '...'          # тот же пароль, что у пла
 index.html          — страница плана с парольным экраном
 avito.html          — страница статистики Авито (тот же пароль/контракт)
 ideas.html          — единый список идей + план дня (ТЗ tz-two-entries, двухуровневые ключи)
+exercises.html      — «База упражнений»: каталог 1324 упр. с GIF (ленивая загрузка)
 data/plan.enc       — зашифрованный план (генерируется sync_plan.ps1)
 data/avito.enc      — зашифрованная статистика Авито (генерируется sync_avito.ps1)
+data/exercises.enc  — каталог упражнений, шифр. CONTENT_ENC_KEY (build_exercises.py)
+exercises-media/    — GIF упражнений, каждая {id}.gif.enc (шифр. CONTENT_ENC_KEY)
 data/store.enc      — снимок единого хранилища (идей/плана), шифр. CONTENT_ENC_KEY (ботовая публикация)
 data/kek.enc        — CONTENT_ENC_KEY под паролем сайта (создаётся на ПК; ротация — README «Секреты»)
 tools/crypt.js      — шифрование/расшифровка (Node, без зависимостей; --key-env для ключевых переменных)
@@ -190,6 +193,8 @@ tools/backup_server.sh — серверный бэкап (на VPS лежит в
 tools/sync_check.ps1 — pull свежих данных сервера + merge журналов хранилища (merge_sync.py)
 tools/sync_check.sh  — серверный pull + merge pc/data -> /opt/mentor/data (cron 15 мин)
 tools/sync_avito.ps1— автозаливка статистики Авито в репозиторий
+tools/build_exercises.py — сборка каталога упражнений + шифрование гиф (crypt.js --key-env)
+tools/sync_exercises.ps1 — сборка «Базы упражнений» + git add/commit/push (-LocalOnly)
 tools/calendar_stats.ps1 — записи из Google Calendar → колонки CSV (записи новые/старые), ICS-парсинг
 tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS; сюда же приходят задачи Google Tasks (kind=task)
 tools/calendar_write.ps1 — создание события в календарь: POST doPost (URL + токен CALENDAR_API_TOKEN из .env), одна строка лога
@@ -201,6 +206,9 @@ tests/run_harness.ps1 — прогон тестов в headless Chrome + отч�
 tests/report_server.py, tests/make_test_enc.js — помощники прогона
 tests/test_code_gs.js — юнит Code.gs (doGet/doPost на заглушках Google) + сверка с apps_script_setup.md: node tests/test_code_gs.js
 tests/test_calendar_write.js — мок-тест calendar_write.ps1 (локальный HTTP-мок doPost): node tests/test_calendar_write.js
+tests/make_exercises_enc.js, tests/exercises_server.py, tests/exercises_probe.html,
+tests/run_exercises_probe.ps1, tests/exercises_report_server.py — тесты вкладки
+«База упражнений» (синтетика fixture-test; прогон: run_exercises_probe.ps1)
 docs/tz-dashboard-v2/ — ТЗ v2 (SPEC/IMPLEMENTATION/TASKS) и ADR-0001..0007
 docs/tz-two-entries/ — ТЗ «Два равных входа» (SPEC/TASKS/ADR/ПРИЁМКА)
 README.md           — этот файл
@@ -290,6 +298,60 @@ python tests/tracker_server.py 8079     # отдаёт tracker.html, data/*.enc 
 # открыть http://127.0.0.1:8079/tracker.html, пароль: fixture-test
 ```
 Файлы `tests/_tracker/*.enc` — синтетика (реальных данных нет), в git не коммитятся.
+
+## 💪 База упражнений (exercises.html)
+
+Вкладка-каталог: **1324 упражнения** с GIF-анимациями, русскими названиями
+(EN — в скобках), мышцами (Цель/Также), инвентарём и техникой. Тот же пароль
+сайта и тот же крипто-контракт (kek.enc → CONTENT_ENC_KEY).
+
+**Данные.** `data/exercises.enc` — JSON
+`{generated, count, attribution, sections[], items[]}` (items: id/ru/en/body/eq/
+muscles/instr), зашифрован `CONTENT_ENC_KEY`; `exercises-media/{id}.gif.enc` —
+каждая гиф отдельным контейнером ТОГО ЖЕ формата (base64(salt16‖iv12‖ct‖tag16),
+PBKDF2-HMAC-SHA256 200k → AES-256-GCM). Лицензии: анимации **© Gym Visual —
+https://gymvisual.com/** (атрибуция на странице, в карточках и в данных),
+тексты — MIT (exercises-dataset); русские названия и техника — наш перевод.
+
+**Сборка/заливка** (PowerShell, Python 3, Node 18+; `CONTENT_ENC_KEY` и
+`GITHUB_TOKEN` в `.env`; пароль сайта не нужен):
+
+```powershell
+cd C:\Users\user\Desktop\opencode\plan-dashboard
+.\tools\sync_exercises.ps1               # сборка + git add/commit/push
+.\tools\sync_exercises.ps1 -LocalOnly    # только сборка (без git)
+.\tools\sync_exercises.ps1 -ForceMedia   # перешифровать все гиф заново
+```
+
+`tools/build_exercises.py` собирает каталог из
+`документы\база-упражнений\` (exercises.json + ru_names.json + videos/),
+словари перевода (BODY_PART_RU/EQUIP_RU/MUSCLE_RU/SECTION_ORDER) берёт
+программно из `build_catalog.py`; шифрует **только через `tools/crypt.js
+--key-env CONTENT_ENC_KEY`** (контракт не менялся). Готовые `.gif.enc`
+пропускаются — повторный запуск быстрый (первый: ~40 с на ПК).
+**Первый push несёт ~166 МБ** (2.1 МБ каталог + 164 МБ гиф, одноразово).
+
+**Страница:** «Содержание» с якорями по частям тела, карточки (живая гифка,
+RU (EN), мышцы, инвентарь, техника, атрибуция), поиск по RU/EN, фильтры
+(часть тела, инвентарь), кнопка «↑ к содержанию». Гиф грузятся лениво
+(IntersectionObserver ±400px, LRU-кэш 80 расшифрованных) — 1324 гиф сразу
+не грузятся; каждая гиф расшифровывается в браузере по требованию
+(fetch `.gif.enc` → WebCrypto → Blob image/gif).
+
+**Тест без боевых секретов** (пароль `fixture-test`, синтетика):
+
+```powershell
+node tests\make_exercises_enc.js          # tests/_exercises/: kek/store/plan/exercises + media ×12
+python tests\exercises_server.py 8082     # отдаёт data/*.enc и exercises-media/* из фикстур
+# открыть http://127.0.0.1:8082/exercises.html, пароль: fixture-test
+powershell -File tests\run_exercises_probe.ps1   # полный приёмочный прогон (47 проверок)
+```
+
+Прогон `run_exercises_probe.ps1` (headless Chrome) закрывает все критерии
+приёмки: неверный/верный пароль, содержание с переходами, гиф играют
+(blob + кадры), RU (EN), поиск/фильтры, якоря, «↑ к содержанию», авто-вход
+`plan_pw_v1`, регрессия всех вкладок. Отчёт: `tests/last-exercises-report.json`
+(в git не идёт). Фикстуры `tests/_exercises/` в git не коммитятся.
 
 ## Безопасность
 
