@@ -201,7 +201,7 @@ tools/sync_exercises.ps1 — сборка «Базы упражнений» + gi
 tools/calendar_stats.ps1 — записи из Google Calendar → колонки CSV (записи новые/старые), ICS-парсинг
 tools/calendar_api.ps1 — то же через веб-API Apps Script (CALENDAR_API_URL), фолбэк на ICS; сюда же приходят задачи Google Tasks (kind=task)
 tools/calendar_write.ps1 — создание события в календарь: POST doPost (URL + токен CALENDAR_API_TOKEN из .env), одна строка лога
-tools/Code.gs          — код Apps Script (события календаря + задачи Tasks + запись событий по токену), копипаст в редактор Google
+tools/Code.gs          — код Apps Script (события календаря + задачи Tasks + запись событий и задач по токену: create/update/delete + create_task/update_task/delete_task), копипаст в редактор Google
 tools/apps_script_setup.md — код Apps Script + инструкция по развёртыванию (секреты: URL, токен записи)
 tests/harness.html    — приёмочные тесты дашборда v2 (браузерный harness)
 tests/fixture.js      — синтетические фикстуры (888/1 967, темп 103/нед)

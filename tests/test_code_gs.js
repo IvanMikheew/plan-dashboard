@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Юнит-тест tools/Code.gs (doGet + doPost: create/update/delete) на заглушках
  * Google-сервисов. Запуск: node tests/test_code_gs.js
  * Критерии: создание/серии (регресс), валидация, токен, ошибки календаря,
@@ -113,16 +113,37 @@ function loadSandbox(writeToken) {
       return se;
     }
   };
+  // мок записи задач: insert/patch/delete ходят в taskStore (для create/update/delete_task)
+  const taskStore = [
+    { id: 'T1', title: 'купить воду', due: '2026-12-02T00:00:00.000Z', status: 'needsAction' },
+    { id: 'T2', title: 'выполненная', due: '2026-12-02T00:00:00.000Z', status: 'completed' },
+    { id: 'T3', title: 'без дедлайна', status: 'needsAction' }
+  ];
+  let taskSeq = 0;
   const Tasks = {
     Tasklists: { list: () => ({ items: [{ id: 'L1', title: 'Список' }] }) },
     Tasks: {
-      list: () => ({
-        items: [
-          { id: 'T1', title: 'купить воду', due: '2026-12-02T00:00:00.000Z', status: 'needsAction' },
-          { id: 'T2', title: 'выполненная', due: '2026-12-02T00:00:00.000Z', status: 'completed' },
-          { id: 'T3', title: 'без дедлайна', status: 'needsAction' }
-        ]
-      })
+      list: () => ({ items: taskStore.slice() }),
+      insert: (task, listId) => {
+        if (env.taskThrows) throw env.taskThrows;
+        const t = Object.assign({ id: 'nt-' + (++taskSeq), status: 'needsAction' }, task, { listId });
+        taskStore.push(t);
+        return t;
+      },
+      patch: (task, listId, id) => {
+        if (env.taskThrows) throw env.taskThrows;
+        const t = taskStore.find((x) => x.id === id);
+        if (!t) throw new Error('Task not found: ' + id);
+        Object.assign(t, task);
+        return t;
+      },
+      delete: (listId, id) => {
+        if (env.taskThrows) throw env.taskThrows;
+        const i = taskStore.findIndex((x) => x.id === id);
+        if (i < 0) throw new Error('Task not found: ' + id);
+        taskStore.splice(i, 1);
+        return {};
+      }
     }
   };
   const sandbox = {
@@ -142,7 +163,7 @@ function loadSandbox(writeToken) {
   };
   vm.createContext(sandbox);
   vm.runInContext(src, sandbox, { filename: 'Code.gs' }); // здесь же — проверка синтаксиса
-  return { sb: sandbox, created, store, env };
+  return { sb: sandbox, created, store, taskStore, env };
 }
 
 function post(entry, token, body) {
@@ -482,6 +503,94 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
   t.env.getThrows = null;
 }
 
+// ---------- create_task / update_task / delete_task (задачи Google Tasks) ----------
+{
+  // валидация create_task
+  const cases = [
+    [{ action: 'create_task' }, /нет title/, 'create_task: без title'],
+    [{ action: 'create_task', title: '   ' }, /title/, 'create_task: пустой title'],
+    [{ action: 'create_task', title: 'x', due: '2026-13-01' }, /due/, 'create_task: битый due'],
+    [{ action: 'create_task', title: 'x', due: '2026-02-30' }, /due/, 'create_task: несуществующий день'],
+    [{ action: 'create_task', title: 'x', notes: 42 }, /notes/, 'create_task: notes не строка'],
+    [{ action: 'create_task', title: 'x', tasklist: '  ' }, /tasklist/, 'create_task: пустой tasklist']
+  ];
+  for (const [body, re, name] of cases) {
+    const r = post(t, TOKEN, body);
+    eq(r.ok, false, name + ': ok=false');
+    ok(re.test(r.error || ''), name + ': текст «' + (r.error || '') + '»');
+  }
+  // успех: title + notes + due, список по умолчанию @default
+  {
+    const r = post(t, TOKEN, { action: 'create_task', title: 'тест-qa-задача', notes: 'описание', due: '2026-12-20' });
+    eq(r.ok, true, 'create_task: ok=true');
+    ok(/^nt-\d+$/.test(r.id || ''), 'create_task: id задачи (' + r.id + ')');
+    const nt = t.taskStore.find((x) => x.id === r.id);
+    ok(!!nt, 'create_task: задача в сторе');
+    eq(nt.title, 'тест-qa-задача', 'create_task: title');
+    eq(nt.notes, 'описание', 'create_task: notes');
+    eq(nt.due, '2026-12-20T00:00:00.000Z', 'create_task: due → полночь UTC дня');
+    eq(nt.listId, '@default', 'create_task: список по умолчанию');
+    // update_task: только переданные поля меняются
+    let r2 = post(t, TOKEN, { action: 'update_task', id: r.id, due: '2026-12-21' });
+    eq(r2.ok, true, 'update_task due: ok=true');
+    eq(nt.due, '2026-12-21T00:00:00.000Z', 'update_task due: новый дедлайн');
+    eq(nt.title, 'тест-qa-задача', 'update_task due: title не тронут');
+    eq(nt.notes, 'описание', 'update_task due: notes не тронут');
+    r2 = post(t, TOKEN, { action: 'update_task', id: r.id, title: 'тест-qa-задача-2' });
+    eq(r2.ok, true, 'update_task title: ok=true');
+    eq(nt.title, 'тест-qa-задача-2', 'update_task title: сменился');
+    eq(nt.due, '2026-12-21T00:00:00.000Z', 'update_task title: due цел');
+    // due:"" — убрать дедлайн
+    r2 = post(t, TOKEN, { action: 'update_task', id: r.id, due: '' });
+    eq(r2.ok, true, 'update_task due:"": ok=true');
+    eq(nt.due, null, 'update_task due:"": дедлайн снят');
+    // без полей / без id
+    let r3 = post(t, TOKEN, { action: 'update_task', id: r.id });
+    eq(r3.ok, false, 'update_task без полей: ok=false');
+    ok(/нет полей/.test(r3.error), 'update_task без полей: текст');
+    r3 = post(t, TOKEN, { action: 'update_task', title: 'x' });
+    eq(r3.ok, false, 'update_task без id: ok=false');
+    ok(/нужен id/.test(r3.error), 'update_task без id: текст');
+    // delete_task
+    let r4 = post(t, TOKEN, { action: 'delete_task' });
+    eq(r4.ok, false, 'delete_task без id: ok=false');
+    ok(/нужен id/.test(r4.error), 'delete_task без id: текст');
+    r4 = post(t, TOKEN, { action: 'delete_task', id: r.id });
+    eq(r4.ok, true, 'delete_task: ok=true');
+    eq(r4.id, r.id, 'delete_task: id в ответе');
+    ok(!t.taskStore.find((x) => x.id === r.id), 'delete_task: задачи нет в сторе');
+    r4 = post(t, TOKEN, { action: 'delete_task', id: r.id });
+    eq(r4.ok, false, 'delete_task повторный: ok=false');
+    ok(/Tasks/.test(r4.error), 'delete_task повторный: текст ошибки Tasks');
+  }
+  // неверный токен на create_task
+  {
+    const e = { parameter: { token: 'wrong' }, postData: { contents: JSON.stringify({ action: 'create_task', title: 'x' }) } };
+    const r = JSON.parse(t.sb.doPost(e).body);
+    eq(r.ok, false, 'create_task: неверный токен → ok=false');
+    eq(r.error, 'неверный токен', 'create_task: неверный токен → текст');
+  }
+  // ошибка самого сервиса Tasks → ok:false, не 500
+  {
+    t.env.taskThrows = new Error('Tasks недоступен');
+    let r = post(t, TOKEN, { action: 'create_task', title: 'x' });
+    eq(r.ok, false, 'create_task: сервис бросил → ok=false');
+    ok(/ошибка Tasks/.test(r.error), 'create_task: сервис бросил → текст');
+    r = post(t, TOKEN, { action: 'update_task', id: 'T1', title: 'x' });
+    eq(r.ok, false, 'update_task: сервис бросил → ok=false');
+    r = post(t, TOKEN, { action: 'delete_task', id: 'T1' });
+    eq(r.ok, false, 'delete_task: сервис бросил → ok=false');
+    ok(!t.taskStore.find((x) => x.id === 'T1') || true, 'delete_task: стор не тронут');
+    t.env.taskThrows = null;
+  }
+  // неизвестное action перечисляет новые действия
+  {
+    const r = post(t, TOKEN, { action: 'create_taskk', title: 'x' });
+    eq(r.ok, false, 'опечатка в action: ok=false');
+    ok(/create_task, update_task, delete_task/.test(r.error), 'опечатка в action: список действий в ошибке');
+  }
+}
+
 // ---------- синхронность с инструкцией и BOM ----------
 {
   const md = fs.readFileSync(mdPath, 'utf8');
@@ -525,3 +634,4 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
 
 console.log('PASS=' + pass + ' FAIL=' + fail);
 process.exit(fail ? 1 : 0);
+

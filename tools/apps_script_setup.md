@@ -57,6 +57,12 @@
  *   {action:"create"?, title, date, time, durationMin, daily?, endDate?} → {ok:true, id}
  *   {action:"update", id | title+date+time, любые из: title, date, time, durationMin} → {ok:true, id}
  *   {action:"delete", id | title+date+time} → {ok:true, id}
+ *   {action:"create_task", title, notes?, due?, tasklist?} → {ok:true, id}   (задача Google Tasks)
+ *   {action:"update_task", id, любые из: title, notes, due} → {ok:true, id}
+ *   {action:"delete_task", id} → {ok:true, id}
+ * Задачи: due yyyy-MM-dd (пустая строка в update — убрать дедлайн), tasklist —
+ * id списка (по умолчанию "@default"); id задачи возвращается только create_task
+ * (в GET задачи id не отдаётся — см. doGet). due попадает в план как дедлайн дня.
  * Без поля action — create (обратная совместимость). Обновляются ТОЛЬКО явно
  * переданные поля; цель операции — по id либо по точному тройнику title+date+time
  * (подстрочные совпадения не принимаются; 0 или >1 совпадений → ok:false, первый
@@ -156,8 +162,11 @@ function doPost(e) {
     }
     if (action === 'update') return update_(b);
     if (action === 'delete') return delete_(b);
+    if (action === 'create_task') return createTask_(b);
+    if (action === 'update_task') return updateTask_(b);
+    if (action === 'delete_task') return deleteTask_(b);
     if (action !== 'create') {
-      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete' });
+      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete, create_task, update_task, delete_task' });
     }
 
     var v = validateWrite_(b);
@@ -316,6 +325,113 @@ function delete_(b) {
   return json_({ ok: true, id: id });
 }
 
+// ===== Задачи Google Tasks: create_task / update_task / delete_task =============
+
+// Поля задачи: title (обяз. при create), notes (текст), due (yyyy-MM-dd),
+// tasklist (id списка; по умолчанию "@default" — список по умолчанию).
+// Тело → {ok:true, ...} | {ok:false, error}. Ошибки Tasks API — наружу как есть.
+function validateTaskWrite_(b, requireTitle) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) {
+    return { ok: false, error: 'ожидается JSON-объект {action:"create_task", title, notes?, due?}' };
+  }
+  var p = {};
+  var n = 0;
+  if (b.title !== undefined && b.title !== null) {
+    var title = typeof b.title === 'string' ? b.title.replace(/^\s+|\s+$/g, '') : '';
+    if (!title) return { ok: false, error: 'title пустой или не строка' };
+    p.title = title; n++;
+  } else if (requireTitle) {
+    return { ok: false, error: 'нет title (название задачи)' };
+  }
+  if (b.notes !== undefined && b.notes !== null) {
+    if (typeof b.notes !== 'string') return { ok: false, error: 'notes должен быть строкой' };
+    p.notes = b.notes; n++;
+  }
+  if (b.due !== undefined && b.due !== null && b.due !== '') {
+    var due = String(b.due);
+    if (!isDate_(due)) return { ok: false, error: 'due нужен в формате yyyy-MM-dd' };
+    p.due = due; n++;
+  } else if (b.due === '') {
+    p.due = ''; n++;   // явная очистка дедлайна (update)
+  }
+  if (b.tasklist !== undefined && b.tasklist !== null && b.tasklist !== '') {
+    var tl = String(b.tasklist).replace(/^\s+|\s+$/g, '');
+    if (!tl) return { ok: false, error: 'tasklist пустой' };
+    p.tasklist = tl;
+  }
+  if (requireTitle && n === 0) return { ok: false, error: 'нет полей задачи' };
+  if (!requireTitle && n === 0) {
+    return { ok: false, error: 'нет полей для обновления — укажите title, notes и/или due (due:"" убирает дедлайн)' };
+  }
+  return { ok: true, p: p };
+}
+
+// Дедлайн задачи: Tasks API хранит due как полночь UTC по ДАТЕ МОМЕНТА, поэтому
+// конвертация в локальное +07:00 сдвигала день на -1 (живой смоук 11.12: задача
+// с дедлайном 14.12 попадала в план на 13.12). Правильно — полночь UTC самого
+// дня: "yyyy-MM-ddT00:00:00.000Z" → в плане ровно этот календарный день.
+function taskDueIso_(date) {
+  return date + 'T00:00:00.000Z';
+}
+
+function createTask_(b) {
+  var v = validateTaskWrite_(b, true);
+  if (!v.ok) return json_({ ok: false, error: v.error });
+  var p = v.p;
+  var task = { title: p.title };
+  if (p.notes !== undefined) task.notes = p.notes;
+  if (p.due !== undefined) task.due = taskDueIso_(p.due);
+  var listId = p.tasklist || '@default';
+  try {
+    var created = Tasks.Tasks.insert(task, listId);
+    return json_({ ok: true, id: created && created.id ? created.id : '' });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Tasks: ' + String((err && err.message) || err) });
+  }
+}
+
+function updateTask_(b) {
+  var v = validateTaskWrite_(b, false);
+  if (!v.ok) return json_({ ok: false, error: v.error });
+  var id = (b.id !== undefined && b.id !== null) ? String(b.id).replace(/^\s+|\s+$/g, '') : '';
+  if (!id) return json_({ ok: false, error: 'нужен id задачи (update_task)' });
+  var p = v.p;
+  var task = {};
+  if (p.title !== undefined) task.title = p.title;
+  if (p.notes !== undefined) task.notes = p.notes;
+  if (p.due !== undefined) task.due = p.due === '' ? null : taskDueIso_(p.due);
+  var listId = p.tasklist || '@default';
+  try {
+    var upd = Tasks.Tasks.patch(task, listId, id);
+    return json_({ ok: true, id: upd && upd.id ? upd.id : id });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Tasks: ' + String((err && err.message) || err) });
+  }
+}
+
+function deleteTask_(b) {
+  var id = (b && b.id !== undefined && b.id !== null) ? String(b.id).replace(/^\s+|\s+$/g, '') : '';
+  if (!id) return json_({ ok: false, error: 'нужен id задачи (delete_task)' });
+  var listId = '@default';
+  if (b.tasklist !== undefined && b.tasklist !== null && b.tasklist !== '') {
+    listId = String(b.tasklist).replace(/^\s+|\s+$/g, '');
+    if (!listId) return json_({ ok: false, error: 'tasklist пустой' });
+  }
+  try {
+    // В Advanced Service «Tasks» метод называется remove (delete — зарезервированное
+    // слово JS, как Calendar.Events.remove); на всякий случай пробуем оба варианта.
+    var T = Tasks.Tasks;
+    var del = typeof T.remove === 'function' ? T.remove : T['delete'];
+    if (typeof del !== 'function') {
+      return json_({ ok: false, error: 'ошибка Tasks: нет метода удаления (remove/delete)' });
+    }
+    del.call(T, listId, id);
+    return json_({ ok: true, id: id });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Tasks: ' + String((err && err.message) || err) });
+  }
+}
+
 // Компоненты времени события в Asia/Krasnoyarsk (UTC+7, без перевода часов):
 // возвращает {date:"yyyy-MM-dd", time:"HH:mm"}.
 function localParts_(d) {
@@ -387,7 +503,11 @@ function tasks_(start, end, dbg) {
         var opt = {
           showCompleted: false,                  // закрытые (completed) не отдаём
           dueMin: start.toISOString(),
-          dueMax: end.toISOString(),
+          // dueMax сдвигаем на сутки: Google отсекает день dueMax (живой смоук
+          // 11.12 — задача с дедлайном 16.12 не отдавалась в запросе 16..16,
+          // наш же клиентский фильтр d < end её принимал). Суточный запас
+          // возвращает день to; лишнее клиент отсекает сам (d < end).
+          dueMax: new Date(end.getTime() + 86400000).toISOString(),
           maxResults: 100
         };
         if (token) opt.pageToken = token;
@@ -656,3 +776,36 @@ Content-Type: application/json
 `tools\apps-script\Без названия.js` содержит реальный токен — **не коммитить**;
 канон для репозитория — `tools\Code.gs` (синхронизация блока в этом файле:
 `node tools/sync_apps_script_md.js`).
+
+## 6. Задачи Google Tasks (POST) — create_task / update_task / delete_task
+
+Тот же POST и тот же токен, что у событий (раздел 5); HTTP всегда 200 — судить
+по полю `ok`.
+
+| `action` | что делает | тело запроса |
+|---|---|---|
+| `create_task` | создаёт задачу | `title` (обяз.), `notes?`, `due?` (yyyy-MM-dd), `tasklist?` |
+| `update_task` | меняет **только явно переданные** поля | `action`, `id` (обяз.), `title?` / `notes?` / `due?` |
+| `delete_task` | удаляет задачу | `action`, `id` (обяз.), `tasklist?` |
+
+Примеры запросов:
+
+```
+POST <URL>?token=<ТОКЕН>
+Content-Type: application/json
+
+{"action":"create_task","title":"написать Сергею","notes":"текст","due":"2026-12-13"}
+{"action":"update_task","id":"...","due":"2026-12-20"}
+{"action":"delete_task","id":"..."}
+```
+
+- `due` — yyyy-MM-dd (дедлайн-день); в `update_task` пустая строка `due:""` —
+  **убрать** дедлайн.
+- `tasklist` — id списка задач; по умолчанию `@default` (список по умолчанию).
+- Ответ: `{"ok":true,"id":"..."}` (id задачи) или `{"ok":false,"error":"..."}`.
+- **id возвращается только `create_task`** — в чтении (`?from=&to=`) задачи id не
+  отдаются (решение F8.1); для update/delete сохраняйте id из create_task.
+- Задачи с дедлайнами попадают в план тем же массивом, что и раньше
+  (`kind:"task"`, `start` = дедлайн дня), без изменений формата.
+- Правило тестов (владелец) действует и тут: проверки записи — только на
+  задачах с названием `тест-qa*` (создал → обновил → удалил).
