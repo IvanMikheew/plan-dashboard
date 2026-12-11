@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎯 Дашборд целей</title>
+<link rel="stylesheet" href="goals-assets/goals.css">
+</head>
+<body>
+<header>
+  <h1>🎯 Дашборд целей</h1>
+  <nav>
+    <a href="journal.html">📒 Журнал</a>
+    <a href="index.html">🏠 План</a>
+  </nav>
+</header>
+
+<div id="error" class="state state-error" style="display:none"></div>
+
+<section class="block">
+  <div id="s-sessions">Загрузка…</div>
+</section>
+
+<section class="block">
+  <div id="s-income"></div>
+</section>
+
+<div class="duo">
+  <section class="block">
+    <div id="s-funnel"></div>
+  </section>
+  <section class="block">
+    <div id="s-forecast"></div>
+  </section>
+</div>
+
+<section class="block">
+  <h2>🏆 ПУТЬ К ЦЕЛИ</h2>
+  <div id="s-path-compact"></div>
+  <div id="s-medals" class="medals"></div>
+</section>
+
+<section class="block avito-strip">
+  <div id="s-avito"></div>
+</section>
+
+<footer>
+  <div class="src">числа — из API (один редуктор goals.py); страница только рендерит</div>
+</footer>
+
+<script src="tracker-assets/vendor/canvas-confetti-1.9.3.browser.js"></script>
+<script src="journal-assets/api.js"></script>
+<script src="goals-assets/goals.js"></script>
+</body>
+</html>

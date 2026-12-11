@@ -1,4 +1,4 @@
-# локальный отчёт прогонов harness (генерируется tests/run_harness.ps1)
+﻿# локальный отчёт прогонов harness (генерируется tests/run_harness.ps1)
 tests/last-report.json
 # синтетический .enc для теста расшифровки (генерируется make_test_enc.js)
 tests/test.enc
@@ -19,3 +19,7 @@ tests/_calmove/
 # гиф-фикстуры копируются из локального каталога упражнений - в git и публикацию не идут.
 tests/_exercises/
 tests/last-exercises-report.json
+
+# локальные артефакты
+__pycache__/
+tools/cron-logs/

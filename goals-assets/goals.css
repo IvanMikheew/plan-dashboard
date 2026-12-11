@@ -1,0 +1,82 @@
+/* «Дашборд целей» — стили (раскладка «вариант В», SPEC §7). Мобилка-первый. */
+:root {
+  --bg: #f7f5f2; --fg: #22201d; --card: #ffffff; --line: #e3ded7;
+  --accent: #2e7d5b; --danger: #b3402f; --muted: #8a8377; --gold: #b8892b;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1c1a17; --fg: #ece7e0; --card: #26231f; --line: #3a352e; --muted: #a89f90; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 12px 12px 40px; max-width: 860px; margin: 0 auto; overflow-x: hidden;
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+h1 { font-size: 22px; margin: 6px 0; }
+h2 { font-size: 16px; margin: 12px 0 6px; letter-spacing: .03em; }
+h3 { font-size: 13px; margin: 10px 0 6px; letter-spacing: .06em; color: var(--muted); }
+nav a { color: var(--accent); text-decoration: none; margin-right: 12px; }
+.block {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px; margin: 10px 0;
+}
+.duo { display: flex; flex-wrap: wrap; gap: 10px; }
+.duo .block { flex: 1 1 320px; margin: 0; }
+.src { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.src-inline { font-size: 11px; color: var(--muted); }
+.bar {
+  height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 6px 0 2px;
+}
+.bar-fill { height: 100%; background: var(--accent); }
+.delta { color: var(--accent); font-size: 14px; }
+.income-split { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 14px; }
+.income-split > div { flex: 1 1 140px; }
+.fstep {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding: 6px 4px; border-bottom: 1px dashed var(--line);
+}
+.fstep .f-label { width: 90px; color: var(--muted); font-size: 14px; }
+.fstep .f-val { font-weight: 700; min-width: 56px; }
+.fstep .f-conv { color: var(--muted); font-size: 13px; }
+.fstep.gap .f-val, .fstep.gap .f-conv { color: var(--danger); }
+.fstep.gap .f-label { color: var(--danger); }
+.need { padding: 6px 4px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.need-label { display: inline-block; min-width: 110px; color: var(--muted); }
+.need .deficit { margin-left: 6px; font-weight: 700; }
+.need.gap .need-label, .need.gap .deficit { color: var(--danger); }
+.healthy { font-size: 13px; color: var(--accent); padding: 4px; }
+.verdict {
+  margin: 10px 0; padding: 10px; border-left: 4px solid var(--danger);
+  background: rgba(179, 64, 47, .08); border-radius: 6px; font-size: 15px;
+}
+.scenarios { font-size: 14px; margin: 8px 0; }
+.cal-diff { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.nodata { color: var(--muted); font-style: italic; }
+.medals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.medal {
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  font-size: 13px; opacity: .55; filter: grayscale(1);
+}
+.medal.earned { opacity: 1; filter: none; border-color: var(--gold); }
+.avito-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; font-size: 14px; border-style: dashed;
+}
+.more { color: var(--accent); text-decoration: none; white-space: nowrap; }
+.state-error { background: #f3d9d3; color: var(--danger); padding: 10px; border-radius: 10px; }
+.btn {
+  border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  border-radius: 10px; padding: 8px 14px; font-size: 15px; cursor: pointer;
+}
+footer { margin-top: 16px; }
+.pw-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+.pw-box {
+  background: var(--card); color: var(--fg); border-radius: 14px; padding: 20px;
+  width: min(320px, 90vw); display: flex; flex-direction: column; gap: 10px;
+}
+.pw-err { color: var(--danger); font-size: 13px; min-height: 16px; }

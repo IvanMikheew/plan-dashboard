@@ -479,3 +479,28 @@ GitHub), никакого сканирования/сравнения базы. 
   успешного push/pull, чтобы не породить лишних циклов).
 - Секреты (`GITHUB_TOKEN`) — только в `.env` / `/etc/mentor-backup.env`;
   в маркер, логи и содержимое репозитория не попадают.
+
+
+---
+
+## 📒 Журнал и 🎯 Дашборд целей (tz-goals-dashboard, 11.12.2026)
+
+- `journal.html` + `journal-assets/` — мини-CRM: [+ Запись] → актуальные записи →
+  [Архив]; клик = карточка клиента с историей сеансов. Один POST на запись, ввод ≤10 сек с телефона.
+- `goals.html` + `goals-assets/` — «Дашборд целей» (раскладка «вариант В»): счётчики
+  записей/нед и дохода (сеансы/нечасовые), воронка 4 ступени с источниками, обратный
+  прогноз с шагом-дырой, ачивки/вехи/серии, полоса «Авито сейчас» → avito.html.
+- Общее: `journal-assets/api.js` — крипто-загрузка снимка (контракт crypt.js цел:
+  kek.enc → store.enc → ключ `api = {base_url, token}`) + клиент REST API. **Токен
+  живёт только в памяти вкладки** (в localStorage/sessionStorage не пишется); без
+  пароля сайта страницы не показывают данных.
+- Данные — ТОЛЬКО из clients-api (VPS); бизнес-расчётов в JS нет — всё считает
+  `massage-mentor-kb\clients-api\goals.py` (единый редуктор).
+- Харнесс для тестов без боевых секретов: `tests\journal_server\serve.py` (фейковый
+  API + настоящие страницы, пароль фикстуры `fixture-test`) и `tests\goals_server\serve.py`:
+  `python tests\journal_server\serve.py --port 8795` → READY → открыть страницу.
+- `tools\sync_avito_daily.py` — синк CSV Авито → таблица `avito_daily` (upsert, первый
+  прогон = бэкфилл; CSV только читается — формат свят).
+- `avito.html` не изменён (кроме одной ссылки «← Дашборд целей»); `index.html` —
+  две ссылки навигации. Детали — `massage-mentor-kb\clients-api\README.md` (раздел
+  «Дашборд целей + Журнал») и `docs\tz-goals-dashboard\QA-CHECKLIST.md`.

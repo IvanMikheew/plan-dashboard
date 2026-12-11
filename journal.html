@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📒 Журнал</title>
+<link rel="stylesheet" href="journal-assets/journal.css">
+</head>
+<body>
+<header>
+  <h1>📒 Журнал</h1>
+  <nav>
+    <a href="goals.html">🎯 Дашборд целей</a>
+    <a href="index.html">🏠 План</a>
+  </nav>
+</header>
+
+<button id="btn-new" class="btn btn-primary btn-big">+ Запись</button>
+
+<div id="form-wrap" style="display:none">
+  <form id="session-form" autocomplete="off">
+    <label>ФИО <input id="f-name" type="text" maxlength="200" placeholder="Имя клиента"></label>
+    <div class="two">
+      <label>Дата <input id="f-date" type="date" required></label>
+      <label>Время <input id="f-time" type="time"></label>
+    </div>
+    <div class="two">
+      <label>Длительность, мин <input id="f-duration" type="number" min="1" max="600"
+        inputmode="numeric" required></label>
+      <label>Стоимость, ₽ <input id="f-price" type="number" min="0" inputmode="numeric"
+        placeholder="₽"></label>
+    </div>
+    <label>Телефон <input id="f-phone" type="tel" autocomplete="tel"
+      placeholder="+7 900 000-00-00"></label>
+    <div id="phone-suggest" class="suggest-wrap" style="display:none"></div>
+    <label>Адрес <input id="f-address" type="text" maxlength="500" placeholder="город, улица"></label>
+    <label>Тип
+      <select id="f-type">
+        <option value="массаж">массаж</option>
+        <option value="курс">курс «Спина без боли»</option>
+        <option value="тренировка">онлайн-тренировка</option>
+        <option value="пакет">пакет 5 сеансов</option>
+        <option value="сертификат">сертификат</option>
+      </select>
+    </label>
+    <div class="mark-line">
+      <span id="mark-badge" class="tag tag-new" role="button" title="переключить вручную">метка: авто</span>
+      <span class="hint">нажмите, чтобы переключить «новый/старый» вручную</span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-big">Записать</button>
+    <div id="form-status" class="form-status"></div>
+  </form>
+</div>
+
+<h2>Актуальные записи</h2>
+<div id="list-state" class="state" style="display:none"></div>
+<div id="actual-list"></div>
+
+<button id="archive-toggle" class="btn">Архив ▾</button>
+<div id="archive-list" style="display:none"></div>
+
+<div id="card" class="card" style="display:none"><div id="card-body"></div></div>
+
+<script src="journal-assets/api.js"></script>
+<script src="journal-assets/journal.js"></script>
+</body>
+</html>
