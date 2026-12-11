@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""build_exercises.py — сборка данных вкладки «База упражнений» (exercises.html).
+"""build_exercises.py — сборка данных вкладки «База упражнений» (exercises.html)
+и публичной страницы упражнений (ex.html).
 
 Вход (каталог упражнений, НЕ трогается):
   C:\\Users\\user\\Desktop\\opencode\\документы\\база-упражнений\\
@@ -12,13 +13,19 @@
        программно через ast — чтобы не расходиться с PDF-каталогом)
 
 Выход (папка репозитория plan-dashboard):
-  data/exercises.enc            — JSON-каталог, зашифрованный CONTENT_ENC_KEY
-  exercises-media/{id}.gif.enc  — каждый GIF, зашифрованный CONTENT_ENC_KEY
+  data/exercises.enc            — JSON-каталог для exercises.html (пароль сайта),
+                                  зашифрованный CONTENT_ENC_KEY
+  exercises-open.json           — ОТКРЫТЫЙ JSON всех упражнений (id/ru/en/body/
+                                  eq/muscles/instr/gif) — данные страницы ex.html
+  exercises-media/{id}.gif      — ОТКРЫТАЯ гиф-библиотека (копия gif из videos/,
+                                  имя = id). Общая для exercises.html и ex.html.
 
 Крипто-контракт сайта НЕ меняется: шифрование ТОЛЬКО через tools/crypt.js
 (--key-env CONTENT_ENC_KEY, тот же контейнер base64(salt16‖iv12‖ct‖tag16),
 PBKDF2-HMAC-SHA256 200k → AES-256-GCM). Ключ берётся из переменной окружения
 CONTENT_ENC_KEY (скрипт сам её НЕ читает из .env — это делает sync_exercises.ps1).
+Медиа НЕ шифруются (решение владельца, вариант А: данные упражнений публичные;
+.gif.enc удалены из репо — дублировать 123 МБ не нужно).
 
 Формат data/exercises.enc (открытый текст, UTF-8 JSON):
 {
@@ -29,12 +36,13 @@ CONTENT_ENC_KEY (скрипт сам её НЕ читает из .env — это
   "items":    [ {"id","ru","en","body","bodyKey","eq","eqKey",
                  "muscles":{"target","also":[]},"instr","gif"}, … ]
 }
-Медиа-файл упражнения: exercises-media/{id}.gif.enc (тот же контейнер).
+Формат exercises-open.json — подмножество items без служебных ключей:
+  {"generated","count","attribution","items":[{id,ru,en,body,eq,muscles,instr,gif}]}
 
 Запуск:
-  python tools/build_exercises.py            # полная сборка (пропускает готовые .gif.enc)
-  python tools/build_exercises.py --force    # перешифровать всё
-  python tools/build_exercises.py --skip-media   # только data/exercises.enc
+  python tools/build_exercises.py            # полная сборка (готовые .gif пропускаются)
+  python tools/build_exercises.py --force    # перекопировать все гиф заново
+  python tools/build_exercises.py --skip-media   # только exercises.enc + exercises-open.json
   python tools/build_exercises.py --limit 20 --force   # дымовой тест медиа
 """
 from __future__ import annotations
@@ -44,6 +52,7 @@ import ast
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -62,6 +71,7 @@ SRC_VIDEOS = os.path.join(SRC_ROOT, "exercises-dataset-main", "videos")
 SRC_DICTS = os.path.join(SRC_ROOT, "build_catalog.py")
 
 OUT_DATA = os.path.join(ROOT, "data", "exercises.enc")
+OUT_OPEN = os.path.join(ROOT, "exercises-open.json")
 OUT_MEDIA_DIR = os.path.join(ROOT, "exercises-media")
 OUT_PAYLOAD_TMP = os.path.join(ROOT, "data", "_exercises_payload.tmp.json")
 
@@ -197,10 +207,10 @@ def build_payload(dicts):
 # ----------------------------------------------------------------- сборка ---
 def main():
     ap = argparse.ArgumentParser(description="Сборка данных вкладки «База упражнений»")
-    ap.add_argument("--force", action="store_true", help="перешифровать уже готовые .gif.enc")
+    ap.add_argument("--force", action="store_true", help="перекопировать уже готовые .gif")
     ap.add_argument("--skip-media", action="store_true", help="только data/exercises.enc")
-    ap.add_argument("--limit", type=int, default=0, help="шифровать не более N гиф (дымовой тест)")
-    ap.add_argument("--workers", type=int, default=4, help="параллельные процессы crypt.js")
+    ap.add_argument("--limit", type=int, default=0, help="копировать не более N гиф (дымовой тест)")
+    ap.add_argument("--workers", type=int, default=4, help="параллельные потоки копирования/шифрования")
     ap.add_argument("--src", default=SRC_ROOT, help="каталог базы упражнений")
     ap.add_argument("--check-roundtrip", action="store_true", default=True)
     args = ap.parse_args()
@@ -226,10 +236,19 @@ def main():
     print(f"каталог: {payload['count']} упр., разделов {len(payload['sections'])}, "
           f"без гиф {no_gif}")
 
+    # служебные ключи (_gif_file — локальные пути) в публикацию не попадают
+    def strip_items(pl):
+        pl = dict(pl)
+        pl["items"] = [{k: v for k, v in it.items() if not k.startswith("_")}
+                       for it in pl["items"]]
+        return pl
+
+    enc_payload = strip_items(payload)
+
     # 1) data/exercises.enc ---------------------------------------------------
     os.makedirs(os.path.dirname(OUT_DATA), exist_ok=True)
     with open(OUT_PAYLOAD_TMP, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(enc_payload, f, ensure_ascii=False, separators=(",", ":"))
     try:
         encrypt_file(OUT_PAYLOAD_TMP, OUT_DATA, content_key)
     finally:
@@ -243,13 +262,28 @@ def main():
     # round-trip: расшифровать назад и сверить hash (секрет не печатаем)
     if args.check_roundtrip:
         back = decrypt_file(OUT_DATA, content_key)
-        orig = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        orig = json.dumps(enc_payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if hashlib.sha256(back).hexdigest() != hashlib.sha256(orig).hexdigest():
             print("FAIL: round-trip data/exercises.enc не сошёлся", file=sys.stderr)
             sys.exit(3)
         print("round-trip data/exercises.enc: OK")
 
-    # 2) exercises-media/{id}.gif.enc ---------------------------------------
+    # 2) exercises-open.json (ОТКРЫТЫЕ данные для ex.html) --------------------
+    open_payload = {
+        "generated": enc_payload["generated"],
+        "count": enc_payload["count"],
+        "attribution": ATTRIBUTION,
+        "items": [
+            {k: it[k] for k in ("id", "ru", "en", "body", "eq", "muscles", "instr", "gif")}
+            for it in enc_payload["items"]
+        ],
+    }
+    with open(OUT_OPEN, "w", encoding="utf-8") as f:
+        json.dump(open_payload, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"exercises-open.json: {os.path.getsize(OUT_OPEN)/1024/1024:.2f} МБ, "
+          f"{len(open_payload['items'])} упр.")
+
+    # 3) exercises-media/{id}.gif — ОТКРЫТАЯ гиф-библиотека -------------------
     if args.skip_media:
         print("медиа пропущено (--skip-media)")
         return
@@ -260,8 +294,9 @@ def main():
         if not it["_gif_file"]:
             continue
         src = it["_gif_file"]
-        dst = os.path.join(OUT_MEDIA_DIR, f"{it['id']}.gif.enc")
-        if os.path.isfile(dst) and os.path.getsize(dst) > 0 and not args.force:
+        dst = os.path.join(OUT_MEDIA_DIR, f"{it['id']}.gif")
+        if (not args.force and os.path.isfile(dst)
+                and os.path.getsize(dst) == os.path.getsize(src)):
             continue
         jobs.append((it["id"], src, dst))
         if args.limit and len(jobs) >= args.limit:
@@ -269,12 +304,12 @@ def main():
 
     done = [0]
     total = len(jobs)
-    print(f"медиа к шифрованию: {total} (пропущено готовых: "
+    print(f"медиа к копированию: {total} (пропущено готовых: "
           f"{sum(1 for it in payload['items'] if it['_gif_file']) - total})")
 
     def work(job):
         _id, src, dst = job
-        encrypt_file(src, dst, content_key)
+        shutil.copy2(src, dst)
         done[0] += 1
         if done[0] % 100 == 0 or done[0] == total:
             print(f"  … {done[0]}/{total} ({time.time()-t0:.0f} с)", flush=True)
@@ -283,25 +318,26 @@ def main():
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
             list(ex.map(work, jobs))
 
-    # контроль: все гиф с данными имеют .enc
+    # контроль: все гиф с данными имеют открытый .gif
     missing = [it["id"] for it in payload["items"]
-               if it["_gif_file"] and not os.path.isfile(os.path.join(OUT_MEDIA_DIR, f"{it['id']}.gif.enc"))]
+               if it["_gif_file"] and not os.path.isfile(os.path.join(OUT_MEDIA_DIR, f"{it['id']}.gif"))]
     if missing:
-        print(f"FAIL: нет .gif.enc для {len(missing)} упражнений: {missing[:5]}", file=sys.stderr)
+        print(f"FAIL: нет .gif для {len(missing)} упражнений: {missing[:5]}",
+              file=sys.stderr)
         sys.exit(3)
 
-    # round-trip одной гиф (первый файл)
-    if args.check_roundtrip and jobs:
+    # сверка одной гиф (первый файл): копия == источник
+    if jobs:
         _id, src, dst = jobs[0]
-        back = decrypt_file(dst, content_key)
-        if hashlib.sha256(back).hexdigest() != hashlib.sha256(open(src, "rb").read()).hexdigest():
-            print("FAIL: round-trip гиф не сошёлся", file=sys.stderr)
+        if hashlib.sha256(open(src, "rb").read()).hexdigest() != \
+           hashlib.sha256(open(dst, "rb").read()).hexdigest():
+            print("FAIL: копия гиф не совпала с источником", file=sys.stderr)
             sys.exit(3)
-        print("round-trip гиф: OK")
+        print("сверка копии гиф: OK")
 
-    media_bytes = sum(os.path.getsize(os.path.join(OUT_MEDIA_DIR, f))
-                      for f in os.listdir(OUT_MEDIA_DIR) if f.endswith(".gif.enc"))
-    print(f"exercises-media/: {len(os.listdir(OUT_MEDIA_DIR))} файлов, "
+    gif_files = [f for f in os.listdir(OUT_MEDIA_DIR) if f.endswith(".gif")]
+    media_bytes = sum(os.path.getsize(os.path.join(OUT_MEDIA_DIR, f)) for f in gif_files)
+    print(f"exercises-media/: {len(gif_files)} открытых гиф, "
           f"{media_bytes/1024/1024:.1f} МБ")
     print(f"done за {time.time()-t0:.0f} с")
 

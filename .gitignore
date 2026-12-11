@@ -14,3 +14,8 @@ tools/apps-script/Без названия.js
 # временные файлы и GET-снимки календаря (в названиях событий имена клиентов)
 tests/_tmp/
 tests/_calmove/
+
+# Синтетические фикстуры вкладки База упражнений: make_exercises_enc.js, пароль fixture-test;
+# гиф-фикстуры копируются из локального каталога упражнений - в git и публикацию не идут.
+tests/_exercises/
+tests/last-exercises-report.json

@@ -4,13 +4,15 @@
 
 .DESCRIPTION
   1. Берёт секреты из окружения либо .env (значения НЕ печатаются):
-     CONTENT_ENC_KEY — ключ шифрования каталога/гиф (data/exercises.enc,
-                       exercises-media/*.gif.enc);
+     CONTENT_ENC_KEY — ключ шифрования каталога (data/exercises.enc);
      GITHUB_TOKEN    — токен для push (только в URL remote).
-  2. Запускает tools/build_exercises.py (Python): собирает JSON-каталог,
-     шифрует через tools/crypt.js --key-env CONTENT_ENC_KEY (крипто-контракт
-     сайта не меняется), шифрует каждый гиф в exercises-media/{id}.gif.enc.
-     Уже готовые .gif.enc пропускаются — повторный запуск быстрый.
+  2. Запускает tools/build_exercises.py (Python): собирает JSON-каталог
+     (data/exercises.enc, шифруется через tools/crypt.js --key-env
+     CONTENT_ENC_KEY — крипто-контракт сайта не меняется), ОТКРЫТЫЙ
+     exercises-open.json (данные публичной страницы ex.html) и копирует
+     открытые гиф exercises-media/{id}.gif (общая библиотека для каталога
+     и ex.html; .gif.enc удалены — медиа публичные, вариант А).
+     Готовые .gif пропускаются — повторный запуск быстрый.
   3. git add (только файлы этой фичи) → commit → push.
      Авторизация без окон: токен ТОЛЬКО в URL remote, GIT_TERMINAL_PROMPT=0,
      GCM_INTERACTIVE=never, -c credential.helper= на каждой сетевой команде.
@@ -18,17 +20,18 @@
   Запуск (PowerShell):
       .\tools\sync_exercises.ps1               # сборка + коммит + push
       .\tools\sync_exercises.ps1 -LocalOnly    # только сборка, без git
-      .\tools\sync_exercises.ps1 -ForceMedia    # перешифровать все гиф заново
+      .\tools\sync_exercises.ps1 -ForceMedia   # перекопировать все гиф заново
 
-  ПРИМЕЧАНИЕ: первый push несёт ~165 МБ зашифрованных гиф (одноразово).
-  Пароль сайта (PLAN_PASSWORD) скрипту НЕ нужен — данные шифруются
-  CONTENT_ENC_KEY, а не паролем.
+  ПРИМЕЧАНИЕ: в git уходят ~123 МБ открытых гиф + exercises-open.json
+  (вместо прежних ~164 МБ .gif.enc — общий вес репо уменьшился).
+  Пароль сайта (PLAN_PASSWORD) скрипту НЕ нужен — каталог шифруется
+  CONTENT_ENC_KEY, а медиа и открытый JSON не шифруются вовсе.
 
 .PARAMETER LocalOnly
   Только сборка данных, без git add/commit/push.
 
 .PARAMETER ForceMedia
-  Пересоздать все exercises-media/*.gif.enc (по умолчанию готовые пропускаются).
+  Перекопировать все exercises-media/*.gif (по умолчанию готовые пропускаются).
 
 .PARAMETER Message
   Сообщение коммита. По умолчанию — "exercises: база упражнений <дата>".
@@ -96,12 +99,17 @@ Set-Location -LiteralPath $ROOT
 
 $paths = @(
   'exercises.html',
+  'ex.html',
   'data/exercises.enc',
+  'exercises-open.json',
   'exercises-media',
   'tools/build_exercises.py',
   'tools/sync_exercises.ps1',
   'tests/make_exercises_enc.js',
   'tests/exercises_server.py',
+  'tests/exercises_probe.html',
+  'tests/exercises_report_server.py',
+  'tests/run_exercises_probe.ps1',
   'index.html', 'avito.html', 'ideas.html', 'content.html', 'tracker.html',
   'README.md'
 )

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Тестовый сервер exercises.html (вкладка «База упражнений»).
+"""Тестовый сервер exercises.html / ex.html (вкладка «База упражнений»).
 
-Отдаёт файлы plan-dashboard, но подменяет зашифрованные данные синтетическими
-фикстурами tests/_exercises/*.enc (пароль fixture-test, см. make_exercises_enc.js):
+Отдаёт файлы plan-dashboard, но подменяет данные синтетическими фикстурами
+tests/_exercises/ (пароль fixture-test, см. make_exercises_enc.js):
   /data/kek.enc, /data/store.enc, /data/plan.enc, /data/exercises.enc,
-  /exercises-media/{id}.gif.enc  ->  tests/_exercises/media/{id}.gif.enc
+  /exercises-open.json                 -> tests/_exercises/exercises-open.json
+  /exercises-media/{id}.gif            -> tests/_exercises/media/{id}.gif
 Для /data/store.enc действует фолбэк: нет своей фикстуры -> tests/_tracker/store.enc
 (они взаимозаменяемы — обе сгенерированы с одним синтетическим CONTENT_ENC_KEY).
 Боевые данные владельца при тесте не используются.
@@ -32,6 +33,7 @@ def fixture_for(path: str) -> pathlib.Path | None:
         "/data/kek.enc": FIXTURES / "kek.enc",
         "/data/plan.enc": FIXTURES / "plan.enc",
         "/data/exercises.enc": FIXTURES / "exercises.enc",
+        "/exercises-open.json": FIXTURES / "exercises-open.json",
     }
     if path in mapping:
         cand = mapping[path]

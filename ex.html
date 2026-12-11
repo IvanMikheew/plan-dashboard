@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<title>Упражнение — База упражнений</title>
+
+<!--
+  ==========================================================================
+  💪 ПУБЛИЧНАЯ СТРАНИЦА УПРАЖНЕНИЯ — ex.html?id=XXXX (БЕЗ пароля)
+  --------------------------------------------------------------------------
+  Владелец кидает клиенту ссылку на одно упражнение; клиент открывает её
+  сразу, без пароля. Вариант А (решение владельца): данные упражнений
+  (тексты + гиф) публичные; вкладка-каталог exercises.html остаётся с
+  парольным экраном (её крипто-контракт НЕ менялся).
+
+  Данные: fetch('exercises-open.json')  — открытый JSON всех упражнений
+          {generated, count, attribution, items:[{id,ru,en,body,eq,
+           muscles:{target,also:[]},instr,gif}]}
+  Гиф:    <img src="exercises-media/{id}.gif"> — открытые гиф (общая библиотека
+          с каталогом, ленивая загрузка).
+  id отсутствует / не найден → «Упражнение не найдено».
+  Медиа © Gym Visual — https://gymvisual.com/ ; тексты — MIT (attribution внизу).
+  Стиль — Onest, как у остальных страниц сайта.
+  ==========================================================================
+-->
+
+<style>
+  /* шрифт — self-hosted Onest (как у exercises.html) */
+  @font-face {
+    font-family: "Onest"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("tracker-assets/fonts/Onest-var-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: "Onest"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("tracker-assets/fonts/Onest-var-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+      U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f4f6; --bg-grad: #eceef3;
+    --card: #ffffff;
+    --txt: #17181b;
+    --muted: #5c6470;
+    --line: #e3e5ea;
+    --accent: #3451d8; --accent-fg: #ffffff; --accent-soft: #e8ecfb;
+    --st-blue: #e2e9fb; --st-gray: #eceef2;
+    --shadow: 0 1px 2px rgba(16,20,30,.05), 0 10px 30px rgba(16,20,30,.07);
+    --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --bg-grad: #12151b;
+      --card: #171a20; --txt: #e9ebef; --muted: #a2aab8; --line: #272c35;
+      --accent: #7d95ff; --accent-fg: #101216; --accent-soft: #222a42;
+      --st-blue: #1c2440; --st-gray: #22262e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans);
+    background: linear-gradient(180deg, var(--bg-grad) 0, var(--bg) 220px) fixed var(--bg);
+    color: var(--txt); font-size: 17px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* ---------- шапка / навигация ---------- */
+  .topbar { position: sticky; top: 0; z-index: 20; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .topbar-main { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+    min-height: 44px; flex-wrap: wrap; }
+  .topbar-title { font-size: 18px; font-weight: 750; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .btn-nav { border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; min-height: 38px; }
+  .btn-nav.back { margin-left: auto; }
+
+  /* ---------- карточка упражнения ---------- */
+  #content { max-width: 860px; margin: 0 auto; padding: 18px 16px calc(56px + env(safe-area-inset-bottom)); }
+  .ex-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; box-shadow: var(--shadow); }
+  .ex-gif { width: 100%; max-width: 420px; height: 320px; margin: 0 auto 16px; border-radius: 14px;
+    overflow: hidden; background: var(--st-gray); display: flex; align-items: center; justify-content: center; }
+  .ex-gif img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--st-gray); }
+  .gif-ph { color: var(--muted); font-size: 30px; }
+  .ex-title { font-size: 24px; font-weight: 750; line-height: 1.3; margin: 0 0 10px; }
+  .ex-title .ex-en { font-size: 15px; color: var(--muted); font-weight: 550; }
+  .ex-badge { display: inline-block; background: var(--st-blue); color: var(--accent);
+    border-radius: 999px; padding: 3px 12px; font-size: 13.5px; font-weight: 650; margin: 0 7px 7px 0; }
+  .ex-row { display: flex; gap: 10px; font-size: 15.5px; padding: 5px 0; overflow-wrap: anywhere; }
+  .ex-row .k { color: var(--muted); flex: 0 0 auto; }
+  .ex-attr { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+  .notfound { background: var(--card); border: 1px dashed var(--line); border-radius: 16px;
+    padding: 34px 20px; text-align: center; }
+  .notfound h1 { font-size: 21px; margin: 0 0 8px; }
+  .notfound p { color: var(--muted); margin: 0 0 18px; }
+
+  .foot-note { color: var(--muted); font-size: 12.5px; margin: 22px 0 0; border-top: 1px solid var(--line);
+    padding-top: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 640px) {
+    .ex-gif { height: 260px; }
+    .ex-title { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-main">
+    <h1 class="topbar-title"><span aria-hidden="true">💪</span>Упражнение</h1>
+    <a class="btn-nav back" href="exercises.html">← К каталогу</a>
+  </div>
+</header>
+
+<div id="content">
+  <div class="notfound" id="loading"><h1>Загружаю…</h1></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // диагностика страницы: ошибки собираются сюда (самопроверка/приёмка
+  // требует «без ошибок в консоли»); фатальные сбои показываю дружелюбно
+  window.__pageErrors = [];
+  window.addEventListener('error', function (e) {
+    window.__pageErrors.push(String((e && e.message) || 'error'));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__pageErrors.push(String((e && e.reason) || 'rejection'));
+  });
+
+  var OPEN_URL = 'exercises-open.json';
+  var MEDIA_BASE = 'exercises-media/';
+
+  var contentEl = document.getElementById('content');
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&' + 'amp;')
+      .replace(/</g, '&' + 'lt;')
+      .replace(/>/g, '&' + 'gt;')
+      .replace(/"/g, '&' + 'quot;');
+  }
+
+  function muscleLine(it) {
+    var m = it.muscles || {};
+    var out = [];
+    if (m.target) out.push('Цель — ' + esc(m.target));
+    if (m.also && m.also.length) out.push('Также — ' + esc(m.also.join(', ')));
+    return out.join('; ');
+  }
+
+  function renderNotFound() {
+    contentEl.innerHTML =
+      '<div class="notfound">' +
+      '<h1>Упражнение не найдено</h1>' +
+      '<p>Проверьте ссылку — возможно, в ней опечатка.</p>' +
+      '<a class="btn-nav" href="exercises.html">← К каталогу</a>' +
+      '</div>' +
+      '<p class="foot-note"><span>© Gym Visual — https://gymvisual.com/</span>' +
+      '<a href="exercises.html">← К каталогу</a></p>';
+  }
+
+  function renderError() {
+    contentEl.innerHTML =
+      '<div class="notfound">' +
+      '<h1>Данные ещё не опубликованы</h1>' +
+      '<p>Попробуйте открыть страницу чуть позже.</p>' +
+      '<a class="btn-nav" href="exercises.html">← К каталогу</a>' +
+      '</div>';
+  }
+
+  function renderItem(it) {
+    var gif = it.gif
+      ? '<img alt="' + esc(it.ru) + '" loading="lazy" decoding="async" src="' +
+        MEDIA_BASE + esc(it.id) + '.gif">'
+      : '<div class="gif-ph" aria-hidden="true">—</div>';
+    var badges = '';
+    if (it.body) badges += '<span class="ex-badge">' + esc(it.body) + '</span>';
+    if (it.eq) badges += '<span class="ex-badge">' + esc(it.eq) + '</span>';
+    var rows = '';
+    var ml = muscleLine(it);
+    if (ml) rows += '<div class="ex-row"><span class="k">Мышцы:</span><span class="v">' + ml + '</span></div>';
+    if (it.instr) rows += '<div class="ex-row"><span class="k">Техника:</span><span class="v">' + esc(it.instr) + '</span></div>';
+
+    contentEl.innerHTML =
+      '<article class="ex-card">' +
+      '<div class="ex-gif" id="ex-gif">' + gif + '</div>' +
+      '<h1 class="ex-title">' + esc(it.ru) +
+      (it.en ? ' <span class="ex-en">(' + esc(it.en) + ')</span>' : '') + '</h1>' +
+      badges + rows +
+      '<div class="ex-attr">© Gym Visual — https://gymvisual.com/ · тексты — MIT (exercises-dataset), ' +
+      'перевод — наш</div>' +
+      '</article>' +
+      '<p class="foot-note"><span>База упражнений · упражнение ' + esc(it.id) + '</span>' +
+      '<a href="exercises.html">← К каталогу</a></p>';
+  }
+
+  async function main() {
+    var id = '';
+    try {
+      id = (new URLSearchParams(window.location.search).get('id') || '').trim();
+    } catch (e) { id = ''; }
+    if (!id) { renderNotFound(); return; }
+
+    var resp;
+    try {
+      resp = await fetch(OPEN_URL, { cache: 'no-store' });
+    } catch (e) {
+      renderError();
+      return;
+    }
+    if (!resp.ok) { renderError(); return; }
+
+    var data;
+    try {
+      data = JSON.parse(await resp.text());
+    } catch (e) {
+      renderError();
+      return;
+    }
+    var items = (data && data.items) || [];
+    var item = null;
+    for (var i = 0; i < items.length; i++) {
+      if (String(items[i].id) === id) { item = items[i]; break; }
+    }
+    if (!item) { renderNotFound(); return; }
+    renderItem(item);
+  }
+
+  main();
+})();
+</script>
+</body>
+</html>

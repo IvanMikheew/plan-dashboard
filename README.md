@@ -180,10 +180,13 @@ index.html          — страница плана с парольным экр
 avito.html          — страница статистики Авито (тот же пароль/контракт)
 ideas.html          — единый список идей + план дня (ТЗ tz-two-entries, двухуровневые ключи)
 exercises.html      — «База упражнений»: каталог 1324 упр. с GIF (ленивая загрузка)
+ex.html             — ПУБЛИЧНАЯ страница одного упражнения ex.html?id=XXXX (без пароля)
+exercises-open.json — открытый JSON упражнений (данные ex.html: id/ru/en/body/eq/muscles/instr)
 data/plan.enc       — зашифрованный план (генерируется sync_plan.ps1)
 data/avito.enc      — зашифрованная статистика Авито (генерируется sync_avito.ps1)
 data/exercises.enc  — каталог упражнений, шифр. CONTENT_ENC_KEY (build_exercises.py)
-exercises-media/    — GIF упражнений, каждая {id}.gif.enc (шифр. CONTENT_ENC_KEY)
+exercises-media/    — GIF упражнений, каждая {id}.gif (ОТКРЫТАЯ библиотека, общая
+                      для exercises.html и ex.html; .gif.enc удалены — медиа публичные)
 data/store.enc      — снимок единого хранилища (идей/плана), шифр. CONTENT_ENC_KEY (ботовая публикация)
 data/kek.enc        — CONTENT_ENC_KEY под паролем сайта (создаётся на ПК; ротация — README «Секреты»)
 tools/crypt.js      — шифрование/расшифровка (Node, без зависимостей; --key-env для ключевых переменных)
@@ -307,9 +310,12 @@ python tests/tracker_server.py 8079     # отдаёт tracker.html, data/*.enc 
 
 **Данные.** `data/exercises.enc` — JSON
 `{generated, count, attribution, sections[], items[]}` (items: id/ru/en/body/eq/
-muscles/instr), зашифрован `CONTENT_ENC_KEY`; `exercises-media/{id}.gif.enc` —
-каждая гиф отдельным контейнером ТОГО ЖЕ формата (base64(salt16‖iv12‖ct‖tag16),
-PBKDF2-HMAC-SHA256 200k → AES-256-GCM). Лицензии: анимации **© Gym Visual —
+muscles/instr), зашифрован `CONTENT_ENC_KEY`; `exercises-media/{id}.gif` —
+**ОТКРЫТАЯ гиф-библиотека** (общая для каталога и публичной страницы ex.html;
+раньше каждая гиф была отдельным контейнером `*.gif.enc` — удалены как
+не нужное дублирование 123 МБ, медиа публичные — вариант А, решение владельца).
+`exercises-open.json` — ОТКРЫТЫЙ JSON всех упражнений (id/ru/en/body/eq/
+muscles/instr/gif) — данные страницы ex.html. Лицензии: анимации **© Gym Visual —
 https://gymvisual.com/** (атрибуция на странице, в карточках и в данных),
 тексты — MIT (exercises-dataset); русские названия и техника — наш перевод.
 
@@ -320,38 +326,56 @@ https://gymvisual.com/** (атрибуция на странице, в карт�
 cd C:\Users\user\Desktop\opencode\plan-dashboard
 .\tools\sync_exercises.ps1               # сборка + git add/commit/push
 .\tools\sync_exercises.ps1 -LocalOnly    # только сборка (без git)
-.\tools\sync_exercises.ps1 -ForceMedia   # перешифровать все гиф заново
+.\tools\sync_exercises.ps1 -ForceMedia   # перекопировать все гиф заново
 ```
 
 `tools/build_exercises.py` собирает каталог из
 `документы\база-упражнений\` (exercises.json + ru_names.json + videos/),
 словари перевода (BODY_PART_RU/EQUIP_RU/MUSCLE_RU/SECTION_ORDER) берёт
-программно из `build_catalog.py`; шифрует **только через `tools/crypt.js
---key-env CONTENT_ENC_KEY`** (контракт не менялся). Готовые `.gif.enc`
-пропускаются — повторный запуск быстрый (первый: ~40 с на ПК).
-**Первый push несёт ~166 МБ** (2.1 МБ каталог + 164 МБ гиф, одноразово).
+программно из `build_catalog.py`; `data/exercises.enc` шифрует **только через
+`tools/crypt.js --key-env CONTENT_ENC_KEY`** (контракт не менялся), пишет
+`exercises-open.json` и копирует гиф `exercises-media/{id}.gif` (готовые
+пропускаются — повторный запуск быстрый; первый: ~2 с на ПК). Служебные пути
+сборки (`_gif_file`) в публикацию не попадают.
 
-**Страница:** «Содержание» с якорями по частям тела, карточки (живая гифка,
-RU (EN), мышцы, инвентарь, техника, атрибуция), поиск по RU/EN, фильтры
+**Страница каталога:** «Содержание» с якорями по частям тела, карточки (живая
+гифка, RU (EN), мышцы, инвентарь, техника, атрибуция), поиск по RU/EN, фильтры
 (часть тела, инвентарь), кнопка «↑ к содержанию». Гиф грузятся лениво
-(IntersectionObserver ±400px, LRU-кэш 80 расшифрованных) — 1324 гиф сразу
-не грузятся; каждая гиф расшифровывается в браузере по требованию
-(fetch `.gif.enc` → WebCrypto → Blob image/gif).
+(IntersectionObserver ±400px + `loading="lazy"`, кэш — браузерный) — 1324 гиф
+сразу не грузятся. Клик по карточке/названию → публичная страница упражнения
+`ex.html?id=…` (новая вкладка); кнопка **«🔗 Ссылка»** копирует полный URL
+`https://ivanmikheew.github.io/plan-dashboard/ex.html?id=XXXX` (clipboard API,
+фолбэк textarea+execCommand) — ссылку можно кидать клиенту.
+
+### Публичная страница упражнения (ex.html)
+
+`ex.html?id=XXXX` — **одно упражнение БЕЗ пароля** (вариант А: данные
+упражнений публичные; экран пароля каталога `exercises.html` не менялся).
+Живая гифка, RU (EN), мышцы (Цель/Также), инвентарь, техника, атрибуция
+© Gym Visual, «← К каталогу» (сверху и внизу). Неверный/отсутствующий id →
+«Упражнение не найдено». Данные — открытый `exercises-open.json`, гиф — та же
+библиотека `exercises-media/{id}.gif`. Вся навигация/контракты других вкладок
+не менялись.
 
 **Тест без боевых секретов** (пароль `fixture-test`, синтетика):
 
 ```powershell
-node tests\make_exercises_enc.js          # tests/_exercises/: kek/store/plan/exercises + media ×12
-python tests\exercises_server.py 8082     # отдаёт data/*.enc и exercises-media/* из фикстур
+node tests\make_exercises_enc.js          # tests/_exercises/: kek/store/plan/exercises + exercises-open + media ×12
+python tests\exercises_server.py 8082     # отдаёт data/*.enc, exercises-open.json и exercises-media/* из фикстур
 # открыть http://127.0.0.1:8082/exercises.html, пароль: fixture-test
-powershell -File tests\run_exercises_probe.ps1   # полный приёмочный прогон (47 проверок)
+# открыть http://127.0.0.1:8082/ex.html?id=9001 — публичная страница БЕЗ пароля
+powershell -File tests\run_exercises_probe.ps1   # полный приёмочный прогон (66 проверок)
 ```
 
 Прогон `run_exercises_probe.ps1` (headless Chrome) закрывает все критерии
 приёмки: неверный/верный пароль, содержание с переходами, гиф играют
-(blob + кадры), RU (EN), поиск/фильтры, якоря, «↑ к содержанию», авто-вход
-`plan_pw_v1`, регрессия всех вкладок. Отчёт: `tests/last-exercises-report.json`
-(в git не идёт). Фикстуры `tests/_exercises/` в git не коммитятся.
+(открытые `.gif`, кадры), RU (EN), поиск/фильтры, якоря, «↑ к содержанию»,
+авто-вход `plan_pw_v1`, **публичная ex.html** (без пароля, гиф/мышцы/инвентарь/
+техника/атрибуция/«← К каталогу», «не найдено» для 9999, без ошибок),
+**ссылки из каталога** (клик по карточке → ex.html, кнопка «🔗 Ссылка» =
+корректный URL через clipboard API и фолбэк), регрессия всех вкладок.
+Отчёт: `tests/last-exercises-report.json` (в git не идёт). Фикстуры
+`tests/_exercises/` в git не коммитятся.
 
 ## Безопасность
 

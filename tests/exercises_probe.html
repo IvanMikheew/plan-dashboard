@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>exercises probe — приёмочные проверки вкладки «База упражнений»</title>
+<!--
+  Приёмочный прогон exercises.html + ex.html в headless Chrome (БЕЗ боевых секретов).
+  Запуск: powershell -File tests\run_exercises_probe.ps1
+  (нужны: tests/_exercises/ — node tests/make_exercises_enc.js,
+   python tests/exercises_server.py 8082 — поднимает runner, пароль fixture-test).
+  Проверки: пароль каталога, живые гиф (открытые .gif), поиск/фильтры/содержание,
+  публичная страница ex.html?id=… БЕЗ пароля (C13), ссылки/кнопка «🔗 Ссылка» (C14),
+  авто-вход plan_pw_v1, регрессия всех вкладок (C11/C12).
+  Отчёт: POST http://127.0.0.1:8078/report -> tests/last-exercises-report.json
+-->
+<style>
+  body { font: 14px/1.5 monospace; background: #111; color: #ddd; padding: 12px; }
+  iframe { display: block; margin: 8px 0; background: #fff; }
+  .ok { color: #7c5; } .bad { color: #f77; }
+</style>
+</head>
+<body>
+<pre id="log"></pre>
+<div id="frames"></div>
+
+<script>
+(function () {
+  'use strict';
+  var R = { done: false, pass: [], fail: [], info: {} };
+  var logEl = document.getElementById('log');
+  function log(s) { logEl.textContent += s + '\n'; }
+  function ok(name, cond, detail) {
+    var line = name + (detail ? ' :: ' + detail : '');
+    if (cond) { R.pass.push(line); log('PASS ' + line); }
+    else { R.fail.push(line); log('FAIL ' + line); }
+    return !!cond;
+  }
+
+  function waitFn(fn, timeoutMs, stepMs) {
+    timeoutMs = timeoutMs || 20000; stepMs = stepMs || 150;
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        var v = null;
+        try { v = fn(); } catch (e) { v = null; }
+        if (v) return resolve(v);
+        if (Date.now() - t0 > timeoutMs) return resolve(null);
+        setTimeout(tick, stepMs);
+      })();
+    });
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function loadFrame(src, w, h) {
+    return new Promise(function (resolve) {
+      var f = document.createElement('iframe');
+      f.style.width = (w || 1200) + 'px';
+      f.style.height = (h || 900) + 'px';
+      f.style.border = '0';
+      f.src = src;
+      f.onload = function () { resolve(f); };
+      document.getElementById('frames').appendChild(f);
+    });
+  }
+  function doc(f) { return f.contentDocument; }
+  function cards(f) { return doc(f).querySelectorAll('.ex-card'); }
+
+  // ---- крипто в probe (независимая сверка контейнера) ----
+  var PBKDF2_ITERATIONS = 200000, SALT_LEN = 16, IV_LEN = 12;
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64).replace(/\s+/g, ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function decryptRaw(b64, password) {
+    var raw = b64ToBytes(b64);
+    var salt = raw.subarray(0, SALT_LEN);
+    var iv = raw.subarray(SALT_LEN, SALT_LEN + IV_LEN);
+    var ct = raw.subarray(SALT_LEN + IV_LEN);
+    var enc = new TextEncoder();
+    var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+  }
+  async function decryptText(b64, pw) {
+    return new TextDecoder('utf-8').decode(await decryptRaw(b64, pw));
+  }
+  function gifFrameCount(bytes) {
+    // приблизительно: числом graphic control extension (21 F9 04 …)
+    var n = 0;
+    for (var i = 0; i < bytes.length - 3; i++) {
+      if (bytes[i] === 0x21 && bytes[i + 1] === 0xF9 && bytes[i + 2] === 0x04) n++;
+    }
+    return n;
+  }
+
+  async function main() {
+    var PW = 'fixture-test';
+
+    // ---------- C1: неверный пароль ----------
+    try { sessionStorage.removeItem('plan_pw_v1'); } catch (e) {}
+    var f1 = await loadFrame('/exercises.html?probe=1&_=' + Date.now());
+    var d1 = doc(f1);
+    var lockVisible = await waitFn(function () {
+      return d1.getElementById('lock') && d1.getElementById('lock').style.display !== 'none'
+        && d1.getElementById('password');
+    }, 10000);
+    ok('C1.1 экран пароля показан', !!lockVisible);
+    if (lockVisible) {
+      d1.getElementById('password').value = 'wrong-password-123';
+      d1.getElementById('lock-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      var err = await waitFn(function () {
+        var e = d1.getElementById('error');
+        return e && e.classList.contains('show') ? e : null;
+      }, 15000);
+      ok('C1.2 неверный пароль → сообщение «Неверный пароль»',
+        !!err && err.textContent.indexOf('Неверный') >= 0, err ? err.textContent : 'нет');
+      ok('C1.3 контент не открыт', !d1.getElementById('app').classList.contains('show'));
+    }
+
+    // ---------- C2: верный пароль (вручную) ----------
+    var d = d1;
+    d.getElementById('password').value = PW;
+    d.getElementById('lock-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    var appShown = await waitFn(function () {
+      return d.getElementById('app').classList.contains('show') ? true : null;
+    }, 30000);
+    ok('C2.1 верный пароль → каталог открыт', !!appShown);
+    ok('C2.2 экран пароля скрыт', d.getElementById('lock').style.display === 'none');
+    ok('C2.3 ошибка не показана', !d.getElementById('error').classList.contains('show'));
+
+    // ---------- C3: содержание ----------
+    var tocLinks = d.querySelectorAll('.toc a');
+    ok('C3.1 «Содержание»: 3 раздела', tocLinks.length === 3, 'ссылок ' + tocLinks.length);
+    var counts = [];
+    tocLinks.forEach(function (a) { counts.push(a.textContent.trim()); });
+    ok('C3.2 счётчики разделов 5/4/3',
+      counts.join('|').indexOf('5') >= 0 && counts.join('|').indexOf('4') >= 0
+      && counts.join('|').indexOf('3') >= 0, counts.join(' / '));
+    ok('C3.3 якоря разделов', !!d.getElementById('sec-waist') && !!d.getElementById('sec-back')
+      && !!d.getElementById('sec-cardio'));
+
+    // ---------- C4: карточки ----------
+    var nCards = cards(f1).length;
+    ok('C4.1 карточек 12', nCards === 12, 'карточек ' + nCards);
+    var first = d.querySelector('.ex-card');
+    var ftxt = first ? first.textContent : '';
+    ok('C4.2 название RU (EN в скобках)', /\(.*[A-Za-z].*\)/.test(ftxt), ftxt.slice(0, 80));
+    ok('C4.3 мышцы: Цель и Также', ftxt.indexOf('Цель —') >= 0 && ftxt.indexOf('Также —') >= 0);
+    ok('C4.4 техника', ftxt.indexOf('Техника:') >= 0);
+    ok('C4.5 атрибуция в карточке', ftxt.indexOf('Gym Visual') >= 0);
+    ok('C4.6 атрибуция в подвале', (d.querySelector('.foot-note') || {}).textContent !== undefined
+      && d.querySelector('.foot-note').textContent.indexOf('Gym Visual') >= 0);
+    ok('C4.7 счётчик «Показано 12 из 12»',
+      (d.getElementById('f-counter') || {}).textContent === 'Показано 12 из 12',
+      (d.getElementById('f-counter') || {}).textContent);
+
+    // ---------- C5: гифки ----------
+    // прокручиваем к первой карточке: ленивая загрузка грузит видимое ±400px
+    var firstCard = d.querySelector('.ex-card');
+    if (firstCard && firstCard.scrollIntoView) firstCard.scrollIntoView({ block: 'center' });
+    await sleep(400);
+    var imgs = await waitFn(function () {
+      var arr = d.querySelectorAll('.ex-gif img');
+      return arr.length >= 1 ? arr : null;
+    }, 30000);
+    ok('C5.1 гиф рендерятся (img появилось)', !!imgs, imgs ? imgs.length + ' шт.' : 'нет');
+    if (imgs) {
+      var rendered = await waitFn(function () {
+        var arr = d.querySelectorAll('.ex-gif img');
+        var good = 0;
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i].complete && arr[i].naturalWidth > 0) good++;
+        }
+        return good >= 1 ? good : null;
+      }, 30000);
+      ok('C5.2 картинки раскодированы (naturalWidth>0)', !!rendered,
+        rendered ? rendered + ' шт. раскодировано' : 'нет');
+      var src0 = imgs[0].getAttribute('src') || '';
+      ok('C5.3 источник — прямая открытая гиф exercises-media/*.gif',
+        src0.indexOf('exercises-media/') === 0 && /\.gif$/.test(src0), src0.slice(0, 40));
+      // ленивая догрузка при прокрутке: к нижнему разделу гифок должно стать больше
+      var secCard = d.getElementById('sec-cardio');
+      if (secCard && secCard.scrollIntoView) secCard.scrollIntoView({ block: 'start' });
+      await sleep(500);
+      var more = await waitFn(function () {
+        return d.querySelectorAll('.ex-gif img').length >= 3 ? true : null;
+      }, 30000);
+      ok('C5.4b ленивая догрузка при прокрутке (img >= 3)', !!more,
+        'img всего ' + d.querySelectorAll('.ex-gif img').length);
+    }
+    // независимая сверка: kek.enc -> ключ (контракт каталога цел) + открытая гиф
+    try {
+      var kek = await (await fetch('/data/kek.enc', { cache: 'no-store' })).text();
+      var key = (await decryptText(kek, PW)).trim();
+      ok('C5.4 kek.enc расшифрован паролем теста', key.length > 0, 'ключ длиной ' + key.length);
+    } catch (e) {
+      ok('C5.4 kek.enc расшифрован паролем теста', false, String(e));
+    }
+    try {
+      var gresp = await fetch('/exercises-media/9001.gif', { cache: 'no-store' });
+      var bytes = new Uint8Array(await gresp.arrayBuffer());
+      var isGif = bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46;
+      ok('C5.5 открытая гиф отдана, формат GIF', gresp.ok && isGif, bytes.length + ' байт');
+      var frames = gifFrameCount(bytes);
+      ok('C5.6 гиф анимированная (кадров >= 2)', frames >= 2, 'кадров ~' + frames);
+    } catch (e) {
+      ok('C5.5-C5.6 сверка открытой гиф', false, String(e));
+    }
+
+    // ---------- C6: поиск ----------
+    var qEl = d.getElementById('f-q');
+    qEl.value = 'планка';
+    qEl.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(600);
+    ok('C6.1 поиск «планка» → 1 карточка', cards(f1).length === 1, 'карточек ' + cards(f1).length);
+    ok('C6.2 счётчик обновлён',
+      (d.getElementById('f-counter') || {}).textContent === 'Показано 1 из 12',
+      (d.getElementById('f-counter') || {}).textContent);
+    ok('C6.3 найдено именно «Планка»',
+      (d.querySelector('.ex-card .ex-title') || {}).textContent.indexOf('Планка') >= 0,
+      (d.querySelector('.ex-card .ex-title') || {}).textContent);
+    // поиск по EN
+    qEl.value = 'test row';
+    qEl.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(600);
+    ok('C6.4 поиск по EN «test row» → 1 карточка', cards(f1).length === 1, 'карточек ' + cards(f1).length);
+    d.getElementById('f-reset').click();
+    await sleep(300);
+    ok('C6.5 «Сбросить» → 12 карточек', cards(f1).length === 12, 'карточек ' + cards(f1).length);
+
+    // ---------- C7: фильтры ----------
+    var fb = d.getElementById('f-body');
+    fb.value = 'back';
+    fb.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(300);
+    ok('C7.1 фильтр «Спина» → 4 карточки', cards(f1).length === 4, 'карточек ' + cards(f1).length);
+    d.getElementById('f-reset').click(); await sleep(300);
+    var fe = d.getElementById('f-eq');
+    fe.value = 'блок';
+    fe.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(300);
+    ok('C7.2 фильтр инвентаря «блок» → 4 карточки', cards(f1).length === 4, 'карточек ' + cards(f1).length);
+    d.getElementById('f-reset').click(); await sleep(300);
+    ok('C7.3 сброс фильтров → 12 карточек', cards(f1).length === 12, 'карточек ' + cards(f1).length);
+
+    // ---------- C8: переход по содержанию ----------
+    var link = d.querySelector('.toc a');
+    link.click();
+    await sleep(700);
+    ok('C8.1 якорь в URL', (f1.contentWindow.location.hash || '').indexOf('#sec-') === 0,
+      f1.contentWindow.location.hash);
+    ok('C8.2 страница прокручена к разделу', f1.contentWindow.scrollY > 0, 'scrollY=' + f1.contentWindow.scrollY);
+
+    // ---------- C9: кнопка «↑ к содержанию» ----------
+    f1.contentWindow.scrollTo(0, 3000);
+    f1.contentWindow.dispatchEvent(new Event('scroll'));
+    await sleep(400);
+    var tt = d.getElementById('to-top');
+    ok('C9.1 кнопка «↑ к содержанию» появилась', tt.classList.contains('show'));
+    tt.click();
+    await sleep(900);
+    ok('C9.2 кнопка вернула к содержанию', f1.contentWindow.scrollY < 400, 'scrollY=' + f1.contentWindow.scrollY);
+
+    // ---------- C10: авто-вход по plan_pw_v1 ----------
+    try {
+      ok('C10.0 сессия сохранена (plan_pw_v1)', !!sessionStorage.getItem('plan_pw_v1'));
+    } catch (e) { ok('C10.0 сессия сохранена (plan_pw_v1)', false, String(e)); }
+    var f2 = await loadFrame('/exercises.html?probe=2&_=' + Date.now());
+    var autoIn = await waitFn(function () {
+      return doc(f2).getElementById('app').classList.contains('show') ? true : null;
+    }, 30000);
+    ok('C10.1 авто-вход без пароля (новый документ)', !!autoIn);
+
+    // ---------- C13: публичная страница упражнения ex.html (БЕЗ пароля) ----------
+    var fe1 = await loadFrame('/ex.html?id=9001&_=' + Date.now());
+    var de1 = await waitFn(function () {
+      var dd = doc(fe1);
+      return dd.querySelector('.ex-card') ? dd : null;
+    }, 20000);
+    ok('C13.1 ex.html?id=9001 открывается БЕЗ пароля (экрана пароля нет)',
+      !!de1 && !de1.getElementById('lock'), de1 ? 'карточка есть' : 'не загрузилась');
+    if (de1) {
+      var t13 = de1.querySelector('.ex-title') ? de1.querySelector('.ex-title').textContent : '';
+      ok('C13.2 название RU (EN в скобках)', t13.indexOf('Скручивания (тест)') >= 0
+        && t13.indexOf('test crunch') >= 0, t13.slice(0, 60));
+      var txt13 = de1.querySelector('.ex-card').textContent;
+      ok('C13.3 мышцы (Цель/Также)', txt13.indexOf('Цель —') >= 0 && txt13.indexOf('Также —') >= 0);
+      ok('C13.4 инвентарь и часть тела (бейджи)', txt13.indexOf('гантели') >= 0
+        && txt13.indexOf('Кор (пресс/поясница)') >= 0);
+      ok('C13.5 техника (instructions.ru)', txt13.indexOf('Техника:') >= 0);
+      ok('C13.6 атрибуция © Gym Visual', txt13.indexOf('Gym Visual') >= 0
+        && txt13.indexOf('gymvisual.com') >= 0);
+      var back13 = de1.querySelectorAll('a[href="exercises.html"]');
+      ok('C13.7 «← К каталогу» (ссылка на exercises.html)', back13.length >= 1,
+        'ссылок ' + back13.length);
+      // гиф lazy: подводим сам фрейм во viewport прогона (иначе loading="lazy" не грузит)
+      if (fe1.scrollIntoView) fe1.scrollIntoView({ block: 'center' });
+      var img13 = await waitFn(function () {
+        var im = de1.querySelector('.ex-gif img');
+        return im && im.complete && im.naturalWidth > 0 ? im : null;
+      }, 20000);
+      ok('C13.8 гиф играет (раскодирована, naturalWidth>0)', !!img13,
+        img13 ? img13.getAttribute('src') : 'нет img');
+      ok('C13.9 гиф — прямой открытый файл exercises-media/9001.gif', !!img13
+        && (img13.getAttribute('src') || '').indexOf('exercises-media/9001.gif') >= 0);
+      ok('C13.10 без ошибок на странице', !!fe1.contentWindow.__pageErrors
+        && fe1.contentWindow.__pageErrors.length === 0,
+        JSON.stringify(fe1.contentWindow.__pageErrors || 'нет хука'));
+    }
+    var fe2 = await loadFrame('/ex.html?id=9999&_=' + Date.now());
+    var nf = await waitFn(function () {
+      var dd = doc(fe2);
+      return dd.body && dd.body.textContent.indexOf('Упражнение не найдено') >= 0 ? dd : null;
+    }, 20000);
+    ok('C13.11 ex.html?id=9999 → «Упражнение не найдено»', !!nf);
+    ok('C13.12 без ошибок (id=9999)', !!fe2.contentWindow.__pageErrors
+      && fe2.contentWindow.__pageErrors.length === 0,
+      JSON.stringify(fe2.contentWindow.__pageErrors || 'нет хука'));
+    var fe3 = await loadFrame('/ex.html?_=' + Date.now());
+    var nf3 = await waitFn(function () {
+      var dd = doc(fe3);
+      return dd.body && dd.body.textContent.indexOf('Упражнение не найдено') >= 0 ? dd : null;
+    }, 20000);
+    ok('C13.13 ex.html без id → «Упражнение не найдено»', !!nf3);
+
+    // ---------- C14: ссылки на упражнения из каталога ----------
+    var card14 = d.querySelector('.ex-card');
+    var titleLink = card14 ? card14.querySelector('.ex-title a') : null;
+    ok('C14.1 название — ссылка ex.html?id=… (target=_blank)',
+      !!titleLink && /ex\.html\?id=9001$/.test(titleLink.getAttribute('href') || '')
+      && titleLink.getAttribute('target') === '_blank',
+      titleLink ? titleLink.getAttribute('href') : 'нет ссылки');
+    var fw14 = f1.contentWindow;
+    fw14.open = function (u) { fw14.__openedUrl = u; return null; };
+    var row14 = card14 ? card14.querySelector('.ex-row') : null;
+    if (row14) row14.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await sleep(150);
+    ok('C14.2 клик по карточке → ex.html?id=… (window.open)', !!fw14.__openedUrl
+      && fw14.__openedUrl.indexOf('ex.html?id=9001') >= 0, String(fw14.__openedUrl));
+    var copyBtn = d.querySelector('.ex-link[data-copy="9001"]');
+    ok('C14.3 кнопка «🔗 Ссылка» есть у карточки', !!copyBtn);
+    if (copyBtn) {
+      try {
+        Object.defineProperty(fw14.navigator, 'clipboard', {
+          value: { writeText: function (t) { fw14.__copied = t; return Promise.resolve(); } },
+          configurable: true,
+        });
+      } catch (e) {}
+      copyBtn.click();
+      var got = await waitFn(function () { return fw14.__copied || null; }, 5000);
+      ok('C14.4 «Ссылка» копирует корректный URL (clipboard API)',
+        got === 'https://ivanmikheew.github.io/plan-dashboard/ex.html?id=9001', String(got));
+      await sleep(100); // фидбэк кнопки ставится в .then следующим микротаском
+      ok('C14.5 кнопка подтверждает копирование',
+        copyBtn.textContent.indexOf('Скопировано') >= 0, copyBtn.textContent);
+    } else {
+      ok('C14.4 «Ссылка» копирует корректный URL (clipboard API)', false, 'нет кнопки');
+    }
+    var copyBtn2 = d.querySelector('.ex-link[data-copy="9002"]');
+    if (copyBtn2) {
+      try {
+        Object.defineProperty(fw14.navigator, 'clipboard', { value: undefined, configurable: true });
+      } catch (e) {}
+      fw14.document.execCommand = function (cmd) {
+        fw14.__execCmd = cmd;
+        var ta = fw14.document.querySelector('.js-copy-fallback');
+        fw14.__fallbackText = ta ? ta.value : null;
+        return true;
+      };
+      copyBtn2.click();
+      var got2 = await waitFn(function () { return fw14.__fallbackText || null; }, 5000);
+      ok('C14.6 фолбэк копирования (textarea + execCommand)',
+        fw14.__execCmd === 'copy'
+        && got2 === 'https://ivanmikheew.github.io/plan-dashboard/ex.html?id=9002',
+        String(fw14.__execCmd) + ' / ' + String(got2));
+    } else {
+      ok('C14.6 фолбэк копирования (textarea + execCommand)', false, 'нет кнопки 9002');
+    }
+
+    // ---------- C11/C12: регрессия вкладок + навигация ----------
+    async function tabCheck(path, name, readyFn) {
+      var fr = await loadFrame(path + (path.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now());
+      var ready = await waitFn(function () {
+        try { return readyFn(doc(fr), fr) ? true : null; } catch (e) { return null; }
+      }, 30000);
+      ok('C12 ' + name + ' открывается', !!ready);
+      var navLinks = doc(fr).querySelectorAll('a[href="exercises.html"]');
+      ok('C11 ' + name + ' → ссылка «База упражнений» в шапке', navLinks.length >= 1,
+        'ссылок ' + navLinks.length);
+      return fr;
+    }
+    await tabCheck('/ideas.html', 'ideas.html', function (dd) {
+      return dd.getElementById('app').classList.contains('show')
+        && dd.getElementById('content').innerHTML.length > 0;
+    });
+    await tabCheck('/content.html', 'content.html', function (dd) {
+      return dd.getElementById('app').classList.contains('show');
+    });
+    await tabCheck('/index.html', 'index.html', function (dd) {
+      return dd.getElementById('app')
+        && dd.getElementById('content').innerHTML.length > 0;
+    });
+    await tabCheck('/tracker.html', 'tracker.html', function (dd) {
+      return dd.getElementById('root') && dd.getElementById('root').children.length > 0;
+    });
+    // avito.html ПОСЛЕДНЕЙ: боевой data/avito.enc не расшифровать тестовым паролем,
+    // restoreSession удалит ключ сессии (так устроены существующие страницы)
+    await tabCheck('/avito.html', 'avito.html', function (dd) {
+      return !!dd.querySelector('.topbar');
+    });
+  }
+
+  main().catch(function (e) {
+    ok('FATAL прогон', false, String(e && e.stack ? e.stack : e));
+  }).then(function () {
+    R.done = true;
+    log('=== PASS=' + R.pass.length + ' FAIL=' + R.fail.length + ' ===');
+    fetch('http://127.0.0.1:8083/report', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(R),
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

@@ -16,11 +16,14 @@
     1) fetch('data/kek.enc')      → пароль сайта → CONTENT_ENC_KEY
     2) fetch('data/exercises.enc') → CONTENT_ENC_KEY → JSON-каталог
        {generated, count, attribution, sections[], items[]}
-    3) гиф карточки лениво: fetch('exercises-media/{id}.gif.enc')
-       → CONTENT_ENC_KEY → Blob image/gif → <img>
-  Контейнер: base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
+    3) гиф карточки лениво: прямой <img src="exercises-media/{id}.gif">
+       (ОТКРЫТАЯ библиотека гиф — общая с публичной страницей ex.html;
+        WebCrypto на гиф больше не используется).
+  Контейнер каталога: base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
   PBKDF2-HMAC-SHA256(password, salt, 200000, 32). Сессия — sessionStorage
   plan_pw_v1 (авто-вход с других вкладок).
+  Клик по карточке/названию → ex.html?id=XXXX (отдельное упражнение, публичное);
+  кнопка «🔗 Ссылка» копирует полный URL для отправки клиенту.
   Медиа © Gym Visual — https://gymvisual.com/ ; тексты — MIT (attribution внизу).
   ==========================================================================
 -->
@@ -148,6 +151,14 @@
   .ex-info { flex: 1 1 auto; min-width: 0; }
   .ex-title { font-size: 18px; font-weight: 750; line-height: 1.3; margin: 2px 0 8px; }
   .ex-title .ex-en { font-size: 14px; color: var(--muted); font-weight: 550; }
+  .ex-title a { color: inherit; text-decoration: none; }
+  .ex-title a:hover { color: var(--accent); text-decoration: underline; }
+  .ex-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ex-link { border: 1.5px solid var(--line); background: var(--bg); color: var(--muted);
+    font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    min-height: 38px; }
+  .ex-link:hover { border-color: var(--accent); color: var(--accent); }
+  .ex-link.copied { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .ex-row { display: flex; gap: 8px; font-size: 14.5px; padding: 3px 0; overflow-wrap: anywhere; }
   .ex-row .k { color: var(--muted); flex: 0 0 auto; }
   .ex-attr { margin-top: 8px; color: var(--muted); font-size: 11.5px; }
@@ -217,8 +228,8 @@
   var SESSION_KEY = 'plan_pw_v1';      // общий ключ сессии сайта
   var KEK_URL = 'data/kek.enc';
   var EX_URL = 'data/exercises.enc';
-  var MEDIA_BASE = 'exercises-media/';
-  var GIF_CACHE_MAX = 80;              // LRU расшифрованных гиф (object URL)
+  var MEDIA_BASE = 'exercises-media/';   // открытая гиф-библиотека: {id}.gif
+  var PUBLIC_BASE = 'https://ivanmikheew.github.io/plan-dashboard/'; // для кнопки «🔗 Ссылка»
 
   var form = document.getElementById('lock-form');
   var passInput = document.getElementById('password');
@@ -277,8 +288,6 @@
   var contentKey = null;       // CONTENT_ENC_KEY (в памяти страницы)
   var itemHtml = {};           // id -> готовый HTML карточки
   var itemSearch = {};         // id -> поисковая строка (lower)
-  var gifCache = new Map();    // id -> object URL (LRU)
-  var gifLoading = new Map();  // id -> Promise
   var observer = null;
   var state = { q: '', body: '', eq: '' };
 
@@ -292,8 +301,10 @@
   }
 
   function buildItemHtml(it) {
-    var title = '<h3 class="ex-title">' + esc(it.ru) +
-      (it.en ? ' <span class="ex-en">(' + esc(it.en) + ')</span>' : '') + '</h3>';
+    var exUrl = 'ex.html?id=' + encodeURIComponent(it.id);
+    var title = '<h3 class="ex-title"><a href="' + esc(exUrl) + '" target="_blank" rel="noopener">' +
+      esc(it.ru) +
+      (it.en ? ' <span class="ex-en">(' + esc(it.en) + ')</span>' : '') + '</a></h3>';
     var badges = '';
     if (it.body) badges += '<span class="ex-badge">' + esc(it.body) + '</span>';
     if (it.eq) badges += '<span class="ex-badge">' + esc(it.eq) + '</span>';
@@ -304,9 +315,12 @@
     var gifInner = it.gif
       ? '<div class="gif-ph" aria-hidden="true">⏳</div>'
       : '<div class="gif-ph" aria-hidden="true">—</div>';
-    return '<article class="ex-card" id="ex-' + esc(it.id) + '">' +
+    return '<article class="ex-card" id="ex-' + esc(it.id) + '" data-ex="' + esc(it.id) + '">' +
       '<div class="ex-gif" data-gif="' + esc(it.id) + '">' + gifInner + '</div>' +
       '<div class="ex-info">' + title + badges + rows +
+      '<div class="ex-actions">' +
+      '<button type="button" class="ex-link" data-copy="' + esc(it.id) + '">🔗 Ссылка</button>' +
+      '</div>' +
       '<div class="ex-attr">© Gym Visual — https://gymvisual.com/</div>' +
       '</div></article>';
   }
@@ -408,7 +422,7 @@
     });
   }
 
-  // ---- ленивые гиф: IntersectionObserver + LRU ----
+  // ---- ленивые гиф: IntersectionObserver + прямые открытые URL ----
   function observeGifs() {
     if (observer) observer.disconnect();
     var slots = contentEl.querySelectorAll('.ex-gif[data-gif]');
@@ -424,48 +438,73 @@
         }
       });
     }, { rootMargin: '400px 0px' });
-    Array.prototype.forEach.call(slots, function (el) {
-      var id = el.getAttribute('data-gif');
-      if (gifCache.has(id)) { paintGif(el, gifCache.get(id)); }
-      else { observer.observe(el); }
-    });
+    Array.prototype.forEach.call(slots, function (el) { observer.observe(el); });
   }
 
   function paintGif(el, url) {
     el.innerHTML = '<img alt="" loading="lazy" decoding="async" src="' + url + '">';
   }
 
-  function cachePut(id, url) {
-    if (gifCache.has(id)) gifCache.delete(id);
-    gifCache.set(id, url);
-    while (gifCache.size > GIF_CACHE_MAX) {
-      var oldest = gifCache.keys().next().value;
-      URL.revokeObjectURL(gifCache.get(oldest));
-      gifCache.delete(oldest);
-    }
+  function loadGif(el) {
+    // открытая гиф-библиотека exercises-media/{id}.gif — без fetch/дешифровки,
+    // кэширует сам браузер (ленивая загрузка сохранена через loading="lazy")
+    var id = el.getAttribute('data-gif');
+    paintGif(el, MEDIA_BASE + encodeURIComponent(id) + '.gif');
   }
 
-  async function loadGif(el) {
-    var id = el.getAttribute('data-gif');
-    if (gifCache.has(id)) { paintGif(el, gifCache.get(id)); return; }
-    if (gifLoading.has(id)) { return gifLoading.get(id); }
-    var p = (async function () {
-      try {
-        var resp = await fetch(MEDIA_BASE + id + '.gif.enc', { cache: 'no-store' });
-        if (!resp.ok) throw new Error('no media');
-        var bytes = await decryptRaw(await resp.text(), contentKey);
-        var url = URL.createObjectURL(new Blob([bytes], { type: 'image/gif' }));
-        cachePut(id, url);
-        paintGif(el, url);
-      } catch (err) {
-        el.innerHTML = '<div class="gif-ph" aria-hidden="true">—</div>';
-      } finally {
-        gifLoading.delete(id);
-      }
-    })();
-    gifLoading.set(id, p);
-    return p;
+  // ---- ссылки на отдельные упражнения (ex.html, публичные) ----
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text)
+        .then(function () { return true; })
+        .catch(function () { return copyTextFallback(text); });
+    }
+    return Promise.resolve(copyTextFallback(text));
   }
+  function copyTextFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.className = 'js-copy-fallback';
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var okc = false;
+    try { okc = document.execCommand('copy'); } catch (e) { okc = false; }
+    document.body.removeChild(ta);
+    return okc;
+  }
+
+  contentEl.addEventListener('click', function (e) {
+    var t = e.target;
+    var closest = t && t.closest ? function (sel) { return t.closest(sel); } : null;
+
+    // кнопка «🔗 Ссылка» — копирует полный URL страницы упражнения
+    var btn = closest && closest('.ex-link[data-copy]');
+    if (btn) {
+      var cid = btn.getAttribute('data-copy');
+      var url = PUBLIC_BASE + 'ex.html?id=' + encodeURIComponent(cid);
+      copyText(url).then(function (okc) {
+        btn.textContent = okc ? '✓ Скопировано' : '⚠ Не удалось скопировать';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = '🔗 Ссылка';
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+      return;
+    }
+    // ссылки и кнопки работают сами
+    if (closest && closest('a, button')) return;
+
+    // клик по карточке → страница упражнения в новой вкладке
+    var card = closest && closest('.ex-card[data-ex]');
+    if (card) {
+      window.open('ex.html?id=' + encodeURIComponent(card.getAttribute('data-ex')),
+        '_blank', 'noopener');
+    }
+  });
 
   // ---- кнопка «↑ к содержанию» ----
   window.addEventListener('scroll', function () {
