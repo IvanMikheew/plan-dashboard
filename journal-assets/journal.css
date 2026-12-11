@@ -26,18 +26,22 @@ nav a { color: var(--accent); text-decoration: none; margin-right: 12px; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
 .btn-big { width: 100%; padding: 14px; font-size: 17px; margin: 10px 0; }
+#session-form .btn-big { margin: 0; }   /* отступы в форме = gap 10px у всех одинаково */
 .btn-left { order: -1; }
 form {
   background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
 }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); min-width: 0; }
 input, select {
   font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--bg); color: var(--fg); width: 100%;
+  background: var(--bg); color: var(--fg);
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
 }
-.two { display: flex; gap: 8px; }
-.two label { flex: 1; }
+/* ФИКС 11.12 (скрин iPhone): нативные date/time шире контейнера → край обрезался.
+   min-width: 0 + перенос ряда на узких ширинах (320px: Дата и Время друг под другом). */
+.two { display: flex; flex-wrap: wrap; gap: 8px; }
+.two label { flex: 1 1 140px; min-width: 0; }
 .mark-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hint { font-size: 12px; color: var(--muted); }
 .form-status { min-height: 20px; font-size: 14px; }
