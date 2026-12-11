@@ -14,4 +14,6 @@ if (-not $env:PLAN_PASSWORD) { Write-Output 'FAIL: PLAN_PASSWORD нет в .env'
 
 & powershell -ExecutionPolicy Bypass -File "$root\tools\sync_plan.ps1" | Write-Output
 & powershell -ExecutionPolicy Bypass -File "$root\tools\sync_avito.ps1" | Write-Output
+# шаг mentor-data (ТЗ tz-mentor-data T3): единый репо данных (только вызов)
+& powershell -ExecutionPolicy Bypass -File "C:\Users\user\Desktop\opencode\massage-mentor-kb\tools\mentor_data\sync_mentor_data.ps1" | Write-Output
 Write-Output "SYNC_ALL done $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
