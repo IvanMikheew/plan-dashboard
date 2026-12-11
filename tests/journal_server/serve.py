@@ -108,6 +108,7 @@ class FakeApi:
             "target": {"bookings_per_week": 20, "goal_source": "plans.jsonl"},
             "fact": {"shows": 1186, "views": 156, "messages": 6.5, "sessions": 2},
             "k": {"k_mb": 0.55, "k_mb_origin": "default", "k_mb_pct": 55.0,
+                  "k_mb_note": "учтено: 0 конверсий в выборке → 55% (default)",
                   "k_pv_pct": 13.15, "k_vm_pct": 4.17},
             "needs": [
                 {"label": "Сообщения/нед", "need": 36, "now": 6.5, "deficit": 5.59,

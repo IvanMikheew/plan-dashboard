@@ -83,11 +83,8 @@
         (sc.condition ? ' <span class="src-inline">(' + esc(sc.condition) + ')</span>' : '') + '</div>';
     });
     html += '</div>';
-    if (fc.k && fc.k.k_mb_origin === 'calibrated') {
-      html += '<div class="src">k_mb уточнён: ' + pct(fc.k.k_mb_pct) + '</div>';
-    } else {
-      html += '<div class="src">k_mb: ' + pct(fc.k.k_mb_pct) + ' (дефолт модели)</div>';
-    }
+    html += '<div class="src">' + esc((fc.k && fc.k.k_mb_note) ||
+      ('k_mb: ' + pct(fc.k.k_mb_pct) + ' (дефолт модели)')) + '</div>';
     if (fc.calendar_diff) {
       html += '<div class="cal-diff">📅 сверка календаря: ' + esc(fc.calendar_diff.status) + '</div>';
     }

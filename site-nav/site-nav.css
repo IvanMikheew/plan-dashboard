@@ -1,0 +1,63 @@
+/* Общий модуль шапки-навигации (ФИКС 11.12 по скринам владельца: мобилка).
+ * Подключается ВСЕМ страницам с шапкой (index/avito/ideas/content/tracker/
+ * exercises/ex/journal/goals). Дублировать эти правила в страницах НЕ нужно.
+ *
+ * Десктоп (>768px) — как раньше (ссылки-табы в шапке, display:contents не
+ * меняет раскладку). Мобилка (≤768px) — бургер ☰ со списком разделов;
+ * шапка переносится по строкам и НЕ уезжает влево (нет горизонтального сдвига).
+ */
+header {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  overflow-x: hidden;
+}
+header .topbar-main {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+
+/* контейнер ссылок разделов: на десктопе прозрачен для раскладки */
+.site-nav-links {
+  display: contents;
+}
+
+.site-nav-burger {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .site-nav-burger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    min-width: 44px;
+    min-height: 40px;
+    border: 1.5px solid var(--line, #ccc);
+    border-radius: 10px;
+    background: var(--card, #fff);
+    color: var(--fg, inherit);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .site-nav-links {
+    display: none;
+    flex-basis: 100%;
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0 2px;
+  }
+  header.nav-open .site-nav-links {
+    display: flex;
+  }
+  .site-nav-links a {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+  }
+}
