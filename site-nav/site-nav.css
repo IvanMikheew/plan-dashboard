@@ -27,6 +27,28 @@ header .topbar-main {
   display: none;
 }
 
+/* === Гарантия размеров нативных контролов (ФИКС 12.12, реальный iPhone) ===
+ * UIKit date/time/select шире и выше наших моделей → снимаем нативный внешний
+ * вид (пикер по тапу остаётся) и запрещаем контролу расширять документ.
+ * Эти правила — общие для всех страниц (без дублей в страницах). */
+input[type="date"], input[type="time"], input[type="datetime-local"], select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0 !important;      /* борется с intrinsic min-width: auto UIKit */
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+select {
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");
+}
+label {
+  min-width: 0;
+  max-width: 100%;
+}
+
 @media (max-width: 768px) {
   .site-nav-burger {
     display: inline-flex;

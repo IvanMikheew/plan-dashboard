@@ -12,7 +12,9 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg); color: var(--fg);
   font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding: 12px 12px 40px; max-width: 720px; margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+           calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  max-width: 720px; margin: 0 auto;
   word-wrap: break-word; overflow-x: hidden;
 }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
@@ -38,10 +40,29 @@ input, select {
   background: var(--bg); color: var(--fg);
   width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
 }
-/* ФИКС 11.12 (скрин iPhone): нативные date/time шире контейнера → край обрезался.
-   min-width: 0 + перенос ряда на узких ширинах (320px: Дата и Время друг под другом). */
-.two { display: flex; flex-wrap: wrap; gap: 8px; }
-.two label { flex: 1 1 140px; min-width: 0; }
+/* ФИКС 12.12 (реальный iPhone): UIKit date/time ВЫШЕ и ШИРЕ текстовых полей.
+   Гарантия, а не надежда: (а) внешний вид выровнен — appearance:none, явная
+   высота 44px с одинаковыми padding/шрифтом/радиусом; (б) контрол физически
+   не может вылезти — min-width/min-height 0 !important (побеждает даже inline
+   «худший iOS»), max-width 100% !important; (в) на ≤420px каждое поле формы —
+   100% ширины друг под другом. */
+#session-form input, #session-form select {
+  height: 44px;
+  line-height: normal;
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+}
+#session-form input[type="date"], #session-form input[type="time"] {
+  padding: 8px 10px;
+}
+.two { display: flex; flex-wrap: wrap; gap: 8px; overflow-x: hidden; }
+.two label { flex: 1 1 140px; min-width: 0; overflow: hidden; }
+@media (max-width: 420px) {
+  .two label { flex: 1 1 100%; }
+}
 .mark-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hint { font-size: 12px; color: var(--muted); }
 .form-status { min-height: 20px; font-size: 14px; }
@@ -71,7 +92,9 @@ input, select {
 .state-error { background: #f3d9d3; color: var(--danger); }
 .card {
   position: fixed; inset: 0; background: var(--bg); overflow-y: auto;
-  padding: 14px 14px 40px; z-index: 20;
+  padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+           calc(40px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  z-index: 20;
 }
 .card h2 { margin-top: 4px; }
 .card-meta { color: var(--muted); margin: 8px 0; }
@@ -90,6 +113,8 @@ input, select {
 .pw-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,.55);
   display: flex; align-items: center; justify-content: center; z-index: 50;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .pw-box {
   background: var(--card); color: var(--fg); border-radius: 14px; padding: 20px;
