@@ -1095,6 +1095,7 @@ Content-Type: application/json
 | `sheet_append` | дописывает строки в конец листа | `spreadsheetId`, `rows` (обяз. — массив массивов), `sheetName?` (по умолчанию первый лист) | `appendedRows`, `startRow`, `endRow`, `sheetName` |
 | `sheet_write` | записывает массив в диапазон | `spreadsheetId`, `range` (обяз.), `values` (обяз.), `sheetName?` | `updatedRows`, `updatedColumns`, `updatedCells`, `range`, `sheetName` |
 | `sheet_clear` | очищает содержимое (без форматирования) | `spreadsheetId`, `sheetName?` (весь лист) и/или `range?` | `range`, `sheetName` |
+| `sheet_delete_rows` | удаляет строки целиком (сдвиг вверх) | `spreadsheetId`, `rows` (обяз. — номера строк 1-based), `sheetName?` | `deleted`, `rows`, `sheetName` |
 | `doc_create` | создаёт документ | `title`, `text?` (сразу в конец) | `id`, `url`, `chars` |
 | `doc_read` | читает текст документа | `documentId` | `text`, `chars`, `title` |
 | `doc_append` | дописывает абзац в конец | `documentId`, `text` (непустая строка) | `chars`, `title` |
@@ -1111,6 +1112,7 @@ Content-Type: application/json
 {"action":"sheet_read","spreadsheetId":"...","sheetName":"Лист1","range":"A1:D10"}
 {"action":"sheet_write","spreadsheetId":"...","range":"Лист1!C2","values":[["готово"]]}
 {"action":"sheet_clear","spreadsheetId":"..."}
+{"action":"sheet_delete_rows","spreadsheetId":"...","rows":[3,7,8]}
 {"action":"doc_create","title":"смета","text":"первая строка"}
 {"action":"doc_read","documentId":"..."}
 {"action":"doc_append","documentId":"...","text":"вторая строка"}
@@ -1128,6 +1130,11 @@ Content-Type: application/json
 - `sheet_write` отказывает, если `range` меньше массива `values`
   (не заливает за границы).
 - `sheet_clear` очищает **содержимое** (значения), форматирование не трогает.
+- `sheet_delete_rows` удаляет строки **целиком** (сдвиг вверх): номера — до
+  удаления, порядок любой, дубли схлопываются; удаление идёт снизу вверх,
+  поэтому соседние ячейки, формулы и форматирование не меняются. Использовать
+  для уборки пустых строк вместо перезаписи (перезапись превращает даты в
+  текст).
 
 **Ошибки** — как у остальных действий: `{"ok":false,"error":"..."}` —
 валидация (нет id/rows/range, лист не найден, неверный A1) либо живая причина

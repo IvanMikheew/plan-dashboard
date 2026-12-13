@@ -21,6 +21,7 @@
  *   {action:"sheet_append", spreadsheetId, sheetName?, rows:[[..]]} → {ok:true, appendedRows, startRow, endRow}
  *   {action:"sheet_write", spreadsheetId, range, values:[[..]], sheetName?} → {ok:true, updatedCells, updatedRows, range}
  *   {action:"sheet_clear", spreadsheetId, sheetName?, range?} → {ok:true}
+ *   {action:"sheet_delete_rows", spreadsheetId, rows:[1..n], sheetName?} → {ok:true, deleted, rows}
  *   {action:"doc_create", title, text?} → {ok:true, id, url}
  *   {action:"doc_read", documentId} → {ok:true, text, chars}
  *   {action:"doc_append", documentId, text} → {ok:true, chars}
@@ -137,12 +138,13 @@ function doPost(e) {
     if (action === 'sheet_append') return sheetAppend_(b);
     if (action === 'sheet_write') return sheetWrite_(b);
     if (action === 'sheet_clear') return sheetClear_(b);
+    if (action === 'sheet_delete_rows') return sheetDeleteRows_(b);
     if (action === 'doc_create') return docCreate_(b);
     if (action === 'doc_read') return docRead_(b);
     if (action === 'doc_append') return docAppend_(b);
     if (action === 'file_trash') return fileTrash_(b);
     if (action !== 'create') {
-      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete, create_task, update_task, delete_task, sheet_create, sheet_read, sheet_append, sheet_write, sheet_clear, doc_create, doc_read, doc_append, file_trash' });
+      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete, create_task, update_task, delete_task, sheet_create, sheet_read, sheet_append, sheet_write, sheet_clear, sheet_delete_rows, doc_create, doc_read, doc_append, file_trash' });
     }
 
     var v = validateWrite_(b);
@@ -409,7 +411,7 @@ function deleteTask_(b) {
 }
 
 // ===== Google Sheets: sheet_create / sheet_read / sheet_append / sheet_write /
-// sheet_clear + file_trash ====================================================
+// sheet_clear / sheet_delete_rows + file_trash ===============================
 // Стиль ответов как у остальных действий: {ok:true, ...} | {ok:false, error}.
 // Все действия требуют токен (общая проверка в doPost). Секреты/содержимое
 // в ответ не подмешиваются — только данные запроса.
@@ -591,6 +593,51 @@ function sheetClear_(b) {
     if (!t.ok) return json_(t);
     t.range.clearContent();
     return json_({ ok: true, range: t.range.getA1Notation(), sheetName: t.sheetName });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
+  }
+}
+
+// Удаление строк целиком (сдвиг вверх): rows — номера строк 1-based, порядок
+// любой, дубли схлопываются. Удаляются СНИЗУ ВВЕРХ, чтобы номера не сдвигались.
+// Ячейки соседних строк не трогаются (формулы/форматирование сохраняются) —
+// поэтому для «уборки пустых строк» используется это действие, а не перезапись.
+function sheetDeleteRows_(b) {
+  var id = strId_(b, 'spreadsheetId', 'id таблицы');
+  if (!id.ok) return json_(id);
+  if (!Array.isArray(b.rows) || b.rows.length === 0) {
+    return json_({ ok: false, error: 'нет rows (непустой массив номеров строк, 1-based)' });
+  }
+  var nums = [], seen = {};
+  for (var i = 0; i < b.rows.length; i++) {
+    var n = Number(b.rows[i]);
+    if (!n || n !== Math.floor(n) || n < 1) {
+      return json_({ ok: false, error: 'rows[' + i + '] — не номер строки (целое >= 1)' });
+    }
+    if (!seen[n]) { seen[n] = true; nums.push(n); }
+  }
+  try {
+    var ss = SpreadsheetApp.openById(id.id);
+    var sheet = null;
+    var sheetName = (b.sheetName !== undefined && b.sheetName !== null) ? b.sheetName : '';
+    if (sheetName !== '') {
+      sheet = ss.getSheetByName(String(sheetName));
+      if (!sheet) return json_({ ok: false, error: 'лист "' + String(sheetName) + '" не найден' });
+    } else {
+      sheet = ss.getSheets()[0];
+    }
+    var last = sheet.getLastRow();
+    for (var j = 0; j < nums.length; j++) {
+      if (nums[j] > last) {
+        return json_({ ok: false, error: 'строка ' + nums[j] + ' больше последней строки (' + last + ')' });
+      }
+    }
+    var desc = nums.slice().sort(function (x, y) { return y - x; });
+    for (var k = 0; k < desc.length; k++) {
+      sheet.deleteRow(desc[k]);
+    }
+    var asc = nums.slice().sort(function (x, y) { return x - y; });
+    return json_({ ok: true, deleted: asc.length, rows: asc, sheetName: sheet.getName() });
   } catch (err) {
     return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
   }

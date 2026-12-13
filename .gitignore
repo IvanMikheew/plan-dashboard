@@ -23,3 +23,5 @@ tests/last-exercises-report.json
 # локальные артефакты
 __pycache__/
 tools/cron-logs/
+
+tools/_tmp/
