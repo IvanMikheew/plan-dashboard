@@ -1,6 +1,6 @@
 /**
- * calendar_api — события Google Calendar + задачи Google Tasks как JSON
- * для plan-dashboard.
+ * calendar_api — Google Calendar / Tasks / Sheets / Docs как JSON
+ * для plan-dashboard и агентов.
  * GET <url>?from=yyyy-MM-dd&to=yyyy-MM-dd → [{summary, start, end, allDay,
  * marked, id, kind?}]  (marked: "new" | "old" | null); поле id — только у событий.
  * Задачи: kind:"task", start = дедлайн (date), allDay:true,
@@ -8,15 +8,27 @@
  * засоряется; фикс менеджера 6f284c6, возвращён 05.12; без id).
  * ?debug=1 — диагностика Tasks API: что вернул сервис / какая ошибка (без секретов).
  * Advanced Service «Tasks» (Сервисы → Tasks API); сбой Tasks не ломает события.
- * POST <url>?token=... — запись (HTTP всегда 200, судить по полю ok):
+ * POST <url>?token=... — запись и работа с таблицами/документами
+ * (HTTP всегда 200, судить по полю ok; ВСЕ действия ниже требуют токен):
  *   {action:"create"?, title, date, time, durationMin, daily?, endDate?} → {ok:true, id}
  *   {action:"update", id | title+date+time, любые из: title, date, time, durationMin} → {ok:true, id}
  *   {action:"delete", id | title+date+time} → {ok:true, id}
  *   {action:"create_task", title, notes?, due?, tasklist?} → {ok:true, id}   (задача Google Tasks)
  *   {action:"update_task", id, любые из: title, notes, due} → {ok:true, id}
  *   {action:"delete_task", id} → {ok:true, id}
- * Задачи: due yyyy-MM-dd (пустая строка в update — убрать дедлайн), tasklist —
- * id списка (по умолчанию "@default"); id задачи возвращается только create_task
+ *   {action:"sheet_create", title?} → {ok:true, id, url}
+ *   {action:"sheet_read", spreadsheetId, sheetName?, range?} → {ok:true, values, range, rows, cols, sheetName}
+ *   {action:"sheet_append", spreadsheetId, sheetName?, rows:[[..]]} → {ok:true, appendedRows, startRow, endRow}
+ *   {action:"sheet_write", spreadsheetId, range, values:[[..]], sheetName?} → {ok:true, updatedCells, updatedRows, range}
+ *   {action:"sheet_clear", spreadsheetId, sheetName?, range?} → {ok:true}
+ *   {action:"doc_create", title, text?} → {ok:true, id, url}
+ *   {action:"doc_read", documentId} → {ok:true, text, chars}
+ *   {action:"doc_append", documentId, text} → {ok:true, chars}
+ *   {action:"file_trash", fileId} → {ok:true, trashed:true}   (в корзину Drive; для удаления тестовых файлов)
+ * Sheets: sheetName — имя листа (по умолчанию первый лист), range — A1-нотация
+ * ("A1:D10" вместе с sheetName, либо "Лист1!A1:D10" без него). Задачи: due
+ * yyyy-MM-dd (пустая строка в update — убрать дедлайн), tasklist — id списка
+ * (по умолчанию "@default"); id задачи возвращается только create_task
  * (в GET задачи id не отдаётся — см. doGet). due попадает в план как дедлайн дня.
  * Без поля action — create (обратная совместимость). Обновляются ТОЛЬКО явно
  * переданные поля; цель операции — по id либо по точному тройнику title+date+time
@@ -120,8 +132,17 @@ function doPost(e) {
     if (action === 'create_task') return createTask_(b);
     if (action === 'update_task') return updateTask_(b);
     if (action === 'delete_task') return deleteTask_(b);
+    if (action === 'sheet_create') return sheetCreate_(b);
+    if (action === 'sheet_read') return sheetRead_(b);
+    if (action === 'sheet_append') return sheetAppend_(b);
+    if (action === 'sheet_write') return sheetWrite_(b);
+    if (action === 'sheet_clear') return sheetClear_(b);
+    if (action === 'doc_create') return docCreate_(b);
+    if (action === 'doc_read') return docRead_(b);
+    if (action === 'doc_append') return docAppend_(b);
+    if (action === 'file_trash') return fileTrash_(b);
     if (action !== 'create') {
-      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete, create_task, update_task, delete_task' });
+      return json_({ ok: false, error: 'неизвестное action "' + String(b && b.action) + '" — допустимы create, update, delete, create_task, update_task, delete_task, sheet_create, sheet_read, sheet_append, sheet_write, sheet_clear, doc_create, doc_read, doc_append, file_trash' });
     }
 
     var v = validateWrite_(b);
@@ -384,6 +405,257 @@ function deleteTask_(b) {
     return json_({ ok: true, id: id });
   } catch (err) {
     return json_({ ok: false, error: 'ошибка Tasks: ' + String((err && err.message) || err) });
+  }
+}
+
+// ===== Google Sheets: sheet_create / sheet_read / sheet_append / sheet_write /
+// sheet_clear + file_trash ====================================================
+// Стиль ответов как у остальных действий: {ok:true, ...} | {ok:false, error}.
+// Все действия требуют токен (общая проверка в doPost). Секреты/содержимое
+// в ответ не подмешиваются — только данные запроса.
+
+// Непустой id документа/таблицы/файла.
+function strId_(b, key, what) {
+  if (b === null || typeof b !== 'object' || Array.isArray(b) || b[key] === undefined || b[key] === null) {
+    return { ok: false, error: 'нет ' + key + ' (' + what + ')' };
+  }
+  var id = String(b[key]).replace(/^\s+|\s+$/g, '');
+  if (!id) return { ok: false, error: key + ' пустой' };
+  return { ok: true, id: id };
+}
+
+// Прямоугольная матрица значений (array of arrays of primitives).
+function validateMatrix_(b, key, what, required) {
+  var v = b[key];
+  if (v === undefined || v === null) {
+    if (required) return { ok: false, error: 'нет ' + key + ' (' + what + ')' };
+    return { ok: false, error: 'нет ' + key };
+  }
+  if (!Array.isArray(v) || v.length === 0) {
+    return { ok: false, error: key + ' — непустой массив массивов' };
+  }
+  var width = 0, rect = [];
+  for (var i = 0; i < v.length; i++) {
+    if (!Array.isArray(v[i])) {
+      return { ok: false, error: key + '[' + i + '] — не массив (ожидается строка ячеек)' };
+    }
+    rect.push(v[i]);
+    if (v[i].length > width) width = v[i].length;
+  }
+  if (width === 0) return { ok: false, error: key + ' — строки пустые' };
+  // Дополняем короткие строки пустыми — setValues требует прямоугольник.
+  for (var r = 0; r < rect.length; r++) {
+    while (rect[r].length < width) rect[r].push('');
+  }
+  return { ok: true, matrix: rect };
+}
+
+// Разворот диапазона: sheetName? + range? (A1). Пустой sheetName → первый лист.
+function rangeTarget_(ss, sheetName, range) {
+  var sheet = null;
+  if (sheetName !== undefined && sheetName !== null && sheetName !== '') {
+    sheet = ss.getSheetByName(String(sheetName));
+    if (!sheet) return { ok: false, error: 'лист "' + String(sheetName) + '" не найден' };
+  }
+  if (range !== undefined && range !== null && range !== '') {
+    var rg = String(range).replace(/^\s+|\s+$/g, '');
+    if (!sheet) {
+      // range без имени листа обязан содержать его ("Лист1!A1:D10") —
+      // иначе ss.getRange() сам возьмёт активный лист, что неочевидно.
+      if (rg.indexOf('!') < 0) {
+        return { ok: false, error: 'range "' + rg + '" без имени листа — укажите sheetName или формат "Лист!A1:D10"' };
+      }
+      try {
+        return { ok: true, range: ss.getRange(rg), sheetName: rg.split('!')[0] };
+      } catch (err) {
+        return { ok: false, error: 'неверный range "' + rg + '": ' + String((err && err.message) || err) };
+      }
+    }
+    try {
+      return { ok: true, range: sheet.getRange(rg), sheetName: sheet.getName() };
+    } catch (err) {
+      return { ok: false, error: 'неверный range "' + rg + '": ' + String((err && err.message) || err) };
+    }
+  }
+  if (!sheet) sheet = ss.getSheets()[0];
+  return { ok: true, range: sheet.getDataRange(), sheetName: sheet.getName() };
+}
+
+function sheetCreate_(b) {
+  var title = 'тест-qa';
+  if (b && b.title !== undefined && b.title !== null && b.title !== '') {
+    title = String(b.title).replace(/^\s+|\s+$/g, '');
+    if (!title) return json_({ ok: false, error: 'title пустой' });
+  }
+  try {
+    var ss = SpreadsheetApp.create(title);
+    return json_({ ok: true, id: ss.getId(), url: ss.getUrl(), title: title });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
+  }
+}
+
+function sheetRead_(b) {
+  var id = strId_(b, 'spreadsheetId', 'id таблицы');
+  if (!id.ok) return json_(id);
+  var sheetName = (b.sheetName !== undefined && b.sheetName !== null) ? b.sheetName : '';
+  var range = (b.range !== undefined && b.range !== null) ? b.range : '';
+  try {
+    var ss = SpreadsheetApp.openById(id.id);
+    var t = rangeTarget_(ss, sheetName, range);
+    if (!t.ok) return json_(t);
+    var values = t.range.getValues();
+    return json_({
+      ok: true,
+      values: values,
+      rows: values.length,
+      cols: values.length ? values[0].length : 0,
+      sheetName: t.sheetName,
+      range: t.range.getA1Notation()
+    });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
+  }
+}
+
+function sheetAppend_(b) {
+  var id = strId_(b, 'spreadsheetId', 'id таблицы');
+  if (!id.ok) return json_(id);
+  var m = validateMatrix_(b, 'rows', 'строки для дозаписи', true);
+  if (!m.ok) return json_(m);
+  try {
+    var ss = SpreadsheetApp.openById(id.id);
+    var sheet = null;
+    var sheetName = (b.sheetName !== undefined && b.sheetName !== null) ? b.sheetName : '';
+    if (sheetName !== '') {
+      sheet = ss.getSheetByName(String(sheetName));
+      if (!sheet) return json_({ ok: false, error: 'лист "' + String(sheetName) + '" не найден' });
+    } else {
+      sheet = ss.getSheets()[0];
+    }
+    var startRow = sheet.getLastRow() + 1;
+    var rows = m.matrix.length, cols = m.matrix[0].length;
+    sheet.getRange(startRow, 1, rows, cols).setValues(m.matrix);
+    return json_({
+      ok: true,
+      appendedRows: rows,
+      startRow: startRow,
+      endRow: startRow + rows - 1,
+      sheetName: sheet.getName()
+    });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
+  }
+}
+
+function sheetWrite_(b) {
+  var id = strId_(b, 'spreadsheetId', 'id таблицы');
+  if (!id.ok) return json_(id);
+  var m = validateMatrix_(b, 'values', 'значения', true);
+  if (!m.ok) return json_(m);
+  if (b.range === undefined || b.range === null || b.range === '') {
+    return json_({ ok: false, error: 'нет range (A1-нотация, напр. "Лист1!A1:C3")' });
+  }
+  var sheetName = (b.sheetName !== undefined && b.sheetName !== null) ? b.sheetName : '';
+  try {
+    var ss = SpreadsheetApp.openById(id.id);
+    var t = rangeTarget_(ss, sheetName, b.range);
+    if (!t.ok) return json_(t);
+    var rng = t.range;
+    var need = m.matrix.length * m.matrix[0].length;
+    if (rng.getNumRows() * rng.getNumColumns() < need) {
+      return json_({ ok: false, error: 'range ' + rng.getA1Notation() + ' меньше массива values' });
+    }
+    rng.setValues(m.matrix);
+    return json_({
+      ok: true,
+      updatedRows: m.matrix.length,
+      updatedColumns: m.matrix[0].length,
+      updatedCells: need,
+      range: t.range.getA1Notation(),
+      sheetName: t.sheetName
+    });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
+  }
+}
+
+function sheetClear_(b) {
+  var id = strId_(b, 'spreadsheetId', 'id таблицы');
+  if (!id.ok) return json_(id);
+  var sheetName = (b.sheetName !== undefined && b.sheetName !== null) ? b.sheetName : '';
+  var range = (b.range !== undefined && b.range !== null) ? b.range : '';
+  try {
+    var ss = SpreadsheetApp.openById(id.id);
+    var t = rangeTarget_(ss, sheetName, range);
+    if (!t.ok) return json_(t);
+    t.range.clearContent();
+    return json_({ ok: true, range: t.range.getA1Notation(), sheetName: t.sheetName });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Sheets: ' + String((err && err.message) || err) });
+  }
+}
+
+// ===== Google Docs: doc_create / doc_read / doc_append ======================
+
+function docCreate_(b) {
+  var title = 'тест-qa';
+  if (b && b.title !== undefined && b.title !== null && b.title !== '') {
+    title = String(b.title).replace(/^\s+|\s+$/g, '');
+    if (!title) return json_({ ok: false, error: 'title пустой' });
+  }
+  var text = '';
+  if (b && b.text !== undefined && b.text !== null) {
+    if (typeof b.text !== 'string') return json_({ ok: false, error: 'text должен быть строкой' });
+    text = b.text;
+  }
+  try {
+    var doc = DocumentApp.create(title);
+    if (text) doc.getBody().appendParagraph(text);
+    return json_({ ok: true, id: doc.getId(), url: doc.getUrl(), title: title, chars: text.length });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Docs: ' + String((err && err.message) || err) });
+  }
+}
+
+function docRead_(b) {
+  var id = strId_(b, 'documentId', 'id документа');
+  if (!id.ok) return json_(id);
+  try {
+    var doc = DocumentApp.openById(id.id);
+    var text = doc.getBody().getText();
+    return json_({ ok: true, text: text, chars: text.length, title: doc.getName() });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Docs: ' + String((err && err.message) || err) });
+  }
+}
+
+function docAppend_(b) {
+  var id = strId_(b, 'documentId', 'id документа');
+  if (!id.ok) return json_(id);
+  if (typeof b.text !== 'string' || b.text === '') {
+    return json_({ ok: false, error: 'нет text (непустая строка)' });
+  }
+  try {
+    var doc = DocumentApp.openById(id.id);
+    doc.getBody().appendParagraph(b.text);
+    return json_({ ok: true, chars: b.text.length, title: doc.getName() });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Docs: ' + String((err && err.message) || err) });
+  }
+}
+
+// ===== Drive: file_trash (удаление тестовых файлов) =========================
+// Перемещает файл в корзину Drive. Для тестовых/своих файлов (правило тестов:
+// создал → проверил → удалил). Чужие/боевые файлы не удалять.
+function fileTrash_(b) {
+  var id = strId_(b, 'fileId', 'id файла');
+  if (!id.ok) return json_(id);
+  try {
+    DriveApp.getFileById(id.id).setTrashed(true);
+    return json_({ ok: true, trashed: true });
+  } catch (err) {
+    return json_({ ok: false, error: 'ошибка Drive: ' + String((err && err.message) || err) });
   }
 }
 

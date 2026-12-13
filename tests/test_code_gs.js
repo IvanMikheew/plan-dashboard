@@ -51,6 +51,161 @@ const ContentService = {
   }
 };
 
+// ---------- моки Google Sheets / Docs / Drive ----------
+// Простая модель: таблица = список листов с сеткой значений; диапазоны A1
+// парсятся упрощённо (A1, A1:C3, с префиксом листа "Лист!A1:C3").
+function colToNum(letters) {
+  let n = 0;
+  for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n;
+}
+function parseA1(spec, defaultSheet) {
+  let sheetPart = null, cellPart = spec;
+  const bang = spec.indexOf('!');
+  if (bang >= 0) { sheetPart = spec.slice(0, bang); cellPart = spec.slice(bang + 1); }
+  const m = cellPart.match(/^([A-Za-z]+)(\d+)(?::([A-Za-z]+)(\d+))?$/);
+  if (!m) throw new Error('Неверный A1-диапазон: ' + spec);
+  const c1 = colToNum(m[1].toUpperCase()), r1 = parseInt(m[2], 10);
+  const c2 = m[3] ? colToNum(m[3].toUpperCase()) : c1;
+  const r2 = m[4] ? parseInt(m[4], 10) : r1;
+  return { sheetName: sheetPart || (defaultSheet && defaultSheet.name) || null, r1, c1, r2, c2 };
+}
+function mkRangeObj(sheet, p) {
+  return {
+    getA1Notation() {
+      const L = (n) => { let s = ''; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = (n - r - 1) / 26; } return s; };
+      return L(p.c1) + p.r1 + (p.r2 !== p.r1 || p.c2 !== p.c1 ? ':' + L(p.c2) + p.r2 : '');
+    },
+    getNumRows() { return p.r2 - p.r1 + 1; },
+    getNumColumns() { return p.c2 - p.c1 + 1; },
+    getValues() {
+      const out = [];
+      for (let r = p.r1; r <= p.r2; r++) {
+        const row = [];
+        for (let c = p.c1; c <= p.c2; c++) row.push(sheet.grid[r - 1] ? (sheet.grid[r - 1][c - 1] ?? '') : '');
+        out.push(row);
+      }
+      return out;
+    },
+    setValues(matrix) {
+      for (let i = 0; i < matrix.length; i++) {
+        const r = p.r1 + i - 1;
+        if (!sheet.grid[r]) sheet.grid[r] = [];
+        for (let j = 0; j < matrix[i].length; j++) sheet.grid[r][p.c1 + j - 1] = matrix[i][j];
+      }
+      return this;
+    },
+    clearContent() {
+      for (let r = p.r1; r <= p.r2; r++) {
+        if (!sheet.grid[r - 1]) continue;
+        for (let c = p.c1; c <= p.c2; c++) sheet.grid[r - 1][c - 1] = '';
+      }
+      return this;
+    }
+  };
+}
+function mkSheet(name) {
+  const sheet = {
+    name, grid: [],
+    getName: () => sheet.name,
+    getLastRow() {
+      for (let r = sheet.grid.length - 1; r >= 0; r--) {
+        if ((sheet.grid[r] || []).some((v) => v !== '' && v !== null && v !== undefined)) return r + 1;
+      }
+      return 0;
+    },
+    getRange(a, b, c, d) {
+      // 4-аргументная форма Apps Script: getRange(row, col, numRows, numCols)
+      if (arguments.length >= 3) {
+        return mkRangeObj(sheet, { r1: a, c1: b, r2: a + c - 1, c2: b + d - 1 });
+      }
+      const p = parseA1(a, sheet);
+      if (p.sheetName && p.sheetName !== sheet.name) throw new Error('Диапазон на другом листе: ' + a);
+      return mkRangeObj(sheet, p);
+    },
+    getDataRange() {
+      const rows = Math.max(sheet.grid.length, 1);
+      let cols = 1;
+      for (const row of sheet.grid) cols = Math.max(cols, row.length);
+      return mkRangeObj(sheet, { r1: 1, c1: 1, r2: rows, c2: cols });
+    }
+  };
+  return sheet;
+}
+function mkSpreadbook(title) {
+  const ss = {
+    id: 'ss-' + (ssSeq = (ssSeq || 0) + 1),
+    title,
+    sheets: [mkSheet('Лист1')],
+    getId: () => ss.id,
+    getUrl: () => 'https://docs.google.com/spreadsheets/d/' + ss.id + '/edit',
+    getSheets: () => ss.sheets,
+    getSheetByName: (n) => ss.sheets.find((s) => s.name === n) || null,
+    getRange(spec) {
+      const p = parseA1(spec, null);
+      if (!p.sheetName) throw new Error('Диапазон без имени листа: ' + spec);
+      const sh = ss.getSheetByName(p.sheetName);
+      if (!sh) throw new Error('Лист не найден: ' + p.sheetName);
+      return sh.getRange(spec.slice(spec.indexOf('!') + 1));
+    }
+  };
+  return ss;
+}
+let ssSeq = 0;
+function mkSpreadsheetApp(env) {
+  return {
+    create(title) {
+      if (env.sheetThrows) throw env.sheetThrows;
+      const ss = mkSpreadbook(title);
+      env.sheets[ss.id] = ss;
+      return ss;
+    },
+    openById(id) {
+      if (env.sheetThrows) throw env.sheetThrows;
+      const ss = env.sheets[id];
+      if (!ss) throw new Error('Не удалось получить таблицу (неверный id): ' + id);
+      return ss;
+    }
+  };
+}
+function mkDocumentApp(env) {
+  return {
+    create(title) {
+      if (env.docThrows) throw env.docThrows;
+      const paras = [];
+      const doc = {
+        id: 'doc-' + (env.docSeq = (env.docSeq || 0) + 1),
+        title,
+        getId: () => doc.id,
+        getUrl: () => 'https://docs.google.com/document/d/' + doc.id + '/edit',
+        getName: () => doc.title,
+        getBody: () => ({
+          appendParagraph: (t) => { paras.push(t); return { getText: () => t }; },
+          getText: () => paras.join('\n')
+        })
+      };
+      env.docs[doc.id] = doc;
+      return doc;
+    },
+    openById(id) {
+      if (env.docThrows) throw env.docThrows;
+      const d = env.docs[id];
+      if (!d) throw new Error('Документ не найден: ' + id);
+      return d;
+    }
+  };
+}
+function mkDriveApp(env) {
+  return {
+    getFileById(id) {
+      if (env.driveThrows) throw env.driveThrows;
+      const rec = env.sheets[id] || env.docs[id] || env.files[id];
+      if (!rec) throw new Error('Файл не найден: ' + id);
+      return { setTrashed: (v) => { rec.trashed = !!v; } };
+    }
+  };
+}
+
 function loadSandbox(writeToken) {
   let src = code;
   if (writeToken !== null) {
@@ -59,7 +214,9 @@ function loadSandbox(writeToken) {
   }
   const created = [];
   const store = [];
-  const env = { createThrows: null, getThrows: null };
+  const env = { createThrows: null, getThrows: null,
+    sheets: {}, docs: {}, files: {}, docSeq: 0,
+    sheetThrows: null, docThrows: null, driveThrows: null };
   function mkEv(id, title, s, e, allDay) {
     const ev = {
       kind: 'event', id, title, start: new Date(s), end: new Date(e), allDay: !!allDay, deleted: false,
@@ -159,7 +316,11 @@ function loadSandbox(writeToken) {
         return r;
       }
     },
-    Utilities, ContentService, Tasks
+    Utilities, ContentService, Tasks,
+    // ---- моки Google Sheets / Docs / Drive (sheet_*, doc_*, file_trash) ----
+    SpreadsheetApp: mkSpreadsheetApp(env),
+    DocumentApp: mkDocumentApp(env),
+    DriveApp: mkDriveApp(env)
   };
   vm.createContext(sandbox);
   vm.runInContext(src, sandbox, { filename: 'Code.gs' }); // здесь же — проверка синтаксиса
@@ -589,6 +750,134 @@ bad(Object.assign({}, base, { daily: true, endDate: '2026-13-01' }), /endDate/, 
     eq(r.ok, false, 'опечатка в action: ok=false');
     ok(/create_task, update_task, delete_task/.test(r.error), 'опечатка в action: список действий в ошибке');
   }
+}
+
+// ---------- doPost: Google Sheets / Docs / Drive (sheet_*, doc_*, file_trash) ----------
+{
+  const t = loadSandbox(TOKEN);
+  // sheet_create → id/url, таблица открылась
+  let r = post(t, TOKEN, { action: 'sheet_create', title: 'тест-qa юнит' });
+  eq(r.ok, true, 'sheet_create: ok');
+  ok(!!r.id && !!r.url, 'sheet_create: id+url');
+  const sid = r.id;
+
+  // sheet_append: 2 строки (вторая короче — дополняется пустыми)
+  r = post(t, TOKEN, { action: 'sheet_append', spreadsheetId: sid, rows: [['№', 'Задача'], ['1']] });
+  eq(r.ok, true, 'sheet_append: ok');
+  eq(r.appendedRows, 2, 'sheet_append: appendedRows');
+  eq(r.startRow, 1, 'sheet_append: startRow');
+  eq(r.endRow, 2, 'sheet_append: endRow');
+
+  // sheet_read всего листа: шапка+строка, дополненная ячейка пустая
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: sid });
+  eq(r.ok, true, 'sheet_read: ok');
+  eq(r.sheetName, 'Лист1', 'sheet_read: имя листа по умолчанию');
+  eq(r.rows, 2, 'sheet_read: rows');
+  eq(r.values[0][0], '№', 'sheet_read: значение A1');
+  eq(r.values[1][1], '', 'sheet_read: короткая строка дополнена');
+
+  // sheet_append продолжает после последней строки
+  r = post(t, TOKEN, { action: 'sheet_append', spreadsheetId: sid, rows: [['2', 'вторая']] });
+  eq(r.startRow, 3, 'sheet_append: продолжает после последней строки');
+
+  // sheet_write: правка ячейки по sheetName+range, чтение range подтверждает
+  r = post(t, TOKEN, { action: 'sheet_write', spreadsheetId: sid, sheetName: 'Лист1', range: 'C2', values: [['готово']] });
+  eq(r.ok, true, 'sheet_write: ok');
+  eq(r.updatedCells, 1, 'sheet_write: updatedCells');
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: sid, sheetName: 'Лист1', range: 'C2' });
+  eq(r.values[0][0], 'готово', 'sheet_write→read: значение на месте');
+
+  // sheet_write: range с именем листа без sheetName
+  r = post(t, TOKEN, { action: 'sheet_write', spreadsheetId: sid, range: 'Лист1!B1', values: [['Задача2']] });
+  eq(r.ok, true, 'sheet_write: range с именем листа');
+  eq(r.range, 'B1', 'sheet_write: A1-нотация ответа');
+
+  // sheet_write: range меньше массива values → отказ
+  r = post(t, TOKEN, { action: 'sheet_write', spreadsheetId: sid, sheetName: 'Лист1', range: 'A1', values: [['a', 'b'], ['c', 'd']] });
+  eq(r.ok, false, 'sheet_write: range меньше values → ok:false');
+
+  // sheet_clear всего листа → чтение пустое
+  r = post(t, TOKEN, { action: 'sheet_clear', spreadsheetId: sid });
+  eq(r.ok, true, 'sheet_clear: ok');
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: sid });
+  const empty = r.values.every((row) => row.every((c) => c === '' || c === null));
+  ok(r.ok && empty, 'sheet_clear: лист пуст после очистки');
+
+  // валидации и отказы
+  r = post(t, TOKEN, { action: 'sheet_read' });
+  eq(r.ok, false, 'sheet_read: без spreadsheetId → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: '  ' });
+  eq(r.ok, false, 'sheet_read: пустой id → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: sid, sheetName: 'нет-листа' });
+  eq(r.ok, false, 'sheet_read: лист не найден → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: sid, range: 'A1:B2' });
+  eq(r.ok, false, 'sheet_read: range без имени листа → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_append', spreadsheetId: sid, rows: 'не массив' });
+  eq(r.ok, false, 'sheet_append: rows не массив → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_append', spreadsheetId: sid });
+  eq(r.ok, false, 'sheet_append: без rows → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_write', spreadsheetId: sid, values: [['x']] });
+  eq(r.ok, false, 'sheet_write: без range → ok:false');
+  r = post(t, TOKEN, { action: 'sheet_read', spreadsheetId: 'nope' });
+  eq(r.ok, false, 'sheet_read: чужой id → ok:false');
+
+  // doc_create с текстом → doc_read → doc_append → doc_read
+  r = post(t, TOKEN, { action: 'doc_create', title: 'тест-qa юнит', text: 'Первая строка' });
+  eq(r.ok, true, 'doc_create: ok');
+  ok(!!r.id && !!r.url, 'doc_create: id+url');
+  const did = r.id;
+  r = post(t, TOKEN, { action: 'doc_read', documentId: did });
+  eq(r.ok, true, 'doc_read: ok');
+  ok(r.text.indexOf('Первая строка') >= 0, 'doc_read: текст после create');
+  r = post(t, TOKEN, { action: 'doc_append', documentId: did, text: 'Вторая строка' });
+  eq(r.ok, true, 'doc_append: ok');
+  r = post(t, TOKEN, { action: 'doc_read', documentId: did });
+  ok(r.text.indexOf('Первая строка') >= 0 && r.text.indexOf('Вторая строка') >= 0,
+    'doc_read: обе строки после append');
+
+  // валидации doc
+  r = post(t, TOKEN, { action: 'doc_read' });
+  eq(r.ok, false, 'doc_read: без documentId → ok:false');
+  r = post(t, TOKEN, { action: 'doc_append', documentId: did, text: '' });
+  eq(r.ok, false, 'doc_append: пустой text → ok:false');
+  r = post(t, TOKEN, { action: 'doc_append', documentId: did });
+  eq(r.ok, false, 'doc_append: без text → ok:false');
+  r = post(t, TOKEN, { action: 'doc_read', documentId: 'nope' });
+  eq(r.ok, false, 'doc_read: чужой id → ok:false');
+
+  // file_trash: таблица и документ уходят в корзину, повтор без файла — отказ
+  r = post(t, TOKEN, { action: 'file_trash', fileId: sid });
+  eq(r.ok, true, 'file_trash: таблица ok');
+  eq(r.trashed, true, 'file_trash: trashed');
+  ok(t.env.sheets[sid].trashed === true, 'file_trash: мок помечен');
+  r = post(t, TOKEN, { action: 'file_trash', fileId: did });
+  eq(r.ok, true, 'file_trash: документ ok');
+  ok(t.env.docs[did].trashed === true, 'file_trash: док помечен');
+  r = post(t, TOKEN, { action: 'file_trash' });
+  eq(r.ok, false, 'file_trash: без fileId → ok:false');
+  r = post(t, TOKEN, { action: 'file_trash', fileId: 'nope' });
+  eq(r.ok, false, 'file_trash: чужой id → ok:false');
+
+  // сбой сервиса → ok:false с текстом
+  t.env.sheetThrows = new Error('Sheets недоступен');
+  r = post(t, TOKEN, { action: 'sheet_create', title: 'x' });
+  eq(r.ok, false, 'sheet_*: сервис бросил → ok:false');
+  ok(/ошибка Sheets/.test(r.error), 'sheet_*: сервис бросил → текст');
+  t.env.sheetThrows = null;
+  t.env.docThrows = new Error('Docs недоступен');
+  r = post(t, TOKEN, { action: 'doc_read', documentId: 'doc-1' });
+  eq(r.ok, false, 'doc_*: сервис бросил → ok:false');
+  t.env.docThrows = null;
+
+  // неизвестное action перечисляет новые действия
+  r = post(t, TOKEN, { action: 'sheet_readd', spreadsheetId: 'x' });
+  eq(r.ok, false, 'опечатка sheet_readd: ok=false');
+  ok(/sheet_read, sheet_append/.test(r.error), 'опечатка: список sheet-действий в ошибке');
+  ok(/doc_create, doc_read, doc_append, file_trash/.test(r.error), 'опечатка: список doc-действий в ошибке');
+
+  // токен обязателен и для чтения таблиц/документов
+  const r2 = post(t, 'wrong-token', { action: 'sheet_read', spreadsheetId: sid });
+  eq(r2.ok, false, 'sheet_read: неверный токен → ok:false');
 }
 
 // ---------- синхронность с инструкцией и BOM ----------
