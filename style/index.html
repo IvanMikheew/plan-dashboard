@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F3F4F6">
-  <title>Стиль страницы записи — 4 варианта</title>
-  <meta name="description" content="4 спокойных варианта стиля страницы онлайн-записи на массаж: Cal.com-like, Google-like, брендовый, минимал-типографика.">
+  <title>Стиль страницы записи — 5 вариантов</title>
+  <meta name="description" content="5 спокойных вариантов стиля страницы онлайн-записи на массаж: Cal.com-like, Google-like, брендовый, минимал-типографика, Google × монохром (чёрный акцент).">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -225,6 +225,56 @@
   --lbl-ls: 0.08em;
 }
 
+[data-style="gm"] {
+  --font: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bg: #F1F3F4;
+  --surface: #FFFFFF;
+  --bar-bg: #FFFFFF;
+  --recap-bg: #FFFFFF;
+  --ink: #202124;
+  --muted: #5F6368;
+  --off-ink: #5F6368;
+  --line: #DADCE0;
+  --card-border: #DADCE0;
+  --inp-border: #8A9099;
+  --slot-border: #9AA0A6;
+  --slot-bg: #FFFFFF;
+  --slot-sel-bg: #202124;
+  --slot-sel-border: #202124;
+  --slot-sel-ink: #FFFFFF;
+  --tint-bg: #FFFFFF;
+  --tint-ink: #202124;
+  --sel-bg: #202124;
+  --sel-ink: #FFFFFF;
+  --sel-border: #202124;
+  --off-bg: #F1F3F4;
+  --day-bg: transparent;
+  --day-border: transparent;
+  --btn-bg: #202124;
+  --btn-ink: #FFFFFF;
+  --btn2-bg: #FFFFFF;
+  --btn2-ink: #202124;
+  --btn2-border: #DADCE0;
+  --link: #202124;
+  --chk: #202124;
+  --cb-bg: #202124;
+  --cb-border: #202124;
+  --cb-ink: #FFFFFF;
+  --ic-bg: #202124;
+  --ic-ink: #FFFFFF;
+  --ic-border: transparent;
+  --r-card: 12px;
+  --r-ctrl: 10px;
+  --r-btn: 10px;
+  --r-cb: 4px;
+  --h1-size: 25px;
+  --h1-w: 500;
+  --h1-ls: 0;
+  --day-gap: 4px;
+  --lbl-tt: none;
+  --lbl-ls: 0;
+}
+
 :root {
   --page-bg: #F3F4F6; --page-ink: #18181B; --page-muted: #5B5B66; --page-line: #E4E4E7;
   --page-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -247,11 +297,12 @@ a { color: inherit; }
 .tabsbar { position: sticky; top: 0; z-index: 30; background: rgba(243, 244, 246, .95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(0, 0, 0, .07); padding: 8px 0; }
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 46px; padding: 6px 8px; border: 1px solid #D4D4D8; border-radius: 10px; background: #FFFFFF; cursor: pointer; text-align: center; line-height: 1.2; min-width: 0; }
-.tab .t-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
-.tab .t-sub { font-size: 11px; color: var(--page-muted); white-space: nowrap; }
+.tab .t-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.tab .t-sub { font-size: 11px; color: var(--page-muted); line-height: 1.2; }
 .tab.is-on { background: #18181B; border-color: #18181B; color: #FFFFFF; }
 .tab.is-on .t-sub { color: #C9C9D1; }
-@media (min-width: 720px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 720px) { .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tab:last-child:nth-child(odd) { grid-column: auto; } }
 
 /* ── compare strip (all 4 mini) ── */
 .strip { padding-top: 16px; }
@@ -387,6 +438,25 @@ a { color: inherit; }
 [data-style="g"] .scr-done { background: var(--bg); }
 [data-style="g"] .done-card { border: 0; }
 
+/* Google × monochrome: та же Material-структура, чёрный акцент */
+[data-style="gm"] .sheet { background: var(--surface); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 10px 0; margin-bottom: 10px; }
+[data-style="gm"] .sheet-dates { padding-bottom: 10px; }
+[data-style="gm"] .sheet-slots { padding: 12px 10px 12px; }
+[data-style="gm"] .field { position: relative; background: var(--surface); border: 1px solid var(--inp-border); border-radius: 10px; padding: 13px 12px 10px; margin-bottom: 15px; }
+[data-style="gm"] .field .fl { position: absolute; top: -8px; left: 10px; margin: 0; padding: 0 4px; background: var(--surface); font-size: 11.5px; font-weight: 500; line-height: 1.2; color: var(--muted); }
+[data-style="gm"] .inp { border: 0; border-radius: 0; padding: 0; min-height: 22px; background: transparent; }
+[data-style="gm"] .inp.area { min-height: 42px; }
+[data-style="gm"] .fmt { padding: 9px 24px 9px 12px; }
+[data-style="gm"] .h1 { font-weight: 500; }
+[data-style="gm"] .day .num { font-weight: 500; }
+[data-style="gm"] .day.is-sel .num { font-weight: 600; }
+[data-style="gm"] .recap { border: 0; box-shadow: 0 1px 2px rgba(60, 64, 67, .18), 0 1px 3px 1px rgba(60, 64, 67, .08); }
+[data-style="gm"] .scr-done { background: var(--bg); }
+[data-style="gm"] .done-card { border: 0; }
+[data-style="gm"] .field { transition: border-color .15s ease; }
+[data-style="gm"] .field:hover { border-color: #5F6368; }
+[data-style="gm"] .field:focus-within { border-color: #202124; box-shadow: inset 0 0 0 1px #202124; }
+
 /* Brand: white sheets on light gray, Geologica */
 [data-style="brand"] .sheet { background: var(--surface); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 10px 0; margin-bottom: 10px; }
 [data-style="brand"] .sheet-dates { padding-bottom: 10px; }
@@ -419,6 +489,21 @@ a { color: inherit; }
 [data-style="type"] .done-ic { border-radius: 50%; }
 [data-style="type"] .h1 { margin-bottom: 8px; }
 
+/* ── hover: Material state layer (полупрозрачный слой поверх фона, не заменяет цвет) ── */
+[data-style="cal"] { --state: rgba(0, 0, 0, .05); --state-sel: rgba(255, 255, 255, .14); }
+[data-style="g"] { --state: rgba(26, 115, 232, .08); --state-sel: rgba(26, 115, 232, .10); }
+[data-style="gm"] { --state: rgba(32, 33, 36, .08); --state-sel: rgba(255, 255, 255, .14); }
+[data-style="brand"] { --state: rgba(10, 110, 140, .10); --state-sel: rgba(10, 110, 140, .10); }
+[data-style="type"] { --state: rgba(0, 0, 0, .05); --state-sel: rgba(0, 0, 0, .06); }
+.day, .slot, .fmt, .btn, .cb, .lnk { cursor: pointer; }
+.day:not(.is-sel):hover, .slot:not(.is-sel):hover, .fmt:not(.is-sel):hover { background-image: linear-gradient(var(--state), var(--state)); }
+.day.is-off:hover { background-image: linear-gradient(var(--state), var(--state)); }
+.slot:not(.is-sel):hover { border-color: var(--muted); }
+.day.is-sel:hover, .slot.is-sel:hover, .btn-primary:hover { background-image: linear-gradient(var(--state-sel), var(--state-sel)); }
+.fmt.is-sel:hover, .btn-secondary:hover, .btn-ghost:hover, .lnk:hover { background-image: linear-gradient(var(--state), var(--state)); }
+.cb:hover { box-shadow: 0 0 0 6px var(--state); }
+[data-style="gm"] .btn:focus-visible, [data-style="gm"] .fmt:focus-visible, [data-style="gm"] .day:focus-visible, [data-style="gm"] .slot:focus-visible, [data-style="gm"] .cb:focus-visible, [data-style="gm"] .lnk:focus-visible { outline: 2px solid #202124; outline-offset: 2px; }
+
 /* ── footer ── */
 .page-foot { padding: 8px 0 34px; font-size: 12px; color: var(--page-muted); line-height: 1.5; }
 .page-foot a { color: #27272A; }
@@ -431,17 +516,17 @@ a { color: inherit; }
 <header class="page-head wrap">
   <p class="page-kicker">Массаж · онлайн-запись · выбор стиля</p>
   <h1>Какой стиль у страницы записи?</h1>
-  <p class="page-lead">Выберите стиль — на его основе сделаем макет всех экранов. Ниже 4 спокойных варианта: одинаковый текст и структура (поток «Когда» → «Куда и как?» → «Вы записаны!»), разный визуал. Нажмите вариант в переключателе или на миниатюру — откроются все три экрана.</p>
+  <p class="page-lead">Выберите стиль — на его основе сделаем макет всех экранов. Ниже 5 спокойных вариантов: одинаковый текст и структура (поток «Когда» → «Куда и как?» → «Вы записаны!»), разный визуал. Нажмите вариант в переключателе или на миниатюру — откроются все три экрана.</p>
 </header>
 
 <div class="tabsbar">
   <div class="wrap">
-    <nav class="tabs" aria-label="Варианты стиля"><button type="button" class="tab" data-tab="cal" aria-pressed="false"><span class="t-name">1 · Cal.com</span><span class="t-sub">монохром</span></button><button type="button" class="tab" data-tab="g" aria-pressed="false"><span class="t-name">2 · Google</span><span class="t-sub">Material</span></button><button type="button" class="tab" data-tab="brand" aria-pressed="false"><span class="t-name">3 · Бренд</span><span class="t-sub">бирюза сайта</span></button><button type="button" class="tab" data-tab="type" aria-pressed="false"><span class="t-name">4 · Типографика</span><span class="t-sub">линии и воздух</span></button></nav>
+    <nav class="tabs" aria-label="Варианты стиля"><button type="button" class="tab" data-tab="cal" aria-pressed="false"><span class="t-name">1 · Cal.com</span><span class="t-sub">монохром</span></button><button type="button" class="tab" data-tab="g" aria-pressed="false"><span class="t-name">2 · Google</span><span class="t-sub">Material</span></button><button type="button" class="tab" data-tab="brand" aria-pressed="false"><span class="t-name">3 · Бренд</span><span class="t-sub">бирюза сайта</span></button><button type="button" class="tab" data-tab="type" aria-pressed="false"><span class="t-name">4 · Типографика</span><span class="t-sub">линии и воздух</span></button><button type="button" class="tab" data-tab="gm" aria-pressed="false"><span class="t-name">5 · Google × монохром</span><span class="t-sub">чёрный акцент</span></button></nav>
   </div>
 </div>
 
-<section class="strip wrap" aria-label="Все 4 варианта рядом">
-  <h2 class="strip-h">Все 4 рядом — первый экран</h2>
+<section class="strip wrap" aria-label="Все 5 вариантов рядом">
+  <h2 class="strip-h">Все 5 рядом — первый экран</h2>
   <div class="minis" id="minis"></div>
 </section>
 
@@ -702,6 +787,73 @@ a { color: inherit; }
     </div>
   </div>
 </div></figure><figure class="sfig"><figcaption>Экран 3 · Вы записаны!</figcaption><div class="phone" data-phone="done" data-style="type">
+  <div class="scr scr-done">
+    <div class="scr-top"><span class="step">Готово</span></div>
+    <div class="done-ic">✓</div>
+    <div class="h1">Вы записаны!</div>
+    <div class="done-card">
+      <div class="done-big">пятница, 25 декабря<br>14:00–15:30</div>
+      <div class="done-row"><span>Массаж · 1,5 часа</span><span>1 500 ₽</span></div>
+      <div class="done-row"><span>у меня</span><span>ул. Примерная, 10</span></div>
+    </div>
+    <p class="done-note">Я свяжусь с вами сам и подтвержу запись.</p>
+    <p class="done-sub">Если что-то изменится — позвоните или напишите: <strong>+7 (913) 000-00-00</strong></p>
+    <p class="tiny">Отмена и перенос — через мастера. Данные и цены вымышленные.</p>
+    <div class="actions">
+      <span class="btn btn-secondary block">Перенести или отменить</span>
+    </div>
+  </div>
+</div></figure></div>
+</section>
+<section class="variant wrap" id="v-gm" data-style="gm" data-name="Google × монохром" data-sub="чёрный акцент" hidden>
+  <header class="v-head">
+    <p class="v-num">Вариант 5</p>
+    <h2>Google × монохром — «белый лист на сером, чёрный акцент»</h2>
+    <p class="v-idea">Тот же Google-вариант 2 (серый фон, белые листы, поля с подписью в рамке, Roboto), но синий #1A73E8 заменён на чернильный #202124: чёрная кнопка, выбранный день и слот — чёрная заливка с белым текстом, выбранный формат — чёткая чёрная рамка. Наведения — полупрозрачный слой Material (rgba(32,33,36,0.08), на тёмном — rgba(255,255,255,0.14)), а не серая заливка.</p>
+    <ul class="v-specs"><li><strong>Шрифт:</strong> Roboto</li><li><strong>Акцент:</strong> #202124</li><li><strong>Радиусы:</strong> 10–12 px</li><li><strong>Наведения:</strong> rgba(32,33,36,0.08); на тёмном rgba(255,255,255,0.14)</li><li><strong>Настроение:</strong> привычно и строго, выбранное видно сразу</li></ul>
+    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#F1F3F4"></i>Фон <b>#F1F3F4</b></span><span class="sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></span><span class="sw"><i style="background:#202124"></i>Текст и акцент <b>#202124</b></span><span class="sw"><i style="background:#5F6368"></i>Подписи <b>#5F6368</b></span><span class="sw"><i style="background:#DADCE0"></i>Линии <b>#DADCE0</b></span><span class="sw"><i style="background:#8A9099"></i>Поля <b>#8A9099</b></span><span class="sw"><i style="background:rgba(32,33,36,0.08)"></i>Hover <b>rgba(32,33,36,0.08)</b></span></div>
+  </header>
+  <div class="screens"><figure class="sfig"><figcaption>Экран 1 · Когда вам удобно?</figcaption><div class="phone" data-phone="when" data-style="gm">
+  <div class="scr scr-when">
+    <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+    <div class="h1">Когда вам удобно?</div>
+    <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+    <div class="sheet sheet-dates">
+      <div class="dates"><span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вс</span><span class="num">20</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span><span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span><span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span><span class="day"><span class="dow">пн</span><span class="num">28</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span></div>
+      <p class="tiny">Серый день — свободного времени нет</p>
+    </div>
+    <div class="sheet sheet-slots">
+      <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">3 окна</span></div>
+      <div class="slots"><span class="slot">11:30</span><span class="slot is-sel">14:00</span><span class="slot">16:00</span></div>
+    </div>
+    <div class="actions">
+      <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+      <span class="btn btn-primary block">Далее →</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 2 · Куда и как?</figcaption><div class="phone" data-phone="contacts" data-style="gm">
+  <div class="scr scr-contacts">
+    <div class="scr-top"><span class="back">← Назад</span><span class="step">Шаг 2 из 2</span></div>
+    <div class="h1">Куда и как?</div>
+    <div class="recap">
+      <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+      <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+    </div>
+    <p class="flabel">Формат</p>
+    <div class="fmts">
+      <div class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></div>
+      <div class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></div>
+    </div>
+    <div class="field"><span class="fl">Имя</span><span class="inp">Мария</span></div>
+    <div class="field"><span class="fl">Телефон</span><span class="inp">+7 (913) 123-45-67</span></div>
+    <div class="field"><span class="fl">Комментарий <span class="opt">— необязательно</span></span><span class="inp inp-area">Позвоните за 30 минут, пожалуйста.</span></div>
+    <div class="consent"><span class="cb">✓</span><span class="consent-t">Согласен на обработку персональных данных. <span class="lnk">Политика</span></span></div>
+    <div class="actions row">
+      <span class="btn btn-ghost">← Назад</span>
+      <span class="btn btn-primary grow">Записаться</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 3 · Вы записаны!</figcaption><div class="phone" data-phone="done" data-style="gm">
   <div class="scr scr-done">
     <div class="scr-top"><span class="step">Готово</span></div>
     <div class="done-ic">✓</div>
