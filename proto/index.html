@@ -4,44 +4,163 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fafafa">
-  <title>Запись на массаж — UX-прототип (выбор варианта)</title>
+  <title>Запись на массаж — UX-прототип</title>
   <link rel="stylesheet" href="wf.css">
   <script type="module" src="vendor/wired-elements.bundle.js"></script>
+  <script type="module" src="app.js"></script>
 </head>
-<body data-variant="index">
+<body data-variant="main">
 <div class="app">
   <header class="topline">
     <span>UX-прототип, не UI</span>
-    <span>данные вымышленные · 18.12.2026</span>
+    <span>данные вымышленные</span>
   </header>
 
-  <h1>Запись на массаж</h1>
-  <p class="muted small">Кемерово · кликабельный каркас страницы онлайн-записи. Только переходы, без бэкенда и оплаты. Цены и данные — пример.</p>
+  <!-- ── Экран 1: Когда (главный, сразу после входа) ─────────────────── -->
+  <section class="screen" id="screen-when" hidden>
+    <div class="stepper">Шаг 1 из 2 · Когда</div>
+    <h1>Когда вам удобно?</h1>
+    <p class="small service-line"><strong>Массаж · 1,5 часа · 1 500 ₽</strong></p>
 
-  <div class="section">
-    <span class="wf-label">зона: выбор варианта структуры</span>
-    <div class="hub-list">
-      <a class="hub-link" href="a.html">
-        <wired-card class="hub-card">
-          <h2>Вариант A — пошагово</h2>
-          <p class="small muted">Услуга и формат → дата и слот → контакты → «Вы записаны!». Основной сценарий.</p>
-          <span class="zone-id">A.html · 4 экрана + граничные состояния</span>
-        </wired-card>
-      </a>
-      <a class="hub-link" href="b.html">
-        <wired-card class="hub-card">
-          <h2>Вариант B — сначала ближайшие окна</h2>
-          <p class="small muted">Список ближайших свободных окон → услуга и формат → контакты → «Вы записаны!».</p>
-          <span class="zone-id">B.html · 4 экрана + граничные состояния</span>
-        </wired-card>
-      </a>
+    <div class="section">
+      <span class="wf-label">зона: даты · 14 дней</span>
+      <div class="date-grid" id="date-grid"></div>
+      <p class="tiny">Серые дни — без свободных окон. Нажмите на такой день, чтобы увидеть сообщение «нет окон». Занятые слоты не показываются.</p>
     </div>
-    <p class="tiny">Внутри: лента дат на 14 дней, слоты (занятые скрыты), форма с маской +7 и ошибками, «слот только что заняли», «нет свободных окон», экран готовности с телефоном для переноса/отмены.</p>
-  </div>
 
-  <div class="footer-note">
-    <p class="tiny">Сделано на Wired Elements (MIT), файлы кита лежат локально в <code>proto/vendor/</code>. Это UX-скелет без UI-дизайна: серые блоки, подписи зон, кликабельные переходы. Для просмотра с телефона откройте ссылку и тыкайте карточки и кнопки.</p>
-  </div>
+    <div class="section">
+      <span class="wf-label">зона: свободные слоты</span>
+      <div class="date-heading" id="when-date-label"></div>
+      <div class="slots-grid" id="slots-grid"></div>
+      <wired-card class="alert" id="taken-alert" role="alert" hidden>
+        <strong>Это время только что заняли — выберите другое.</strong>
+        <span class="small">Слот исчез из списка. Выберите любой свободный слот выше.</span>
+      </wired-card>
+      <wired-card class="alert" id="when-empty" hidden>
+        <strong>В этот день свободного времени нет.</strong>
+        <span class="small" id="when-empty-hint">Выберите другую дату.</span>
+      </wired-card>
+    </div>
+
+    <div class="summary">
+      <div class="sumline" id="when-summary">Выберите время</div>
+      <div class="row">
+        <wired-button id="when-next" class="full">Далее →</wired-button>
+      </div>
+      <p class="hint" id="when-hint" hidden></p>
+      <button type="button" class="link-btn demo" id="simulate-taken" hidden>Демо-сценарий: это время только что заняли →</button>
+    </div>
+  </section>
+
+  <!-- ── Экран 2: Куда/как (формат + контакты) ──────────────────────── -->
+  <section class="screen" id="screen-contacts" hidden>
+    <div class="stepper">Шаг 2 из 2 · Контакты</div>
+    <button type="button" class="back" data-back>← Назад</button>
+    <h1>Куда и как?</h1>
+
+    <wired-card class="summary-card">
+      <span class="wf-label">зона: выбранная запись</span>
+      <div class="small" id="contacts-summary"></div>
+    </wired-card>
+
+    <div class="section">
+      <span class="wf-label">зона: формат · выберите один</span>
+      <div class="choice-grid" id="format-grid">
+        <wired-card id="fmt-me" class="choice-card clickable selected" role="button" tabindex="0" aria-pressed="true">
+          <span class="sel-mark">✓ выбрано</span>
+          <h3>у меня</h3>
+          <div class="sub">приходите ко мне</div>
+          <span class="zone-id">карточка FMT-ME</span>
+        </wired-card>
+        <wired-card id="fmt-trip" class="choice-card clickable" role="button" tabindex="0" aria-pressed="false">
+          <span class="sel-mark" hidden>✓ выбрано</span>
+          <h3>выезд на дом</h3>
+          <div class="sub">адрес / район</div>
+          <span class="zone-id">карточка FMT-TRIP</span>
+        </wired-card>
+      </div>
+    </div>
+
+    <form id="contacts-form" novalidate>
+      <div class="field" id="field-name">
+        <label for="name">Имя <span class="req">*</span></label>
+        <wired-input id="name" placeholder="Как к вам обращаться" autocomplete="given-name" maxlength="60"></wired-input>
+        <p class="error" id="err-name" role="alert" hidden></p>
+      </div>
+
+      <div class="field" id="field-phone">
+        <label for="phone">Телефон <span class="req">*</span></label>
+        <wired-input id="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" maxlength="18"></wired-input>
+        <p class="hint">Маска +7. Номер вымышленный.</p>
+        <p class="error" id="err-phone" role="alert" hidden></p>
+      </div>
+
+      <div class="field" id="field-addr">
+        <label for="addr">Адрес / район <span class="req">*</span></label>
+        <wired-input id="addr" placeholder="Куда выезжать: улица, дом или район" maxlength="120"></wired-input>
+        <p class="error" id="err-addr" role="alert" hidden></p>
+      </div>
+
+      <div class="field" id="field-comment">
+        <label for="comment">Комментарий <span class="req">(необязательно)</span></label>
+        <wired-textarea id="comment" rows="3" maxlength="300" placeholder="Пожелания, как вас найти, противопоказания"></wired-textarea>
+      </div>
+    </form>
+
+    <div class="check-row" id="field-consent">
+      <wired-checkbox id="consent" aria-label="Согласен на обработку персональных данных"></wired-checkbox>
+      <div class="check-text" id="consent-text">Согласен на обработку персональных данных. <button type="button" class="link-btn" id="policy-open">Политика (заглушка)</button></div>
+    </div>
+    <p class="error" id="err-consent" role="alert" hidden></p>
+    <wired-card class="alert" id="contacts-error" role="alert" hidden></wired-card>
+
+    <div class="summary">
+      <div class="row">
+        <button type="button" class="back" data-back>← Назад</button>
+        <wired-button id="submit-booking">Записаться</wired-button>
+      </div>
+      <button type="button" class="link-btn demo" id="fill-demo">Демо: заполнить пример (Мария, +7 913 123-45-67) →</button>
+    </div>
+  </section>
+
+  <!-- ── Экран 3: Готово! ──────────────────────────────────────────── -->
+  <section class="screen" id="screen-done" hidden>
+    <div class="stepper">Готово</div>
+    <h1>Вы записаны!</h1>
+
+    <wired-card class="done-card">
+      <span class="wf-label">зона: подтверждение записи</span>
+      <p class="done-big" id="done-summary"></p>
+      <p class="small muted" id="done-format-note"></p>
+    </wired-card>
+
+    <p class="done-note"><strong>Я свяжусь с вами сам / подтвержу.</strong></p>
+    <p class="small">Если что-то изменится — позвоните или напишите: <a class="done-phone" href="tel:+79130000000">+7 (913) 000-00-00</a> <span class="muted">(вымышленный номер)</span>.</p>
+
+    <div class="section">
+      <wired-button id="open-change">Что-то изменилось? Перенести или отменить</wired-button>
+    </div>
+    <p class="tiny">Отмена и перенос в MVP — только через мастера. Данные и цены вымышленные.</p>
+    <p class="small"><a class="back" href="index.html">← На главную</a></p>
+  </section>
+
+  <p class="tiny footer-note">Сделано на Wired Elements (MIT) · только кликабельные переходы, без бэкенда · данные вымышленные.</p>
 </div>
+
+<wired-dialog id="policy-dialog">
+  <div class="dialog-inner">
+    <h3>Политика обработки персональных данных</h3>
+    <p class="small">Заглушка для прототипа. На реальном сайте здесь будет текст политики по 152-ФЗ.</p>
+    <wired-button id="policy-close">Понятно</wired-button>
+  </div>
+</wired-dialog>
+
+<wired-dialog id="change-dialog">
+  <div class="dialog-inner">
+    <h3>Перенос или отмена</h3>
+    <p class="small">В MVP перенос и отмена — через мастера. Позвоните или напишите: <strong>+7 (913) 000-00-00</strong> (вымышленный номер). Я поправлю запись сам.</p>
+    <wired-button id="change-close">Понятно</wired-button>
+  </div>
+</wired-dialog>
 </body>
 </html>
