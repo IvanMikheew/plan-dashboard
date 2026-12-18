@@ -28,7 +28,12 @@ PWA_METAS = (
     '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
 )
 MANIFEST_LINK = '<link rel="manifest" href="manifest.webmanifest">'
-TOUCH_ICON = '<link rel="apple-touch-icon" href="site-nav/icons/icon-180.png">'
+TOUCH_ICON = '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
+FAVICON_LINKS = (
+    '<link rel="icon" href="favicon.ico" sizes="any">\n'
+    '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">\n'
+    '<link rel="icon" type="image/svg+xml" href="favicon.svg">'
+)
 # пары theme-color для страниц без своих (светлая/тёмная тема этих страниц)
 THEME_PAIR = (
     '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f5f2">\n'
@@ -68,6 +73,9 @@ def inject(html: str) -> str:
         html = html.replace(VIEWPORT, VIEWPORT + "\n" + TOUCH_ICON, 1)
     if "rel=\"manifest\"" not in html:
         html = html.replace(VIEWPORT, VIEWPORT + "\n" + MANIFEST_LINK, 1)
+    if "rel=\"icon\"" not in html:
+        anchor = MANIFEST_LINK if MANIFEST_LINK in html else VIEWPORT
+        html = html.replace(anchor, anchor + "\n" + FAVICON_LINKS, 1)
     html = fix_internal_targets(html)
     return html
 

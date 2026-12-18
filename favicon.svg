@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Подмигивающая мордочка">
+  <defs>
+    <linearGradient id="y" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe282"/>
+      <stop offset="1" stop-color="#ffc53d"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31.36" fill="url(#y)"/>
+  <circle cx="32" cy="32" r="28.32" fill="none" stroke="#1e5a40" stroke-width="6.08"/>
+  <circle cx="21.76" cy="27.2" r="5.63" fill="#1e5a40"/>
+  <path d="M 34.02 27.04 A 8.64 6.72 0 0 1 50.46 27.04" fill="none" stroke="#1e5a40" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M 48.08 40.36 A 17.6 15.04 0 0 1 15.92 40.36" fill="none" stroke="#1e5a40" stroke-width="6.4" stroke-linecap="round"/>
+</svg>
