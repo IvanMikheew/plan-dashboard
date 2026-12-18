@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3F4F6">
+  <title>Стиль страницы записи — 4 варианта</title>
+  <meta name="description" content="4 спокойных варианта стиля страницы онлайн-записи на массаж: Cal.com-like, Google-like, брендовый, минимал-типографика.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <style>
+@font-face { font-family: 'Inter'; src: url('fonts/inter-cyrillic-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-cyrillic-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-cyrillic-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-cyrillic-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-latin-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-latin-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-latin-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-latin-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Roboto'; src: url('fonts/roboto-cyrillic-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Roboto'; src: url('fonts/roboto-cyrillic-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Roboto'; src: url('fonts/roboto-cyrillic-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Roboto'; src: url('fonts/roboto-latin-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Roboto'; src: url('fonts/roboto-latin-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Roboto'; src: url('fonts/roboto-latin-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geologica'; src: url('fonts/geologica-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geologica'; src: url('fonts/geologica-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geologica'; src: url('fonts/geologica-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+[data-style="cal"] {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --bar-bg: #FFFFFF;
+  --recap-bg: #FFFFFF;
+  --ink: #111111;
+  --muted: #6B7280;
+  --off-ink: #4B5563;
+  --line: #E5E7EB;
+  --card-border: #E5E7EB;
+  --inp-border: #D1D5DB;
+  --slot-border: #D1D5DB;
+  --slot-bg: #FFFFFF;
+  --slot-sel-bg: #111111;
+  --slot-sel-border: #111111;
+  --slot-sel-ink: #FFFFFF;
+  --tint-bg: #FFFFFF;
+  --tint-ink: #111111;
+  --sel-bg: #111111;
+  --sel-ink: #FFFFFF;
+  --sel-border: #111111;
+  --off-bg: #F3F4F6;
+  --day-bg: #FFFFFF;
+  --day-border: transparent;
+  --btn-bg: #111111;
+  --btn-ink: #FFFFFF;
+  --btn2-bg: #FFFFFF;
+  --btn2-ink: #111111;
+  --btn2-border: #D1D5DB;
+  --link: #111111;
+  --chk: #111111;
+  --cb-bg: #111111;
+  --cb-border: #111111;
+  --cb-ink: #FFFFFF;
+  --ic-bg: #F3F4F6;
+  --ic-ink: #111111;
+  --ic-border: #E5E7EB;
+  --r-card: 12px;
+  --r-ctrl: 10px;
+  --r-btn: 10px;
+  --r-cb: 5px;
+  --h1-size: 26px;
+  --h1-w: 700;
+  --h1-ls: -0.02em;
+  --day-gap: 6px;
+  --lbl-tt: none;
+  --lbl-ls: 0;
+}
+[data-style="g"] {
+  --font: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bg: #F1F3F4;
+  --surface: #FFFFFF;
+  --bar-bg: #FFFFFF;
+  --recap-bg: #FFFFFF;
+  --ink: #202124;
+  --muted: #5F6368;
+  --off-ink: #5F6368;
+  --line: #DADCE0;
+  --card-border: #DADCE0;
+  --inp-border: #8A9099;
+  --slot-border: #9AA0A6;
+  --slot-bg: #FFFFFF;
+  --slot-sel-bg: #E8F0FE;
+  --slot-sel-border: #1A73E8;
+  --slot-sel-ink: #174EA6;
+  --tint-bg: #E8F0FE;
+  --tint-ink: #174EA6;
+  --sel-bg: #E8F0FE;
+  --sel-ink: #174EA6;
+  --sel-border: #1A73E8;
+  --off-bg: #F1F3F4;
+  --day-bg: transparent;
+  --day-border: transparent;
+  --btn-bg: #1A73E8;
+  --btn-ink: #FFFFFF;
+  --btn2-bg: #FFFFFF;
+  --btn2-ink: #1A73E8;
+  --btn2-border: #DADCE0;
+  --link: #1765CC;
+  --chk: #1A73E8;
+  --cb-bg: #1A73E8;
+  --cb-border: #1A73E8;
+  --cb-ink: #FFFFFF;
+  --ic-bg: #E6F4EA;
+  --ic-ink: #137333;
+  --ic-border: transparent;
+  --r-card: 12px;
+  --r-ctrl: 10px;
+  --r-btn: 10px;
+  --r-cb: 4px;
+  --h1-size: 25px;
+  --h1-w: 500;
+  --h1-ls: 0;
+  --day-gap: 4px;
+  --lbl-tt: none;
+  --lbl-ls: 0;
+}
+[data-style="brand"] {
+  --font: 'Geologica', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bg: #F4F6F7;
+  --surface: #FFFFFF;
+  --bar-bg: #FFFFFF;
+  --recap-bg: #FFFFFF;
+  --ink: #232323;
+  --muted: #585858;
+  --off-ink: #4E575C;
+  --line: #E3E5E5;
+  --card-border: #E3E5E5;
+  --inp-border: #B4BCC1;
+  --slot-border: #B4BCC1;
+  --slot-bg: #FFFFFF;
+  --slot-sel-bg: #E4F5FC;
+  --slot-sel-border: #0A8DB3;
+  --slot-sel-ink: #074A60;
+  --tint-bg: #E4F5FC;
+  --tint-ink: #074A60;
+  --sel-bg: #12B4E8;
+  --sel-ink: #06222E;
+  --sel-border: #12B4E8;
+  --off-bg: #E8ECEE;
+  --day-bg: #FFFFFF;
+  --day-border: #E3E5E5;
+  --btn-bg: #12B4E8;
+  --btn-ink: #06222E;
+  --btn2-bg: #FFFFFF;
+  --btn2-ink: #232323;
+  --btn2-border: #B4BCC1;
+  --link: #0A6E8C;
+  --chk: #0A6E8C;
+  --cb-bg: #12B4E8;
+  --cb-border: #12B4E8;
+  --cb-ink: #06222E;
+  --ic-bg: #E4F5FC;
+  --ic-ink: #0A6E8C;
+  --ic-border: transparent;
+  --r-card: 14px;
+  --r-ctrl: 10px;
+  --r-btn: 10px;
+  --r-cb: 6px;
+  --h1-size: 26px;
+  --h1-w: 600;
+  --h1-ls: -0.01em;
+  --day-gap: 6px;
+  --lbl-tt: none;
+  --lbl-ls: 0;
+}
+[data-style="type"] {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bg: #FAF9F6;
+  --surface: #FAF9F6;
+  --bar-bg: #FAF9F6;
+  --recap-bg: transparent;
+  --ink: #161616;
+  --muted: #66635C;
+  --off-ink: #6B675F;
+  --line: #DDDAD2;
+  --card-border: #DDDAD2;
+  --inp-border: #B5B1A7;
+  --slot-border: #DDDAD2;
+  --slot-bg: transparent;
+  --slot-sel-bg: transparent;
+  --slot-sel-border: #161616;
+  --slot-sel-ink: #161616;
+  --tint-bg: #F0EEE8;
+  --tint-ink: #161616;
+  --sel-bg: transparent;
+  --sel-ink: #161616;
+  --sel-border: #161616;
+  --off-bg: transparent;
+  --day-bg: transparent;
+  --day-border: transparent;
+  --btn-bg: #161616;
+  --btn-ink: #FAF9F6;
+  --btn2-bg: transparent;
+  --btn2-ink: #161616;
+  --btn2-border: #161616;
+  --link: #161616;
+  --chk: #161616;
+  --cb-bg: #161616;
+  --cb-border: #161616;
+  --cb-ink: #FAF9F6;
+  --ic-bg: transparent;
+  --ic-ink: #161616;
+  --ic-border: #161616;
+  --r-card: 4px;
+  --r-ctrl: 4px;
+  --r-btn: 4px;
+  --r-cb: 3px;
+  --h1-size: 29px;
+  --h1-w: 600;
+  --h1-ls: -0.03em;
+  --day-gap: 0px;
+  --lbl-tt: uppercase;
+  --lbl-ls: 0.08em;
+}
+
+:root {
+  --page-bg: #F3F4F6; --page-ink: #18181B; --page-muted: #5B5B66; --page-line: #E4E4E7;
+  --page-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body { font-family: var(--page-font); background: var(--page-bg); color: var(--page-ink); font-size: 15px; line-height: 1.45; overflow-x: hidden; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: 14px; padding-right: 14px; }
+
+/* ── page head ── */
+.page-head { padding: 20px 0 6px; }
+.page-kicker { margin: 0 0 6px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--page-muted); font-weight: 600; }
+.page-head h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.18; letter-spacing: -.02em; }
+.page-lead { margin: 0 0 12px; font-size: 14.5px; color: #3F3F46; max-width: 660px; }
+
+/* ── sticky tabs ── */
+.tabsbar { position: sticky; top: 0; z-index: 30; background: rgba(243, 244, 246, .95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(0, 0, 0, .07); padding: 8px 0; }
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 46px; padding: 6px 8px; border: 1px solid #D4D4D8; border-radius: 10px; background: #FFFFFF; cursor: pointer; text-align: center; line-height: 1.2; min-width: 0; }
+.tab .t-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tab .t-sub { font-size: 11px; color: var(--page-muted); white-space: nowrap; }
+.tab.is-on { background: #18181B; border-color: #18181B; color: #FFFFFF; }
+.tab.is-on .t-sub { color: #C9C9D1; }
+@media (min-width: 720px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ── compare strip (all 4 mini) ── */
+.strip { padding-top: 16px; }
+.strip-h { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #3F3F46; letter-spacing: .01em; }
+.minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.mini { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.mini-view { display: block; position: relative; overflow: hidden; width: 100%; border-radius: 10px; border: 1px solid #D4D4D8; background: #FFFFFF; }
+.mini-inner { display: block; position: absolute; top: 0; left: 0; width: 390px; transform-origin: top left; pointer-events: none; }
+.mini-inner .phone { width: 390px; max-width: none; border-radius: 0; border: 0; box-shadow: none; }
+.mini-name { font-size: 11px; font-weight: 600; line-height: 1.25; color: #27272A; overflow-wrap: anywhere; }
+.mini-sub { display: none; font-size: 10.5px; line-height: 1.2; color: var(--page-muted); }
+@media (min-width: 720px) { .minis { gap: 14px; } .mini-name { font-size: 13px; } .mini-sub { display: block; font-size: 12px; } .mini-view { border-radius: 14px; } }
+
+/* ── variant head ── */
+.variant { padding-top: 22px; scroll-margin-top: 74px; }
+.variant[hidden] { display: none; }
+.v-num { margin: 0 0 4px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--page-muted); font-weight: 600; }
+.v-head h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; }
+.v-idea { margin: 0 0 10px; font-size: 14.5px; color: #3F3F46; max-width: 700px; }
+.v-specs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 12.5px; color: #4B4B55; }
+.v-specs strong { color: #18181B; font-weight: 600; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.sw { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border: 1px solid #E4E4E7; border-radius: 999px; background: #FFFFFF; font-size: 11.5px; color: #3F3F46; font-variant-numeric: tabular-nums; }
+.sw i { display: block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .14); flex: 0 0 auto; }
+.sw b { font-weight: 600; color: #18181B; }
+
+/* ── screens layout ── */
+.screens { display: grid; gap: 22px; }
+.sfig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+.sfig figcaption { font-size: 12px; color: var(--page-muted); font-weight: 600; letter-spacing: .02em; align-self: center; }
+@media (min-width: 1200px) {
+  .variant[hidden] { display: block; }
+  .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+}
+.sfig figcaption { order: -1; }
+
+/* ── phone / screen shell ── */
+.phone { width: 100%; max-width: 390px; margin: 0 auto; border-radius: 24px; border: 1px solid #D4D4D8; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.4; overflow: hidden; box-shadow: 0 12px 28px -22px rgba(0, 0, 0, .35); text-align: left; }
+.phone p { margin: 0; }
+.scr { display: flex; flex-direction: column; padding: 16px 16px 0; }
+.scr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; margin-bottom: 10px; }
+.step { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.back { font-size: 13px; color: var(--muted); font-weight: 500; }
+.h1 { font-size: var(--h1-size); line-height: 1.15; letter-spacing: var(--h1-ls); font-weight: var(--h1-w); color: var(--ink); margin: 0 0 6px; }
+.svc { font-size: 13.5px; color: var(--muted); margin: 0 0 14px !important; }
+.svc strong { color: var(--ink); font-weight: 600; }
+.tiny { font-size: 11px; line-height: 1.35; color: var(--muted); margin: 0 !important; }
+
+/* ── sheets (cards) ── */
+.sheet { margin: 0 0 10px; }
+.sheet-dates .tiny { margin-top: 7px !important; }
+
+/* ── dates ── */
+.dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--day-gap); }
+.day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 54px; padding: 6px 0 4px; border-radius: var(--r-ctrl); background: var(--day-bg); border: 1px solid var(--day-border); line-height: 1.1; min-width: 0; }
+.day .dow { font-size: 10px; font-weight: 500; color: var(--muted); text-transform: var(--lbl-tt); letter-spacing: var(--lbl-ls); }
+.day .num { font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.day .none { font-size: 9px; line-height: 1; color: var(--muted); min-height: 10px; }
+.day.is-off { background: var(--off-bg); border-color: transparent; }
+.day.is-off .dow, .day.is-off .num, .day.is-off .none { color: var(--off-ink); }
+.day.is-sel { background: var(--sel-bg); border-color: var(--sel-border); }
+.day.is-sel .dow, .day.is-sel .num { color: var(--sel-ink); }
+.day.is-sel .dow { font-weight: 600; }
+
+/* ── slots ── */
+.slots-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.slots-day { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.slots-cnt { font-size: 12px; color: var(--muted); }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.slot { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: var(--r-ctrl); border: 1px solid var(--slot-border); background: var(--slot-bg); color: var(--ink); font-size: 14.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.slot.is-sel { background: var(--slot-sel-bg); border-color: var(--slot-sel-border); color: var(--slot-sel-ink); font-weight: 600; }
+
+/* ── bottom action dock ── */
+.actions { margin: 12px -16px 0; padding: 12px 16px 16px; border-top: 1px solid var(--line); background: var(--bar-bg); display: flex; flex-direction: column; gap: 9px; }
+.actions.row { flex-direction: row; align-items: center; gap: 8px; }
+.sum { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.sum strong { color: var(--ink); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-btn); font-size: 14.5px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; }
+.btn-primary { background: var(--btn-bg); color: var(--btn-ink); border: 1px solid var(--btn-bg); }
+.btn-secondary { background: var(--btn2-bg); color: var(--btn2-ink); border: 1px solid var(--btn2-border); }
+.btn-ghost { background: transparent; color: var(--ink); border: 0; padding: 0 6px; font-weight: 500; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.block { width: 100%; }
+
+/* ── contacts screen ── */
+.recap { border: 1px solid var(--card-border); background: var(--recap-bg); border-radius: var(--r-card); padding: 11px 12px; margin: 0 0 14px; }
+.recap-main { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.recap-sub { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.flabel { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); text-transform: var(--lbl-tt); letter-spacing: var(--lbl-ls); }
+.flabel { font-size: 12.5px; }
+.fmts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.fmt { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 64px; padding: 9px 24px 9px 11px; border: 1px solid var(--card-border); border-radius: var(--r-ctrl); background: var(--surface); }
+.fmt-t { font-size: 14.5px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.fmt-s { font-size: 12px; line-height: 1.25; color: var(--muted); }
+.fmt.is-sel { border-color: var(--sel-border); background: var(--tint-bg); box-shadow: inset 0 0 0 1px var(--sel-border); }
+.fmt.is-sel .fmt-t { color: var(--tint-ink); }
+.fmt.is-sel::after { content: "✓"; position: absolute; top: 8px; right: 9px; font-size: 12px; font-weight: 700; line-height: 1; color: var(--chk); }
+.field { margin: 0 0 12px; }
+.fl { display: block; margin: 0 0 5px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.fl .opt { color: var(--muted); font-weight: 400; }
+.inp { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border: 1px solid var(--inp-border); border-radius: var(--r-ctrl); background: var(--surface); font-size: 15px; line-height: 1.35; color: var(--ink); }
+.inp.area { min-height: 64px; align-items: flex-start; }
+.consent { display: flex; align-items: flex-start; gap: 9px; margin: 2px 0 14px; }
+.cb { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-top: 1px; border: 1px solid var(--cb-border); border-radius: var(--r-cb); background: var(--cb-bg); color: var(--cb-ink); font-size: 12px; font-weight: 700; line-height: 1; }
+.consent-t { font-size: 12.5px; line-height: 1.4; color: var(--ink); }
+.lnk { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── done screen ── */
+.done-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 4px 0 12px; border-radius: 50%; border: 1px solid var(--ic-border); background: var(--ic-bg); color: var(--ic-ink); font-size: 20px; font-weight: 700; }
+.done-card { border: 1px solid var(--card-border); background: var(--recap-bg); border-radius: var(--r-card); padding: 14px 13px; margin: 4px 0 14px; }
+.done-big { font-size: 19px; line-height: 1.25; letter-spacing: -.01em; font-weight: 700; color: var(--ink); margin: 0 0 9px; }
+.done-row { display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.done-row span:last-child { color: var(--ink); font-weight: 500; text-align: right; }
+.done-note { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--ink); margin: 0 0 6px !important; }
+.done-sub { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0 0 8px !important; }
+.done-sub strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+/* ══ variant-specific overrides (attribute anywhere → works in minis too) ══ */
+
+/* Google-like: white sheets on gray, Material outlined fields */
+[data-style="g"] .sheet { background: var(--surface); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 10px 0; margin-bottom: 10px; }
+[data-style="g"] .sheet-dates { padding-bottom: 10px; }
+[data-style="g"] .sheet-slots { padding: 12px 10px 12px; }
+[data-style="g"] .field { position: relative; background: var(--surface); border: 1px solid var(--inp-border); border-radius: 10px; padding: 13px 12px 10px; margin-bottom: 15px; }
+[data-style="g"] .field .fl { position: absolute; top: -8px; left: 10px; margin: 0; padding: 0 4px; background: var(--surface); font-size: 11.5px; font-weight: 500; line-height: 1.2; color: var(--muted); }
+[data-style="g"] .inp { border: 0; border-radius: 0; padding: 0; min-height: 22px; background: transparent; }
+[data-style="g"] .inp.area { min-height: 42px; }
+[data-style="g"] .fmt { padding: 9px 24px 9px 12px; }
+[data-style="g"] .h1 { font-weight: 500; }
+[data-style="g"] .day .num { font-weight: 500; }
+[data-style="g"] .day.is-sel .num { font-weight: 600; }
+[data-style="g"] .recap { border: 0; box-shadow: 0 1px 2px rgba(60, 64, 67, .18), 0 1px 3px 1px rgba(60, 64, 67, .08); }
+[data-style="g"] .scr-done { background: var(--bg); }
+[data-style="g"] .done-card { border: 0; }
+
+/* Brand: white sheets on light gray, Geologica */
+[data-style="brand"] .sheet { background: var(--surface); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 10px 0; margin-bottom: 10px; }
+[data-style="brand"] .sheet-dates { padding-bottom: 10px; }
+[data-style="brand"] .sheet-slots { padding: 12px 10px 12px; }
+[data-style="brand"] .day .dow { font-weight: 500; }
+
+/* Minimal typography: bare numbers + hairlines */
+[data-style="type"] .scr { padding-left: 20px; padding-right: 20px; }
+[data-style="type"] .actions { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
+[data-style="type"] .sheet-dates { border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 14px; }
+[data-style="type"] .sheet-dates .tiny { margin-bottom: 8px !important; }
+[data-style="type"] .day { border-radius: 0; border: 0; border-bottom: 2px solid transparent; padding: 6px 0 5px; min-height: 50px; }
+[data-style="type"] .day .dow { font-size: 9.5px; letter-spacing: .08em; }
+[data-style="type"] .day .num { font-size: 16px; font-weight: 500; }
+[data-style="type"] .day.is-off { background: transparent; }
+[data-style="type"] .day.is-off .num { font-weight: 400; }
+[data-style="type"] .day.is-sel { background: transparent; border-bottom-color: var(--ink); }
+[data-style="type"] .day.is-sel .num { font-weight: 700; }
+[data-style="type"] .slot { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; min-height: 38px; background: transparent; }
+[data-style="type"] .slot.is-sel { border-bottom: 2px solid var(--ink); background: transparent; font-weight: 700; }
+[data-style="type"] .recap { border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 0; margin-bottom: 16px; }
+[data-style="type"] .fmt { background: transparent; border-radius: 4px; padding-left: 12px; }
+[data-style="type"] .fmt.is-sel { box-shadow: none; background: var(--tint-bg); border-color: var(--ink); }
+[data-style="type"] .fl { margin-bottom: 0; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-style="type"] .fl .opt { text-transform: none; letter-spacing: 0; font-weight: 400; }
+[data-style="type"] .inp { border: 0; border-bottom: 1px solid var(--inp-border); border-radius: 0; background: transparent; padding: 7px 0 8px; min-height: 40px; }
+[data-style="type"] .inp.area { min-height: 56px; }
+[data-style="type"] .field { margin-bottom: 10px; }
+[data-style="type"] .done-card { border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 0; }
+[data-style="type"] .done-ic { border-radius: 50%; }
+[data-style="type"] .h1 { margin-bottom: 8px; }
+
+/* ── footer ── */
+.page-foot { padding: 8px 0 34px; font-size: 12px; color: var(--page-muted); line-height: 1.5; }
+.page-foot a { color: #27272A; }
+.page-foot p { margin: 0 0 4px; }
+
+  </style>
+</head>
+<body>
+
+<header class="page-head wrap">
+  <p class="page-kicker">Массаж · онлайн-запись · выбор стиля</p>
+  <h1>Какой стиль у страницы записи?</h1>
+  <p class="page-lead">Выберите стиль — на его основе сделаем макет всех экранов. Ниже 4 спокойных варианта: одинаковый текст и структура (поток «Когда» → «Куда и как?» → «Вы записаны!»), разный визуал. Нажмите вариант в переключателе или на миниатюру — откроются все три экрана.</p>
+</header>
+
+<div class="tabsbar">
+  <div class="wrap">
+    <nav class="tabs" aria-label="Варианты стиля"><button type="button" class="tab" data-tab="cal" aria-pressed="false"><span class="t-name">1 · Cal.com</span><span class="t-sub">монохром</span></button><button type="button" class="tab" data-tab="g" aria-pressed="false"><span class="t-name">2 · Google</span><span class="t-sub">Material</span></button><button type="button" class="tab" data-tab="brand" aria-pressed="false"><span class="t-name">3 · Бренд</span><span class="t-sub">бирюза сайта</span></button><button type="button" class="tab" data-tab="type" aria-pressed="false"><span class="t-name">4 · Типографика</span><span class="t-sub">линии и воздух</span></button></nav>
+  </div>
+</div>
+
+<section class="strip wrap" aria-label="Все 4 варианта рядом">
+  <h2 class="strip-h">Все 4 рядом — первый экран</h2>
+  <div class="minis" id="minis"></div>
+</section>
+
+<noscript><div class="wrap"><p style="padding:14px 0;font-size:14px">Для переключения вариантов нужен JavaScript. Ниже открыт первый вариант.</p></div></noscript>
+
+<main>
+
+<section class="variant wrap" id="v-cal" data-style="cal" data-name="Cal.com-like" data-sub="монохром" hidden>
+  <header class="v-head">
+    <p class="v-num">Вариант 1</p>
+    <h2>Cal.com-like — «тихий монохром»</h2>
+    <p class="v-idea">Почти чёрно-белый: белый экран, чёрный текст, серые подписи и одна чёрная кнопка. Выбранный день и время заливаются чёрным. Ощущение: спокойный рабочий инструмент, как Cal.com.</p>
+    <ul class="v-specs"><li><strong>Шрифт:</strong> Inter</li><li><strong>Акцент:</strong> #111111</li><li><strong>Радиусы:</strong> 10–12 px</li><li><strong>Настроение:</strong> тихо, нейтрально, без украшений</li></ul>
+    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#FFFFFF"></i>Фон <b>#FFFFFF</b></span><span class="sw"><i style="background:#111111"></i>Текст <b>#111111</b></span><span class="sw"><i style="background:#6B7280"></i>Подписи <b>#6B7280</b></span><span class="sw"><i style="background:#E5E7EB"></i>Линии <b>#E5E7EB</b></span><span class="sw"><i style="background:#F3F4F6"></i>Нет окон <b>#F3F4F6</b></span><span class="sw"><i style="background:#111111"></i>Кнопка <b>#111111</b></span></div>
+  </header>
+  <div class="screens"><figure class="sfig"><figcaption>Экран 1 · Когда вам удобно?</figcaption><div class="phone" data-phone="when" data-style="cal">
+  <div class="scr scr-when">
+    <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+    <div class="h1">Когда вам удобно?</div>
+    <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+    <div class="sheet sheet-dates">
+      <div class="dates"><span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вс</span><span class="num">20</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span><span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span><span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span><span class="day"><span class="dow">пн</span><span class="num">28</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span></div>
+      <p class="tiny">Серый день — свободного времени нет</p>
+    </div>
+    <div class="sheet sheet-slots">
+      <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">3 окна</span></div>
+      <div class="slots"><span class="slot">11:30</span><span class="slot is-sel">14:00</span><span class="slot">16:00</span></div>
+    </div>
+    <div class="actions">
+      <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+      <span class="btn btn-primary block">Далее →</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 2 · Куда и как?</figcaption><div class="phone" data-phone="contacts" data-style="cal">
+  <div class="scr scr-contacts">
+    <div class="scr-top"><span class="back">← Назад</span><span class="step">Шаг 2 из 2</span></div>
+    <div class="h1">Куда и как?</div>
+    <div class="recap">
+      <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+      <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+    </div>
+    <p class="flabel">Формат</p>
+    <div class="fmts">
+      <div class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></div>
+      <div class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></div>
+    </div>
+    <div class="field"><span class="fl">Имя</span><span class="inp">Мария</span></div>
+    <div class="field"><span class="fl">Телефон</span><span class="inp">+7 (913) 123-45-67</span></div>
+    <div class="field"><span class="fl">Комментарий <span class="opt">— необязательно</span></span><span class="inp inp-area">Позвоните за 30 минут, пожалуйста.</span></div>
+    <div class="consent"><span class="cb">✓</span><span class="consent-t">Согласен на обработку персональных данных. <span class="lnk">Политика</span></span></div>
+    <div class="actions row">
+      <span class="btn btn-ghost">← Назад</span>
+      <span class="btn btn-primary grow">Записаться</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 3 · Вы записаны!</figcaption><div class="phone" data-phone="done" data-style="cal">
+  <div class="scr scr-done">
+    <div class="scr-top"><span class="step">Готово</span></div>
+    <div class="done-ic">✓</div>
+    <div class="h1">Вы записаны!</div>
+    <div class="done-card">
+      <div class="done-big">пятница, 25 декабря<br>14:00–15:30</div>
+      <div class="done-row"><span>Массаж · 1,5 часа</span><span>1 500 ₽</span></div>
+      <div class="done-row"><span>у меня</span><span>ул. Примерная, 10</span></div>
+    </div>
+    <p class="done-note">Я свяжусь с вами сам и подтвержу запись.</p>
+    <p class="done-sub">Если что-то изменится — позвоните или напишите: <strong>+7 (913) 000-00-00</strong></p>
+    <p class="tiny">Отмена и перенос — через мастера. Данные и цены вымышленные.</p>
+    <div class="actions">
+      <span class="btn btn-secondary block">Перенести или отменить</span>
+    </div>
+  </div>
+</div></figure></div>
+</section>
+
+<section class="variant wrap" id="v-g" data-style="g" data-name="Google-like" data-sub="Material" hidden>
+  <header class="v-head">
+    <p class="v-num">Вариант 2</p>
+    <h2>Google-like — «белый лист на сером»</h2>
+    <p class="v-idea">Светло-серый фон и белые карточки-листы, синий акцент #1A73E8: синяя кнопка, синяя подсветка выбранного, поля с подписью в рамке. Ощущение: знакомый Material — понятно без объяснений.</p>
+    <ul class="v-specs"><li><strong>Шрифт:</strong> Roboto</li><li><strong>Акцент:</strong> #1A73E8</li><li><strong>Радиусы:</strong> 10–12 px</li><li><strong>Настроение:</strong> привычно, дружелюбно, практично</li></ul>
+    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#F1F3F4"></i>Фон <b>#F1F3F4</b></span><span class="sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></span><span class="sw"><i style="background:#202124"></i>Текст <b>#202124</b></span><span class="sw"><i style="background:#5F6368"></i>Подписи <b>#5F6368</b></span><span class="sw"><i style="background:#1A73E8"></i>Акцент <b>#1A73E8</b></span><span class="sw"><i style="background:#E8F0FE"></i>Подсветка <b>#E8F0FE</b></span><span class="sw"><i style="background:#DADCE0"></i>Линии <b>#DADCE0</b></span></div>
+  </header>
+  <div class="screens"><figure class="sfig"><figcaption>Экран 1 · Когда вам удобно?</figcaption><div class="phone" data-phone="when" data-style="g">
+  <div class="scr scr-when">
+    <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+    <div class="h1">Когда вам удобно?</div>
+    <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+    <div class="sheet sheet-dates">
+      <div class="dates"><span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вс</span><span class="num">20</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span><span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span><span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span><span class="day"><span class="dow">пн</span><span class="num">28</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span></div>
+      <p class="tiny">Серый день — свободного времени нет</p>
+    </div>
+    <div class="sheet sheet-slots">
+      <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">3 окна</span></div>
+      <div class="slots"><span class="slot">11:30</span><span class="slot is-sel">14:00</span><span class="slot">16:00</span></div>
+    </div>
+    <div class="actions">
+      <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+      <span class="btn btn-primary block">Далее →</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 2 · Куда и как?</figcaption><div class="phone" data-phone="contacts" data-style="g">
+  <div class="scr scr-contacts">
+    <div class="scr-top"><span class="back">← Назад</span><span class="step">Шаг 2 из 2</span></div>
+    <div class="h1">Куда и как?</div>
+    <div class="recap">
+      <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+      <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+    </div>
+    <p class="flabel">Формат</p>
+    <div class="fmts">
+      <div class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></div>
+      <div class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></div>
+    </div>
+    <div class="field"><span class="fl">Имя</span><span class="inp">Мария</span></div>
+    <div class="field"><span class="fl">Телефон</span><span class="inp">+7 (913) 123-45-67</span></div>
+    <div class="field"><span class="fl">Комментарий <span class="opt">— необязательно</span></span><span class="inp inp-area">Позвоните за 30 минут, пожалуйста.</span></div>
+    <div class="consent"><span class="cb">✓</span><span class="consent-t">Согласен на обработку персональных данных. <span class="lnk">Политика</span></span></div>
+    <div class="actions row">
+      <span class="btn btn-ghost">← Назад</span>
+      <span class="btn btn-primary grow">Записаться</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 3 · Вы записаны!</figcaption><div class="phone" data-phone="done" data-style="g">
+  <div class="scr scr-done">
+    <div class="scr-top"><span class="step">Готово</span></div>
+    <div class="done-ic">✓</div>
+    <div class="h1">Вы записаны!</div>
+    <div class="done-card">
+      <div class="done-big">пятница, 25 декабря<br>14:00–15:30</div>
+      <div class="done-row"><span>Массаж · 1,5 часа</span><span>1 500 ₽</span></div>
+      <div class="done-row"><span>у меня</span><span>ул. Примерная, 10</span></div>
+    </div>
+    <p class="done-note">Я свяжусь с вами сам и подтвержу запись.</p>
+    <p class="done-sub">Если что-то изменится — позвоните или напишите: <strong>+7 (913) 000-00-00</strong></p>
+    <p class="tiny">Отмена и перенос — через мастера. Данные и цены вымышленные.</p>
+    <div class="actions">
+      <span class="btn btn-secondary block">Перенести или отменить</span>
+    </div>
+  </div>
+</div></figure></div>
+</section>
+
+<section class="variant wrap" id="v-brand" data-style="brand" data-name="Брендовый" data-sub="бирюза сайта" hidden>
+  <header class="v-head">
+    <p class="v-num">Вариант 3</p>
+    <h2>Брендовый — «тёплый бирюзовый»</h2>
+    <p class="v-idea">Цвета и шрифт вашего сайта (массажист-михеев.рф): графит #232323, светлый фон и фирменный бирюзовый #12B4E8 в кнопке и выбранном дне, шрифт Geologica. Ощущение: тот же сайт, только спокойнее — бирюза только в акцентах.</p>
+    <ul class="v-specs"><li><strong>Шрифт:</strong> Geologica (как на сайте)</li><li><strong>Акцент:</strong> #12B4E8</li><li><strong>Радиусы:</strong> 10–14 px</li><li><strong>Настроение:</strong> свой, узнаваемый, мягкий</li></ul>
+    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#F4F6F7"></i>Фон <b>#F4F6F7</b></span><span class="sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></span><span class="sw"><i style="background:#232323"></i>Текст <b>#232323</b></span><span class="sw"><i style="background:#585858"></i>Подписи <b>#585858</b></span><span class="sw"><i style="background:#12B4E8"></i>Акцент <b>#12B4E8</b></span><span class="sw"><i style="background:#06222E"></i>Тёмный текст на акценте <b>#06222E</b></span><span class="sw"><i style="background:#E4F5FC"></i>Подсветка <b>#E4F5FC</b></span><span class="sw"><i style="background:#E3E5E5"></i>Линии <b>#E3E5E5</b></span></div>
+  </header>
+  <div class="screens"><figure class="sfig"><figcaption>Экран 1 · Когда вам удобно?</figcaption><div class="phone" data-phone="when" data-style="brand">
+  <div class="scr scr-when">
+    <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+    <div class="h1">Когда вам удобно?</div>
+    <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+    <div class="sheet sheet-dates">
+      <div class="dates"><span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вс</span><span class="num">20</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span><span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span><span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span><span class="day"><span class="dow">пн</span><span class="num">28</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span></div>
+      <p class="tiny">Серый день — свободного времени нет</p>
+    </div>
+    <div class="sheet sheet-slots">
+      <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">3 окна</span></div>
+      <div class="slots"><span class="slot">11:30</span><span class="slot is-sel">14:00</span><span class="slot">16:00</span></div>
+    </div>
+    <div class="actions">
+      <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+      <span class="btn btn-primary block">Далее →</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 2 · Куда и как?</figcaption><div class="phone" data-phone="contacts" data-style="brand">
+  <div class="scr scr-contacts">
+    <div class="scr-top"><span class="back">← Назад</span><span class="step">Шаг 2 из 2</span></div>
+    <div class="h1">Куда и как?</div>
+    <div class="recap">
+      <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+      <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+    </div>
+    <p class="flabel">Формат</p>
+    <div class="fmts">
+      <div class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></div>
+      <div class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></div>
+    </div>
+    <div class="field"><span class="fl">Имя</span><span class="inp">Мария</span></div>
+    <div class="field"><span class="fl">Телефон</span><span class="inp">+7 (913) 123-45-67</span></div>
+    <div class="field"><span class="fl">Комментарий <span class="opt">— необязательно</span></span><span class="inp inp-area">Позвоните за 30 минут, пожалуйста.</span></div>
+    <div class="consent"><span class="cb">✓</span><span class="consent-t">Согласен на обработку персональных данных. <span class="lnk">Политика</span></span></div>
+    <div class="actions row">
+      <span class="btn btn-ghost">← Назад</span>
+      <span class="btn btn-primary grow">Записаться</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 3 · Вы записаны!</figcaption><div class="phone" data-phone="done" data-style="brand">
+  <div class="scr scr-done">
+    <div class="scr-top"><span class="step">Готово</span></div>
+    <div class="done-ic">✓</div>
+    <div class="h1">Вы записаны!</div>
+    <div class="done-card">
+      <div class="done-big">пятница, 25 декабря<br>14:00–15:30</div>
+      <div class="done-row"><span>Массаж · 1,5 часа</span><span>1 500 ₽</span></div>
+      <div class="done-row"><span>у меня</span><span>ул. Примерная, 10</span></div>
+    </div>
+    <p class="done-note">Я свяжусь с вами сам и подтвержу запись.</p>
+    <p class="done-sub">Если что-то изменится — позвоните или напишите: <strong>+7 (913) 000-00-00</strong></p>
+    <p class="tiny">Отмена и перенос — через мастера. Данные и цены вымышленные.</p>
+    <div class="actions">
+      <span class="btn btn-secondary block">Перенести или отменить</span>
+    </div>
+  </div>
+</div></figure></div>
+</section>
+
+<section class="variant wrap" id="v-type" data-style="type" data-name="Минимал-типографика" data-sub="линии и воздух" hidden>
+  <header class="v-head">
+    <p class="v-num">Вариант 4</p>
+    <h2>Минимал-типографика — «бумага и тонкие линии»</h2>
+    <p class="v-idea">Почти без цвета и рамок: крупный заголовок, тонкие линии вместо полей и карточек, выбранное подчёркивается линией. Ощущение: тихий журнальный лист, максимум воздуха.</p>
+    <ul class="v-specs"><li><strong>Шрифт:</strong> Inter</li><li><strong>Акцент:</strong> #161616</li><li><strong>Радиусы:</strong> 4 px</li><li><strong>Настроение:</strong> строго, воздушно, редакторски</li></ul>
+    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#FAF9F6"></i>Фон <b>#FAF9F6</b></span><span class="sw"><i style="background:#161616"></i>Текст <b>#161616</b></span><span class="sw"><i style="background:#66635C"></i>Подписи <b>#66635C</b></span><span class="sw"><i style="background:#DDDAD2"></i>Линии <b>#DDDAD2</b></span><span class="sw"><i style="background:#6B675F"></i>Нет окон <b>#6B675F</b></span><span class="sw"><i style="background:#161616"></i>Кнопка <b>#161616</b></span></div>
+  </header>
+  <div class="screens"><figure class="sfig"><figcaption>Экран 1 · Когда вам удобно?</figcaption><div class="phone" data-phone="when" data-style="type">
+  <div class="scr scr-when">
+    <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+    <div class="h1">Когда вам удобно?</div>
+    <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+    <div class="sheet sheet-dates">
+      <div class="dates"><span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вс</span><span class="num">20</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span><span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span><span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span><span class="day"><span class="dow">пн</span><span class="num">28</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></span><span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span></div>
+      <p class="tiny">Серый день — свободного времени нет</p>
+    </div>
+    <div class="sheet sheet-slots">
+      <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">3 окна</span></div>
+      <div class="slots"><span class="slot">11:30</span><span class="slot is-sel">14:00</span><span class="slot">16:00</span></div>
+    </div>
+    <div class="actions">
+      <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+      <span class="btn btn-primary block">Далее →</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 2 · Куда и как?</figcaption><div class="phone" data-phone="contacts" data-style="type">
+  <div class="scr scr-contacts">
+    <div class="scr-top"><span class="back">← Назад</span><span class="step">Шаг 2 из 2</span></div>
+    <div class="h1">Куда и как?</div>
+    <div class="recap">
+      <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+      <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+    </div>
+    <p class="flabel">Формат</p>
+    <div class="fmts">
+      <div class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></div>
+      <div class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></div>
+    </div>
+    <div class="field"><span class="fl">Имя</span><span class="inp">Мария</span></div>
+    <div class="field"><span class="fl">Телефон</span><span class="inp">+7 (913) 123-45-67</span></div>
+    <div class="field"><span class="fl">Комментарий <span class="opt">— необязательно</span></span><span class="inp inp-area">Позвоните за 30 минут, пожалуйста.</span></div>
+    <div class="consent"><span class="cb">✓</span><span class="consent-t">Согласен на обработку персональных данных. <span class="lnk">Политика</span></span></div>
+    <div class="actions row">
+      <span class="btn btn-ghost">← Назад</span>
+      <span class="btn btn-primary grow">Записаться</span>
+    </div>
+  </div>
+</div></figure><figure class="sfig"><figcaption>Экран 3 · Вы записаны!</figcaption><div class="phone" data-phone="done" data-style="type">
+  <div class="scr scr-done">
+    <div class="scr-top"><span class="step">Готово</span></div>
+    <div class="done-ic">✓</div>
+    <div class="h1">Вы записаны!</div>
+    <div class="done-card">
+      <div class="done-big">пятница, 25 декабря<br>14:00–15:30</div>
+      <div class="done-row"><span>Массаж · 1,5 часа</span><span>1 500 ₽</span></div>
+      <div class="done-row"><span>у меня</span><span>ул. Примерная, 10</span></div>
+    </div>
+    <p class="done-note">Я свяжусь с вами сам и подтвержу запись.</p>
+    <p class="done-sub">Если что-то изменится — позвоните или напишите: <strong>+7 (913) 000-00-00</strong></p>
+    <p class="tiny">Отмена и перенос — через мастера. Данные и цены вымышленные.</p>
+    <div class="actions">
+      <span class="btn btn-secondary block">Перенести или отменить</span>
+    </div>
+  </div>
+</div></figure></div>
+</section>
+</main>
+
+<footer class="page-foot wrap">
+  <p>Это макеты стиля, не финальные экраны: тексты и цены вымышленные. Палитры, шрифты, радиусы — черновик на выбор.</p>
+  <p>UX-каркас потока: <a href="../proto/">прототип v2</a>.</p>
+</footer>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var variants = Array.prototype.slice.call(document.querySelectorAll('.variant'));
+  var wide = window.matchMedia('(min-width: 1200px)');
+
+  function activate(id, scroll) {
+    var known = variants.some(function (v) { return v.dataset.style === id; });
+    if (!known) id = variants[0].dataset.style;
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === id;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    variants.forEach(function (v) {
+      v.hidden = wide.matches ? false : v.dataset.style !== id;
+    });
+    if (scroll) {
+      var el = document.getElementById('v-' + id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (history.replaceState) history.replaceState(null, '', '#' + id);
+    }
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activate(t.dataset.tab, true); });
+  });
+
+  var minis = document.getElementById('minis');
+  variants.forEach(function (v) {
+    var style = v.dataset.style;
+    var src = v.querySelector('.phone[data-phone="when"]');
+    if (!src || !minis) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mini';
+    btn.setAttribute('aria-label', 'Открыть вариант: ' + v.dataset.name);
+    var view = document.createElement('span');
+    view.className = 'mini-view';
+    var inner = document.createElement('span');
+    inner.className = 'mini-inner';
+    inner.setAttribute('aria-hidden', 'true');
+    var clone = src.cloneNode(true);
+    clone.removeAttribute('data-phone');
+    clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    inner.appendChild(clone);
+    view.appendChild(inner);
+    var name = document.createElement('span');
+    name.className = 'mini-name';
+    name.textContent = v.dataset.name;
+    var sub = document.createElement('span');
+    sub.className = 'mini-sub';
+    sub.textContent = v.dataset.sub;
+    btn.appendChild(view);
+    btn.appendChild(name);
+    btn.appendChild(sub);
+    minis.appendChild(btn);
+    btn.addEventListener('click', function () {
+      activate(style, false);
+      var el = document.getElementById('v-' + style);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  function layoutMinis() {
+    Array.prototype.forEach.call(document.querySelectorAll('.mini'), function (btn) {
+      var view = btn.querySelector('.mini-view');
+      var inner = btn.querySelector('.mini-inner');
+      var phone = inner.firstElementChild;
+      if (!view || !phone) return;
+      var w = view.clientWidth;
+      if (!w) return;
+      var s = w / 390;
+      inner.style.transform = 'scale(' + s + ')';
+      view.style.height = Math.round(phone.offsetHeight * s) + 'px';
+    });
+  }
+  layoutMinis();
+  window.addEventListener('resize', layoutMinis);
+  window.addEventListener('load', layoutMinis);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutMinis);
+
+  function fromHash() {
+    var h = location.hash.replace(/^#/, '').replace(/^v-/, '');
+    activate(h || variants[0].dataset.style, false);
+  }
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+  var onWide = function () {
+    var cur = tabs.filter(function (t) { return t.classList.contains('is-on'); })[0] || tabs[0];
+    activate(cur.dataset.tab, false);
+    layoutMinis();
+  };
+  if (wide.addEventListener) wide.addEventListener('change', onWide);
+  else if (wide.addListener) wide.addListener(onWide);
+})();
+</script>
+</body>
+</html>
