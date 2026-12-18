@@ -1,0 +1,289 @@
+/* UX wireframe prototype — grayscale only, mobile-first 390px.
+   Components: Wired Elements (MIT), bundled locally in vendor/. */
+:root {
+  --ink: #1f1f1f;
+  --muted: #5e5e5e;
+  --line: #8e8e8e;
+  --soft: #ececec;
+  --paper: #fafafa;
+  --canvas: #d8d8d8;
+  --sel: #e0e0e0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { overflow-x: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.36;
+  color: var(--ink);
+  background: var(--canvas);
+  overflow-x: hidden;
+}
+a { color: var(--ink); }
+button { font-family: inherit; color: inherit; }
+.app {
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 12px 14px 0;
+  background: var(--paper);
+  overflow-x: hidden;
+  position: relative;
+}
+@media (min-width: 420px) {
+  .app { border-left: 1px solid #9a9a9a; border-right: 1px solid #9a9a9a; }
+}
+.topline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 7px;
+  margin-bottom: 12px;
+}
+.topline a { text-decoration: none; border-bottom: 1px dotted var(--line); }
+.screen { padding-bottom: 18px; }
+.screen[hidden] { display: none !important; }
+[hidden] { display: none !important; }
+.stepper {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+h1 { font-size: 23px; line-height: 1.15; margin: 2px 0 6px; font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 0 0 3px; line-height: 1.2; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.tiny { font-size: 11px; color: var(--muted); line-height: 1.35; }
+.wf-label {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #444;
+  border: 1px dashed #999;
+  background: #efefef;
+  padding: 2px 6px;
+  margin: 0 0 6px;
+  max-width: 100%;
+}
+.zone-id {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: #666;
+  margin-top: 6px;
+  border-top: 1px dotted #aaa;
+  padding-top: 3px;
+}
+.section { margin: 13px 0; }
+.back {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  margin: 0 0 6px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.summary .back { margin: 0; white-space: nowrap; }
+.btn-link {
+  display: inline-block;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* Wired Elements host sizing */
+wired-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: #fff;
+  cursor: default;
+}
+wired-card.clickable { cursor: pointer; }
+wired-button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+wired-button[hidden] { display: none !important; }
+wired-input, wired-textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+}
+wired-checkbox { flex: 0 0 auto; }
+wired-dialog { --wired-dialog-z-index: 100; }
+.dialog-inner { padding: 4px 2px 2px; max-width: 320px; }
+.dialog-inner h3 { margin-bottom: 6px; }
+
+/* Choice cards */
+.choice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.choice-card {
+  min-height: 104px;
+  padding: 10px 10px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.choice-card .price { font-size: 18px; font-weight: 800; line-height: 1.2; }
+.choice-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.choice-card .sel-mark { font-size: 9.5px; font-weight: 700; color: #222; min-height: 13px; display: block; letter-spacing: 0.02em; }
+.choice-card.selected, .window-card.selected, .slot.selected, .date-chip.selected {
+  background: var(--sel) !important;
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+/* Pinned block (variant B) */
+.pinned {
+  border: 1px dashed #777;
+  background: #efefef;
+  padding: 8px 10px;
+  margin: 8px 0 10px;
+  font-size: 13px;
+}
+.pinned strong { display: block; }
+
+/* When screen: dates + slots */
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.date-chip {
+  width: 100%;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.05;
+}
+.date-chip .dow { display: block; font-size: 8.5px; color: #555; }
+.date-chip .dnum { display: block; font-size: 15px; font-weight: 800; line-height: 1.15; }
+.date-chip .zero { display: block; font-size: 7.5px; color: #666; line-height: 1.1; }
+.date-chip.no-slots { background: #e4e4e4; opacity: 0.62; }
+.date-heading { font-weight: 700; font-size: 15px; margin: 2px 0 8px; }
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px 10px;
+  margin-bottom: 4px;
+}
+.slot { width: 100%; min-width: 0; }
+
+/* Windows (variant B) */
+.windows-list { display: flex; flex-direction: column; gap: 10px; }
+.window-card { padding: 10px 12px; }
+.window-card .w-title { font-size: 15px; font-weight: 800; }
+.window-card .w-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.window-card.selected .w-sub::after { content: " · выбрано"; font-weight: 700; color: #222; }
+
+/* Alerts / summary / bottom bar */
+.alert {
+  background: #e6e6e6;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.alert strong { display: block; }
+.summary-card { margin: 4px 0 12px; padding: 10px 12px; background: #f2f2f2; }
+.summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 16px -14px 0;
+  padding: 9px 14px 12px;
+  background: rgba(250, 250, 250, 0.97);
+  border-top: 1px dashed #888;
+}
+.summary .sumline { font-size: 12px; min-height: 17px; margin-bottom: 8px; color: #222; }
+.summary .row { display: flex; align-items: center; gap: 12px; }
+.summary .row wired-button { flex: 1 1 auto; min-width: 0; }
+.summary .row wired-button.full { flex: 1 1 100%; }
+.hint { font-size: 11.5px; color: #333; margin: 7px 0 0; }
+.error {
+  display: block;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #111;
+  margin: 4px 0 0;
+  padding-left: 6px;
+  border-left: 3px solid #222;
+}
+.field { margin: 0 0 13px; }
+.field > label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+.field .req { font-weight: 400; color: var(--muted); }
+.field.has-error { background: #ececec; outline: 1px dashed #333; outline-offset: 4px; margin-left: -7px; margin-right: -7px; padding: 6px 7px 8px; }
+.field .hint { margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+.check-row { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0 4px; }
+.check-text { font-size: 12.5px; line-height: 1.35; cursor: pointer; }
+.check-text .link-btn { font-size: 12.5px; margin: 0; padding: 0; }
+.link-btn.demo {
+  display: block;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 11px;
+  color: #333;
+  text-align: left;
+  text-decoration-style: dashed;
+}
+.marker {
+  display: inline-block;
+  font-size: 9px;
+  border: 1px solid #777;
+  padding: 1px 4px;
+  margin-right: 4px;
+  background: #fff;
+  vertical-align: 1px;
+}
+
+/* Done */
+.done-card { background: #efefef; padding: 13px 12px; margin: 8px 0 12px; }
+.done-big { font-size: 19px; line-height: 1.32; font-weight: 800; margin: 2px 0 8px; }
+.done-note { font-size: 14px; margin: 10px 0 8px; }
+.done-phone { font-size: 15px; font-weight: 800; white-space: nowrap; }
+
+/* Hub */
+.hub-list { display: flex; flex-direction: column; gap: 12px; margin: 8px 0 14px; }
+.hub-link { text-decoration: none; display: block; }
+.hub-link wired-card { padding: 13px 12px; background: #fff; }
+.hub-link:hover wired-card { background: #f1f1f1; }
+.hub-card h2 { margin-bottom: 3px; }
+.hub-card .small { margin: 0; }
+.hub-card .zone-id { margin-top: 8px; }
+.footer-note { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 14px; padding-bottom: 14px; }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <title>Запись на массаж — UX-прототип (выбор варианта)</title>
+  <link rel="stylesheet" href="wf.css">
+  <script type="module" src="vendor/wired-elements.bundle.js"></script>
+</head>
+<body data-variant="index">
+<div class="app">
+  <header class="topline">
+    <span>UX-прототип, не UI</span>
+    <span>данные вымышленные · 18.12.2026</span>
+  </header>
+
+  <h1>Запись на массаж</h1>
+  <p class="muted small">Кемерово · кликабельный каркас страницы онлайн-записи. Только переходы, без бэкенда и оплаты. Цены и данные — пример.</p>
+
+  <div class="section">
+    <span class="wf-label">зона: выбор варианта структуры</span>
+    <div class="hub-list">
+      <a class="hub-link" href="a.html">
+        <wired-card class="hub-card">
+          <h2>Вариант A — пошагово</h2>
+          <p class="small muted">Услуга и формат → дата и слот → контакты → «Вы записаны!». Основной сценарий.</p>
+          <span class="zone-id">A.html · 4 экрана + граничные состояния</span>
+        </wired-card>
+      </a>
+      <a class="hub-link" href="b.html">
+        <wired-card class="hub-card">
+          <h2>Вариант B — сначала ближайшие окна</h2>
+          <p class="small muted">Список ближайших свободных окон → услуга и формат → контакты → «Вы записаны!».</p>
+          <span class="zone-id">B.html · 4 экрана + граничные состояния</span>
+        </wired-card>
+      </a>
+    </div>
+    <p class="tiny">Внутри: лента дат на 14 дней, слоты (занятые скрыты), форма с маской +7 и ошибками, «слот только что заняли», «нет свободных окон», экран готовности с телефоном для переноса/отмены.</p>
+  </div>
+
+  <div class="footer-note">
+    <p class="tiny">Сделано на Wired Elements (MIT), файлы кита лежат локально в <code>proto/vendor/</code>. Это UX-скелет без UI-дизайна: серые блоки, подписи зон, кликабельные переходы. Для просмотра с телефона откройте ссылку и тыкайте карточки и кнопки.</p>
+  </div>
+</div>
+</body>
+</html>
