@@ -239,14 +239,14 @@
   --inp-border: #8A9099;
   --slot-border: #9AA0A6;
   --slot-bg: #FFFFFF;
-  --slot-sel-bg: rgba(32, 33, 36, .16);
-  --slot-sel-border: transparent;
+  --slot-sel-bg: rgba(32, 33, 36, .12);
+  --slot-sel-border: #202124;
   --slot-sel-ink: #202124;
   --tint-bg: rgba(32, 33, 36, .08);
   --tint-ink: #202124;
-  --sel-bg: rgba(32, 33, 36, .16);
+  --sel-bg: rgba(32, 33, 36, .12);
   --sel-ink: #202124;
-  --sel-border: transparent;
+  --sel-border: #202124;
   --off-bg: #F1F3F4;
   --day-bg: transparent;
   --day-border: transparent;
@@ -454,7 +454,6 @@ a { color: inherit; }
 [data-style="gm"] .scr-done { background: var(--bg); }
 [data-style="gm"] .done-card { border: 0; }
 [data-style="gm"] .fmt.is-sel { box-shadow: none; }
-[data-style="gm"] .fmt.is-sel .fmt-s { color: #3C4043; }
 [data-style="g"] .field, [data-style="gm"] .field { transition: border-color .15s ease; }
 [data-style="g"] .field:hover, [data-style="gm"] .field:hover { background-image: linear-gradient(var(--state), var(--state)); }
 [data-style="g"] .field:focus-within { border-color: #1A73E8; box-shadow: inset 0 0 0 1px #1A73E8; }
@@ -813,9 +812,9 @@ a { color: inherit; }
   <header class="v-head">
     <p class="v-num">Вариант 5</p>
     <h2>Google × монохром — «белый лист на сером, чёрный акцент»</h2>
-    <p class="v-idea">Тот же Google-вариант 2 (серый фон, белые листы, поля с подписью в рамке, Roboto), но синий #1A73E8 заменён на чернильный #202124. Выбранные день и слот — только полупрозрачная тёмная заливка rgba(32,33,36,0.16), без рамки, текст тёмный (та же логика, что светло-синяя подсветка во 2-м); выбранный формат — заливка rgba(32,33,36,0.08) без рамки + чёрная галочка. Кнопка, чекбокс, галочка и иконка успеха — чёрные. Наведения — полупрозрачный слой Material: rgba(32,33,36,0.08) на светлом, поверх выбранного — ещё +8% (заметнее), на чёрной кнопке — rgba(255,255,255,0.14).</p>
-    <ul class="v-specs"><li><strong>Шрифт:</strong> Roboto</li><li><strong>Акцент:</strong> #202124</li><li><strong>Радиусы:</strong> 10–12 px</li><li><strong>Выбранное:</strong> заливка rgba(32,33,36,0.16) без рамки (формат 0.08 + ✓)</li><li><strong>Наведения:</strong> слой rgba(32,33,36,0.08); на кнопке rgba(255,255,255,0.14)</li><li><strong>Настроение:</strong> привычно и строго, выбранное видно сразу</li></ul>
-    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#F1F3F4"></i>Фон <b>#F1F3F4</b></span><span class="sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></span><span class="sw"><i style="background:#202124"></i>Текст и акцент <b>#202124</b></span><span class="sw"><i style="background:#5F6368"></i>Подписи <b>#5F6368</b></span><span class="sw"><i style="background:#DADCE0"></i>Линии <b>#DADCE0</b></span><span class="sw"><i style="background:#8A9099"></i>Поля <b>#8A9099</b></span><span class="sw"><i style="background:rgba(32,33,36,0.16)"></i>Выбранное <b>rgba(32,33,36,0.16)</b></span><span class="sw"><i style="background:rgba(32,33,36,0.08)"></i>Hover <b>rgba(32,33,36,0.08)</b></span></div>
+    <p class="v-idea">Тот же Google-вариант 2 (серый фон, белые листы, поля с подписью в рамке, Roboto), но синий #1A73E8 заменён на чернильный #202124. Выбранные день и слот — полупрозрачная тёмная вуаль rgba(32,33,36,0.12) с чёрной рамкой 1 px #202124 и тёмным текстом (та же логика, что светло-синяя подсветка во 2-м), выбранный формат — вуаль rgba(32,33,36,0.08) с рамкой 1 px #202124 и галочкой. Кнопка, чекбокс, галочка и иконка успеха — чёрные. Наведения — полупрозрачный слой Material: rgba(32,33,36,0.08) на светлом, поверх выбранного — ещё +8% (заметнее), на чёрной кнопке — rgba(255,255,255,0.14).</p>
+    <ul class="v-specs"><li><strong>Шрифт:</strong> Roboto</li><li><strong>Акцент:</strong> #202124</li><li><strong>Радиусы:</strong> 10–12 px</li><li><strong>Выбранное:</strong> вуаль rgba(32,33,36,0.12) + рамка 1 px #202124</li><li><strong>Наведения:</strong> слой rgba(32,33,36,0.08); на кнопке rgba(255,255,255,0.14)</li><li><strong>Настроение:</strong> привычно и строго, выбранное видно сразу</li></ul>
+    <div class="swatches" aria-label="Палитра"><span class="sw"><i style="background:#F1F3F4"></i>Фон <b>#F1F3F4</b></span><span class="sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></span><span class="sw"><i style="background:#202124"></i>Текст и акцент <b>#202124</b></span><span class="sw"><i style="background:#5F6368"></i>Подписи <b>#5F6368</b></span><span class="sw"><i style="background:#DADCE0"></i>Линии <b>#DADCE0</b></span><span class="sw"><i style="background:#8A9099"></i>Поля <b>#8A9099</b></span><span class="sw"><i style="background:rgba(32,33,36,0.12)"></i>Выбранное <b>rgba(32,33,36,0.12)</b></span><span class="sw"><i style="background:rgba(32,33,36,0.08)"></i>Hover <b>rgba(32,33,36,0.08)</b></span></div>
   </header>
   <div class="screens"><figure class="sfig"><figcaption>Экран 1 · Когда вам удобно?</figcaption><div class="phone" data-phone="when" data-style="gm">
   <div class="scr scr-when">
