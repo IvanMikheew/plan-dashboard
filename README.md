@@ -504,3 +504,28 @@ GitHub), никакого сканирования/сравнения базы. 
 - `avito.html` не изменён (кроме одной ссылки «← Дашборд целей»); `index.html` —
   две ссылки навигации. Детали — `massage-mentor-kb\clients-api\README.md` (раздел
   «Дашборд целей + Журнал») и `docs\tz-goals-dashboard\QA-CHECKLIST.md`.
+
+---
+
+## 🧭 Навигатор (navigator.html + data/navigator.enc, 18.12.2026)
+
+Страница «Навигатор» — роутер «что где лежит» и все рабочие ссылки, чтобы открывать
+с телефона/компьютера без файлов на ПК. Под тем же паролем сайта (`PLAN_PASSWORD`,
+контейнер как `plan.enc`, общий авто-вход sessionStorage `plan_pw_v1`).
+
+- `tools/build_navigator.py` — генератор: читает `..\МАРШРУТИЗАТОР.md` (§1–§6) и
+  `..\ССЫЛКИ.md` → собирает JSON (экранированный HTML разделов: выжимка, ссылки,
+  где что лежит, маршруты, вывод, регламент, журнал) → шифрует `tools/crypt.js`
+  (`PLAN_PASSWORD`) → `data/navigator.enc` → пишет `navigator.html` из
+  `tools/navigator_template.html` → verify расшифровкой (маркеры Cal.com/Матвей/RAG/
+  google.com/spreadsheets). Только stdlib + node (crypt.js).
+- `tools/sync_navigator.ps1` — обёртка: PLAN_PASSWORD/GITHUB_TOKEN из окружения или
+  `.env` (не печатаются) → `build_navigator.py` → git add (навигатор + шапки страниц)
+  → commit → push. `-LocalOnly` — только сборка.
+- `tools/sync_all.ps1` — вызывает `sync_navigator.ps1` после `sync_avito.ps1`
+  (каждая заливка сайта пересобирает навигатор из свежих источников).
+- Ссылка «🧭 Навигатор» добавлена в шапку: `index.html`, `avito.html`, `ideas.html`,
+  `content.html`, `tracker.html`, `exercises.html`, `goals.html`, `journal.html`.
+- Проверка: `python tools\build_navigator.py --no-encrypt` → превью JSON
+  `data/_navigator_preview.json` (отладочный, в git не идёт); страница —
+  `https://ivanmikheew.github.io/plan-dashboard/navigator.html`.

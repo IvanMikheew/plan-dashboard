@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="site-nav/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<title>🧭 Навигатор — доступ по паролю</title>
+
+<!--
+  ==========================================================================
+  🧭 НАВИГАТОР — роутер «что где лежит» + все рабочие ссылки.
+  --------------------------------------------------------------------------
+  Источник данных: fetch('data/navigator.enc') → base64-контейнер, тот же
+  крипто-контракт, что и plan.enc (index.html):
+    base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
+    PBKDF2-HMAC-SHA256(password, salt, 200000, 32).
+  Расшифровка: JSON {title, generated, sections:[{id,title,open,html}]};
+  html разделов генерирует tools/build_navigator.py из МАРШРУТИЗАТОР.md и
+  ССЫЛКИ.md (HTML уже экранирован). Пароль — только из поля ввода,
+  сессия — sessionStorage 'plan_pw_v1' (общий авто-вход с другими страницами).
+  ==========================================================================
+-->
+
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f4f6; --bg-grad: #eceef3;
+    --card: #ffffff;
+    --txt: #17181b;
+    --muted: #5c6470;
+    --line: #e3e5ea;
+    --accent: #3451d8; --accent-fg: #ffffff; --accent-soft: #e8ecfb;
+    --err-bg: #fdecec; --err-tx: #a01b12;
+    --st-red: #fbe4e2; --st-orange: #fdedda; --st-yellow: #faf1cf;
+    --st-green: #dff2e4; --st-blue: #e2e9fb; --st-gray: #eceef2;
+    --shadow: 0 1px 2px rgba(16,20,30,.05), 0 10px 30px rgba(16,20,30,.07);
+    --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --bg-grad: #12151b;
+      --card: #171a20;
+      --txt: #e9ebef;
+      --muted: #a2aab8;
+      --line: #272c35;
+      --accent: #7d95ff;
+      --accent-fg: #101216;
+      --accent-soft: #222a42;
+      --err-bg: #3a2224; --err-tx: #ff9d92;
+      --st-red: #38201f; --st-orange: #382a17; --st-yellow: #373113;
+      --st-green: #172c1d; --st-blue: #1c2440; --st-gray: #22262e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; font-family: var(--sans);
+    background: linear-gradient(180deg, var(--bg-grad) 0, var(--bg) 220px) fixed var(--bg);
+    color: var(--txt); font-size: 17px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+  }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* ============ Экран пароля ============ */
+  #lock { min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .lock-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 22px;
+    padding: 36px 26px 30px; box-shadow: var(--shadow); text-align: center; }
+  .lock-mark { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px;
+    background: var(--accent-soft); display: flex; align-items: center; justify-content: center;
+    font-size: 30px; line-height: 1; }
+  .lock-card h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -.01em; }
+  .lock-hint { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+  #password { width: 100%; padding: 14px 14px; font-size: 17px; border: 1.5px solid var(--line);
+    border-radius: 13px; background: var(--bg); color: inherit; }
+  #password:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #submit-btn { width: 100%; margin-top: 14px; padding: 14px 16px; font-size: 17px; font-weight: 650;
+    border: 0; border-radius: 13px; background: var(--accent); color: var(--accent-fg);
+    cursor: pointer; min-height: 52px; }
+  #submit-btn:disabled { opacity: .65; cursor: progress; }
+  #error { display: none; margin-top: 14px; padding: 11px 13px; font-size: 15px; text-align: left;
+    background: var(--err-bg); color: var(--err-tx); border-radius: 11px; }
+  #error.show { display: block; }
+  .lock-foot { margin: 22px 0 0; color: var(--muted); font-size: 12.5px; }
+  #unlocking { display: none; position: fixed; inset: 0; z-index: 50; background: var(--bg);
+    align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+    color: var(--muted); font-size: 15px; }
+  #unlocking.show { display: flex; }
+  .spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ============ Шапка ============ */
+  #app { display: none; }
+  #app.show { display: block; }
+  .topbar { position: sticky; top: 0; z-index: 20; padding: calc(10px + env(safe-area-inset-top)) 16px 2px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); }
+  .topbar-main { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+    min-height: 44px; }
+  .topbar-title { font-size: 18px; font-weight: 750; letter-spacing: -.01em; margin: 0; flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px; }
+  .topbar-date { flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: 12.5px; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .btn-logout { flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    min-height: 38px; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn-logout:active { background: var(--accent-soft); }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ============ Контент ============ */
+  #content { max-width: 860px; margin: 0 auto; padding: 16px 16px calc(48px + env(safe-area-inset-bottom)); display: none; }
+  #content.show { display: block; }
+
+  /* --- аккордеон --- */
+  .sec { margin: 0 0 12px; }
+  .sec-h { margin: 0; }
+  .sec-btn { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+    padding: 15px 16px; font-size: 17.5px; font-weight: 750; letter-spacing: -.005em;
+    color: var(--txt); background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); cursor: pointer; box-shadow: 0 1px 2px rgba(16,20,30,.04); min-height: 52px; }
+  .sec-btn:active { background: var(--accent-soft); }
+  .sec-t { flex: 1 1 auto; min-width: 0; }
+  .chev { flex: 0 0 auto; color: var(--muted); font-size: 20px; line-height: 1;
+    transition: transform .2s ease; display: inline-block; }
+  .sec.open > .sec-h .chev { transform: rotate(90deg); }
+  .sec-body { display: none; padding: 14px 2px 4px; }
+  .sec.open .sec-body { display: block; }
+  .sec.hot > .sec-h .sec-btn { background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+
+  /* --- типографика --- */
+  .sec-body p, .sec-body ul, .sec-body ol { margin: 0 0 13px; }
+  .sec-body ul, .sec-body ol { padding-left: 22px; }
+  .sec-body li { margin: 6px 0; }
+  .sec-body li::marker { color: var(--muted); }
+  .sec-body ul.sub { margin: 4px 0 4px; }
+  .sec-body strong { font-weight: 750; }
+  .sec-body h3 { font-size: 16.5px; font-weight: 750; margin: 20px 0 8px; }
+  .sec-body h4 { font-size: 15.5px; font-weight: 750; margin: 16px 0 6px; }
+  .sec-body p.lead { color: var(--muted); font-size: 15px; }
+  .sec-body a.link-inline { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .sec-body code { font-family: var(--mono); font-size: .86em; background: var(--accent-soft);
+    padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; word-break: break-word; }
+  code.cp { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  code.cp:active { background: var(--accent); color: var(--accent-fg); }
+  h3.grp { font-size: 16.5px; font-weight: 750; margin: 22px 0 10px; }
+  .sec-body > h3.grp:first-child { margin-top: 2px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+  .sec-body hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+
+  /* --- карточки --- */
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 16px; }
+  @media (min-width: 780px) { .cards.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 13px 14px 12px; box-shadow: 0 1px 2px rgba(16,20,30,.04); min-width: 0; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .card-title { font-weight: 750; font-size: 16px; line-height: 1.35; min-width: 0; }
+  .badge { flex: 0 1 auto; max-width: 52%; font-size: 12.5px; font-weight: 650; padding: 3px 10px;
+    border-radius: 12px; line-height: 1.3; text-align: right; }
+  .st-red { background: var(--st-red); } .st-orange { background: var(--st-orange); }
+  .st-yellow { background: var(--st-yellow); } .st-green { background: var(--st-green); }
+  .st-blue { background: var(--st-blue); } .st-gray { background: var(--st-gray); }
+  .card-row { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; min-width: 0; }
+  .card-row .k { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); }
+  .card-row .v { font-size: 15px; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+  .lk-btns { display: flex; flex-direction: column; gap: 7px; margin: 6px 0 2px; }
+  .link-btn { display: block; padding: 10px 12px; border-radius: 11px; background: var(--accent-soft);
+    color: var(--accent); font-weight: 650; font-size: 14px; line-height: 1.35; text-decoration: none;
+    overflow-wrap: anywhere; word-break: break-word; min-height: 42px; }
+  .link-btn:active { opacity: .75; }
+  .card-body { font-size: 15px; line-height: 1.5; margin-top: 6px; overflow-wrap: anywhere; }
+  .card-body p { margin: 0 0 6px; }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  /* --- таблицы: скролл внутри контейнера (страница не скроллится вбок) --- */
+  .tw { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 16px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .tw table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.45; }
+  .tw th, .tw td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line);
+    vertical-align: top; overflow-wrap: anywhere; }
+  .tw tr:last-child td { border-bottom: 0; }
+  .tw th { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); white-space: nowrap; background: color-mix(in srgb, var(--bg) 55%, var(--card)); }
+
+  #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px); background: #1f2430; color: #fff;
+    padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; opacity: 0;
+    pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: 90vw;
+    overflow-wrap: anywhere; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 720px) {
+    body { font-size: 17.5px; }
+    .topbar { padding-left: 24px; padding-right: 24px; }
+    #content { padding: 22px 24px 72px; }
+    .sec-btn { font-size: 19px; padding: 17px 20px; }
+    .sec-body { padding: 16px 6px 6px; }
+    .lock-card { padding: 44px 36px 34px; }
+    .lock-card h1 { font-size: 27px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation-duration: .01s !important; }
+    .spinner { animation: spin 1.2s linear infinite !important; }
+  }
+</style>
+<link rel="stylesheet" href="site-nav/site-nav.css">
+</head>
+<body>
+
+<!-- ЭКРАН ПАРОЛЯ -->
+<div id="lock">
+  <form class="lock-card" id="lock-form" autocomplete="off">
+    <div class="lock-mark" aria-hidden="true">🧭</div>
+    <h1>Навигатор</h1>
+    <p class="lock-hint">Введите пароль от сайта.</p>
+    <input type="password" id="password" placeholder="Пароль" aria-label="Пароль"
+           autocomplete="current-password" required>
+    <button type="submit" id="submit-btn">Открыть</button>
+    <div id="error" role="alert">Неверный пароль</div>
+    <p class="lock-foot">🔒&nbsp;Пароль запоминается только до закрытия вкладки</p>
+  </form>
+</div>
+
+<div id="unlocking" role="status" aria-live="polite">
+  <div class="spinner" aria-hidden="true"></div>
+  <div>Расшифровываю навигатор…</div>
+</div>
+
+<!-- ДАШБОРД -->
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-main">
+      <h1 class="topbar-title"><span aria-hidden="true">🧭</span>Навигатор</h1>
+      <div class="topbar-date" id="topbar-date"></div>
+      <a class="btn-logout" href="index.html">📋 План</a>
+      <a class="btn-logout" href="ideas.html">💡 Идеи</a>
+      <a class="btn-logout" href="content.html">🎬 Контент</a>
+      <a class="btn-logout" href="tracker.html">🌙 Мотиватор</a>
+      <a class="btn-logout" href="avito.html">📈 Авито</a>
+      <a class="btn-logout" href="journal.html">📒 Журнал</a>
+      <a class="btn-logout" href="goals.html">🎯 Цели</a>
+      <a class="btn-logout" href="exercises.html">💪 Упражнения</a>
+      <button type="button" class="btn-logout" id="lock-again">Выйти</button>
+    </div>
+  </header>
+  <main id="content"></main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PBKDF2_ITERATIONS = 200000;      // контракт (crypt.js / index.html)
+  var SALT_LEN = 16, IV_LEN = 12, TAG_LEN = 16;
+  var SESSION_KEY = 'plan_pw_v1';      // общий ключ сессии сайта
+  var ENC_URL = 'data/navigator.enc';
+
+  var form = document.getElementById('lock-form');
+  var passInput = document.getElementById('password');
+  var errorBox = document.getElementById('error');
+  var submitBtn = document.getElementById('submit-btn');
+  var contentEl = document.getElementById('content');
+  var appEl = document.getElementById('app');
+  var unlockingEl = document.getElementById('unlocking');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showError(msg) { errorBox.textContent = msg || 'Неверный пароль'; errorBox.classList.add('show'); }
+  function hideError() { errorBox.classList.remove('show'); }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1600);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64.replace(/\s+/g, ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // Тот же контейнер, что plan.enc: PBKDF2(200k) -> AES-256-GCM
+  async function decrypt(b64, password) {
+    var raw = b64ToBytes(b64);
+    if (raw.length < SALT_LEN + IV_LEN + TAG_LEN) throw new Error('bad format');
+    var salt = raw.subarray(0, SALT_LEN);
+    var iv = raw.subarray(SALT_LEN, SALT_LEN + IV_LEN);
+    var ct = raw.subarray(SALT_LEN + IV_LEN);
+    var enc = new TextEncoder();
+    var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    return new TextDecoder('utf-8').decode(pt);
+  }
+
+  function renderNavigator(data) {
+    var html = '';
+    var secs = (data && data.sections) || [];
+    html += '<p class="hint">Обновлено: ' + esc(data.generated || '') +
+            ' · разделов: ' + secs.length +
+            (data.n_links ? ' · ссылок: ' + esc(data.n_links) : '') + '</p>';
+    secs.forEach(function (s) {
+      var open = !!s.open;
+      html += '<section class="sec' + (open ? ' open' : '') + '" data-id="' + esc(s.id) + '">' +
+        '<h2 class="sec-h"><button type="button" class="sec-btn" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="sec-t">' + esc(s.title) + '</span>' +
+        '<span class="chev" aria-hidden="true">›</span></button></h2>' +
+        '<div class="sec-body">' + (s.html || '') + '</div></section>';
+    });
+    contentEl.innerHTML = html;
+    document.getElementById('topbar-date').textContent = 'обновлено ' + (data.generated || '');
+    document.getElementById('lock').style.display = 'none';
+    unlockingEl.classList.remove('show');
+    appEl.classList.add('show');
+    contentEl.classList.add('show');
+    window.SiteNav && window.SiteNav.enhance && window.SiteNav.enhance();
+    window.scrollTo(0, 0);
+  }
+
+  async function openNav(password, silent) {
+    var resp = await fetch(ENC_URL, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('load failed');
+    var text = await resp.text();
+    var payload = JSON.parse(await decrypt(text, password));
+    renderNavigator(payload);
+    passInput.value = '';
+    try { sessionStorage.setItem(SESSION_KEY, password); } catch (e) {}
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError();
+    var password = passInput.value;
+    if (!password) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Проверяю…';
+    try {
+      await openNav(password);
+    } catch (err) {
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      } else {
+        showError('Неверный пароль');
+        passInput.select(); passInput.focus();
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Открыть';
+    }
+  });
+
+  document.getElementById('lock-again').addEventListener('click', function () {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+    contentEl.innerHTML = '';
+    contentEl.classList.remove('show');
+    appEl.classList.remove('show');
+    document.getElementById('lock').style.display = '';
+    passInput.value = '';
+    hideError();
+    passInput.focus();
+  });
+
+  // аккордеон
+  contentEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.sec-btn') : null;
+    if (btn) {
+      var sec = btn.closest('.sec');
+      var open = sec.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+    var code = e.target.closest ? e.target.closest('code.cp') : null;
+    if (code) {
+      var txt = code.getAttribute('data-copy') || code.textContent || '';
+      function done() { toast('Скопировано: ' + (txt.length > 60 ? txt.slice(0, 57) + '…' : txt)); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+      } else {
+        fallbackCopy(txt, done);
+      }
+    }
+  });
+
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // авто-вход из сессии (пароль уже введён на другой странице дашборда)
+  (async function restoreSession() {
+    var saved = null;
+    try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!saved) return;
+    unlockingEl.classList.add('show');
+    try {
+      await openNav(saved, true);
+    } catch (err) {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e2) {}
+      unlockingEl.classList.remove('show');
+      if (err && err.message === 'load failed') {
+        showError('Данные ещё не опубликованы — попробуйте позже.');
+      }
+    }
+  })();
+})();
+</script>
+<script src="site-nav/site-nav.js"></script>
+</body>
+</html>
