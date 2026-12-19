@@ -1,0 +1,593 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F3F4">
+  <title>Макет онлайн-записи — стиль 5 · Google × монохром</title>
+  <meta name="description" content="Макет всех экранов страницы онлайн-записи на массаж в стиле 5 «Google × монохром — чёрный акцент»: выбор времени, контакты, заявка на проверке, состояния.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+
+<header class="page-head wrap">
+  <p class="page-kicker">Массаж · онлайн-запись · макет экранов</p>
+  <h1>Макет страницы записи — стиль 5 «Google × монохром»</h1>
+  <p class="page-lead">Все экраны и состояния, mobile-first 390&nbsp;px. Токены и правила — из утверждённого блока <a href="../style/index.html#v-gm" style="color:#202124">стиля 5</a>: фон <b>#F1F3F4</b>, белые листы, текст <b>#202124</b>, подписи <b>#5F6368</b>, линии <b>#DADCE0</b>, Roboto, выбранное — вуаль <b>rgba(32,33,36,.12)</b> + рамка 1&nbsp;px <b>#202124</b>, hover <b>.08</b>, чёрные кнопки. Данные и номер телефона — вымышленные.</p>
+  <ul class="legend" aria-label="Палитра стиля 5">
+    <li class="sw"><i style="background:#F1F3F4"></i>Фон <b>#F1F3F4</b></li>
+    <li class="sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></li>
+    <li class="sw"><i style="background:#202124"></i>Текст <b>#202124</b></li>
+    <li class="sw"><i style="background:#5F6368"></i>Подписи <b>#5F6368</b></li>
+    <li class="sw"><i style="background:#DADCE0"></i>Линии <b>#DADCE0</b></li>
+    <li class="sw"><i style="background:rgba(32,33,36,.12)"></i>Выбрано <b>вуаль .12 + рамка</b></li>
+    <li class="sw"><i style="background:#B3261E"></i>Ошибка <b>#B3261E</b></li>
+  </ul>
+</header>
+
+<div class="anchors">
+  <div class="wrap">
+    <nav aria-label="Экраны макета">
+      <a class="achip" href="#s1">Экран 1 · Когда</a>
+      <a class="achip" href="#s2">Экран 2 · Куда и как</a>
+      <a class="achip" href="#s3">Экран 3 · Заявка на проверке</a>
+      <a class="achip" href="#states">Состояния</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══════════════════ ЭКРАН 1 ═══════════════════ -->
+<section class="block wrap" id="s1">
+  <div class="block-head">
+    <h2>Экран 1 · «Когда вам удобно?»</h2>
+    <p class="block-lead">Шапка услуги → лента дат 7×2 (14 дней, серые дни «нет») → кнопка <strong>«Показать все даты»</strong> (раскрывает календарь до 60 дней) → слоты <strong>09:00–20:00 с шагом 30 минут</strong> (занятые скрыты, поэтому в сетке пропуски) → сводка «Выбрано» и <strong>«Далее →»</strong>.</p>
+  </div>
+  <div class="screens screens--one">
+    <figure class="sfig">
+      <figcaption><b>Экран 1 · Когда вам удобно?</b><span>выбрано: пт, 25 дек · 14:00–15:30</span></figcaption>
+      <div class="phone" data-style="gm" id="phone-when">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="h1">Когда вам удобно?</div>
+          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+
+          <div class="sheet sheet-dates">
+            <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
+              <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
+              <span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none">&nbsp;</span></span>
+              <span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span>
+              <span class="day is-off"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
+            </div>
+            <p class="tiny">Серый день — свободного времени нет</p>
+            <button type="button" class="btn-dates">Показать все даты</button>
+            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
+          </div>
+
+          <div class="sheet sheet-slots">
+            <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
+            <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
+              <span class="slot">09:00</span>
+              <span class="slot">09:30</span>
+              <span class="slot">10:00</span>
+              <span class="slot">11:00</span>
+              <span class="slot">11:30</span>
+              <span class="slot">12:30</span>
+              <span class="slot is-sel">14:00</span>
+              <span class="slot">14:30</span>
+              <span class="slot">15:30</span>
+              <span class="slot">16:00</span>
+              <span class="slot">17:30</span>
+              <span class="slot">18:00</span>
+              <span class="slot">19:00</span>
+              <span class="slot">20:00</span>
+            </div>
+            <p class="tiny">Шаг 30 минут · сеанс 1,5 часа · занятые окна не показываются</p>
+          </div>
+
+          <div class="actions">
+            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+            <button type="button" class="btn btn-primary block">Далее →</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════════ ЭКРАН 2 ═══════════════════ -->
+<section class="block wrap" id="s2">
+  <div class="block-head">
+    <h2>Экран 2 · «Куда и как?»</h2>
+    <p class="block-lead">Сводка выбранного времени → формат <strong>«у меня / выезд на дом»</strong> → имя, телефон (+7), комментарий, чекбокс согласия со ссылкой «Политика» → <strong>«Записаться»</strong>. Поле «Адрес / район» появляется только при выезде (см. состояние «Выезд на дом»).</p>
+  </div>
+  <div class="screens screens--one">
+    <figure class="sfig">
+      <figcaption><b>Экран 2 · Куда и как?</b><span>формат «у меня», заполнено</span></figcaption>
+      <div class="phone" data-style="gm" id="phone-contacts">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+
+          <div class="recap">
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+          </div>
+
+          <p class="flabel" id="fmt-label">Формат</p>
+          <div class="fmts" role="group" aria-labelledby="fmt-label">
+            <span class="fmt is-sel" role="button" tabindex="0" aria-pressed="true"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></span>
+            <span class="fmt" role="button" tabindex="0" aria-pressed="false"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></span>
+          </div>
+
+          <div class="field">
+            <label class="fl" for="f2-name">Имя <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="f2-name" type="text" value="Мария" autocomplete="given-name" maxlength="60">
+          </div>
+          <div class="field">
+            <label class="fl" for="f2-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="f2-phone" type="tel" value="+7 913 123-45-67" autocomplete="tel" inputmode="tel" maxlength="18">
+          </div>
+          <div class="field">
+            <label class="fl" for="f2-comment">Комментарий <span class="opt">— необязательно</span></label>
+            <textarea class="inp" id="f2-comment" rows="2" maxlength="300" placeholder="Пожелания, как вас найти, противопоказания"></textarea>
+          </div>
+
+          <label class="consent">
+            <input class="sr-only" type="checkbox" checked aria-label="Согласен на обработку персональных данных">
+            <span class="cb is-on" aria-hidden="true">✓</span>
+            <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#policy-note">Политика</a></span>
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary block">Записаться</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════════ ЭКРАН 3 ═══════════════════ -->
+<section class="block wrap" id="s3">
+  <div class="block-head">
+    <h2>Экран 3 · «Заявка на проверке»</h2>
+    <p class="block-lead">После нажатия «Записаться»: <strong>«Заявка отправлена» + статус «на проверке»</strong>, текст «Я свяжусь с вами и подтвержу запись. Пока не подтвердил — запись может быть отменена», сводка (дата, время, услуга, цена, формат) и телефон. Ниже в состояниях — вариант <strong>«Вы записаны!»</strong> после подтверждения мастера.</p>
+  </div>
+  <div class="screens screens--one">
+    <figure class="sfig">
+      <figcaption><b>Экран 3 · Заявка на проверке</b><span>экран после отправки формы</span></figcaption>
+      <div class="phone" data-style="gm" id="phone-pending">
+        <div class="scr scr-done scr-pad">
+          <div class="scr-top"><span class="step">Готово</span></div>
+          <div class="done-ic pend" aria-hidden="true"></div>
+          <div class="h1">Заявка отправлена</div>
+          <div class="status-row"><span class="status-pill">на проверке</span></div>
+          <p class="done-note">Я свяжусь с вами и подтвержу запись.</p>
+          <p class="done-sub">Пока не подтвердил — запись может быть отменена.</p>
+
+          <div class="done-card">
+            <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+            <div class="done-row"><span>Формат</span><span>у меня</span></div>
+          </div>
+
+          <p class="done-sub">Если что-то изменится — позвоните или напишите: <a class="lnk" href="tel:+79130000000">+7 (913) 000-00-00</a></p>
+          <p class="tiny">Перенос и отмена — через мастера.</p>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════════ СОСТОЯНИЯ ═══════════════════ -->
+<section class="block wrap" id="states">
+  <div class="block-head">
+    <h2>Состояния и дополнительные экраны</h2>
+    <p class="block-lead">Пустой день, слот только что заняли, ошибки полей, загрузка (скелетон и спиннер), раскрытый календарь до 60 дней, формат «выезд на дом» с адресом, подтверждённая запись «Вы записаны!».</p>
+  </div>
+  <div class="screens">
+
+    <!-- A. В этот день свободного времени нет -->
+    <figure class="sfig">
+      <figcaption><b>Состояние · пустой день</b><span>«В этот день свободного времени нет»</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="h1">Когда вам удобно?</div>
+          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+
+          <div class="sheet sheet-dates">
+            <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
+              <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
+              <span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off is-sel"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">пт</span><span class="num">25</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span>
+              <span class="day is-off"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
+            </div>
+            <p class="tiny">Серый день — свободного времени нет</p>
+            <button type="button" class="btn-dates">Показать все даты</button>
+            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
+          </div>
+
+          <div class="sheet sheet-slots">
+            <div class="slots-head"><span class="slots-day">среда, 23 декабря</span><span class="slots-cnt">0 окон</span></div>
+            <div class="alert alert-note" role="status">
+              <strong>В этот день свободного времени нет.</strong>
+              <span>Выберите другую дату — свободные дни отмечены в ленте выше.</span>
+            </div>
+            <p class="tiny">Ещё вариант — раскрыть календарь до 60 дней кнопкой «Показать все даты».</p>
+          </div>
+
+          <div class="actions">
+            <p class="sum">Выберите время</p>
+            <button type="button" class="btn btn-primary block" disabled aria-disabled="true">Далее →</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- B. Это время только что заняли -->
+    <figure class="sfig">
+      <figcaption><b>Состояние · слот заняли</b><span>«Это время только что заняли — выберите другое»</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="h1">Когда вам удобно?</div>
+          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+
+          <div class="sheet sheet-dates">
+            <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
+              <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
+              <span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none">&nbsp;</span></span>
+              <span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span>
+              <span class="day is-off"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></span>
+              <span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none">&nbsp;</span></span>
+              <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
+              <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
+            </div>
+            <p class="tiny">Серый день — свободного времени нет</p>
+            <button type="button" class="btn-dates">Показать все даты</button>
+            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
+          </div>
+
+          <div class="sheet sheet-slots">
+            <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">13 окон</span></div>
+            <div class="alert alert-err" role="alert">
+              <strong>Это время только что заняли — выберите другое.</strong>
+              <span>Слот 14:00 исчез из списка. Выберите любой свободный слот ниже.</span>
+            </div>
+            <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
+              <span class="slot">09:00</span>
+              <span class="slot">09:30</span>
+              <span class="slot">10:00</span>
+              <span class="slot">11:00</span>
+              <span class="slot">11:30</span>
+              <span class="slot">12:30</span>
+              <span class="slot">14:30</span>
+              <span class="slot">15:30</span>
+              <span class="slot">16:00</span>
+              <span class="slot">17:30</span>
+              <span class="slot">18:00</span>
+              <span class="slot">19:00</span>
+              <span class="slot">20:00</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <p class="sum">Выберите время</p>
+            <button type="button" class="btn btn-primary block" disabled aria-disabled="true">Далее →</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- C. Ошибки полей -->
+    <figure class="sfig">
+      <figcaption><b>Состояние · ошибки полей</b><span>пустое имя, неполный телефон, нет адреса, нет согласия</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+
+          <div class="recap">
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+          </div>
+
+          <p class="flabel">Формат</p>
+          <div class="fmts" role="group" aria-label="Формат">
+            <span class="fmt" role="button" tabindex="0" aria-pressed="false"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></span>
+            <span class="fmt is-sel" role="button" tabindex="0" aria-pressed="true"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></span>
+          </div>
+
+          <div class="field is-err">
+            <label class="fl" for="e-name">Имя <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="e-name" type="text" value="" placeholder="Как к вам обращаться" aria-invalid="true" aria-describedby="e-name-err">
+            <p class="err-msg" id="e-name-err" role="alert">Укажите имя — как к вам обращаться</p>
+          </div>
+          <div class="field is-err">
+            <label class="fl" for="e-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="e-phone" type="tel" value="+7 913 12" inputmode="tel" aria-invalid="true" aria-describedby="e-phone-err">
+            <p class="err-msg" id="e-phone-err" role="alert">Телефон неполный — введите номер полностью: +7 и 10 цифр</p>
+          </div>
+          <div class="field is-err">
+            <label class="fl" for="e-addr">Адрес / район <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="e-addr" type="text" value="" placeholder="Улица, дом, квартира или район" aria-invalid="true" aria-describedby="e-addr-err">
+            <p class="err-msg" id="e-addr-err" role="alert">Укажите адрес или район — куда выезжать</p>
+          </div>
+          <div class="field">
+            <label class="fl" for="e-comment">Комментарий <span class="opt">— необязательно</span></label>
+            <textarea class="inp" id="e-comment" rows="2" placeholder="Пожелания, как вас найти, противопоказания"></textarea>
+          </div>
+
+          <label class="consent is-err">
+            <input class="sr-only" type="checkbox" aria-label="Согласен на обработку персональных данных" aria-invalid="true" aria-describedby="e-consent-err">
+            <span class="cb" aria-hidden="true">✓</span>
+            <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#policy-note">Политика</a></span>
+          </label>
+          <p class="err-msg consent-err" id="e-consent-err" role="alert">Отметьте согласие на обработку персональных данных</p>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary block">Записаться</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- D. Загрузка — скелетон -->
+    <figure class="sfig">
+      <figcaption><b>Состояние · загрузка (скелетон)</b><span>даты и слоты ещё не пришли</span></figcaption>
+      <div class="phone" data-style="gm" role="img" aria-label="Загрузка: скелетон экрана выбора времени">
+        <div class="scr" aria-busy="true">
+          <span class="sr-only" role="status">Загружаем свободное время…</span>
+          <div class="scr-top"><span class="sk sk-line" style="width:42%;height:10px;margin:0"></span></div>
+          <span class="sk sk-line" style="width:64%;height:26px;border-radius:6px;margin-bottom:8px"></span>
+          <span class="sk sk-line" style="width:52%"></span>
+          <div class="sheet sheet-dates" style="margin-top:4px">
+            <div class="dates" aria-hidden="true">
+              <span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span>
+              <span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span>
+            </div>
+            <span class="sk sk-line" style="width:46%;margin:10px 0 0"></span>
+          </div>
+          <div class="sheet sheet-slots">
+            <div class="slots-head"><span class="sk sk-line" style="width:54%;margin:0"></span></div>
+            <div class="slots" aria-hidden="true" style="margin-top:8px">
+              <span class="sk sk-slot"></span><span class="sk sk-slot"></span><span class="sk sk-slot"></span>
+              <span class="sk sk-slot"></span><span class="sk sk-slot"></span><span class="sk sk-slot"></span>
+              <span class="sk sk-slot"></span><span class="sk sk-slot"></span><span class="sk sk-slot"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <span class="sk sk-line" style="width:72%;margin:0"></span>
+            <span class="sk sk-btn" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- E. Отправка заявки — спиннер -->
+    <figure class="sfig">
+      <figcaption><b>Состояние · отправка заявки</b><span>спиннер в кнопке, поля заблокированы</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr is-sending" aria-busy="true">
+          <div class="scr-top"><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+
+          <div class="recap">
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+          </div>
+
+          <p class="flabel">Формат</p>
+          <div class="fmts" role="group" aria-label="Формат">
+            <span class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></span>
+            <span class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></span>
+          </div>
+
+          <div class="field">
+            <label class="fl" for="ld-name">Имя <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="ld-name" type="text" value="Мария" tabindex="-1">
+          </div>
+          <div class="field">
+            <label class="fl" for="ld-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="ld-phone" type="tel" value="+7 913 123-45-67" tabindex="-1">
+          </div>
+          <div class="field">
+            <label class="fl" for="ld-comment">Комментарий <span class="opt">— необязательно</span></label>
+            <textarea class="inp" id="ld-comment" rows="2" tabindex="-1"></textarea>
+          </div>
+          <label class="consent">
+            <input class="sr-only" type="checkbox" checked aria-label="Согласен на обработку персональных данных" tabindex="-1">
+            <span class="cb is-on" aria-hidden="true">✓</span>
+            <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#policy-note">Политика</a></span>
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary block" aria-busy="true"><span class="spin" aria-hidden="true"></span> Отправляем…</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- F. Календарь раскрыт до 60 дней -->
+    <figure class="sfig">
+      <figcaption><b>Состояние · «Показать все даты» раскрыто</b><span>календарь до 60 дней: декабрь 2026 → 15 февраля 2027</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr scr-pad">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="h1">Когда вам удобно?</div>
+          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+
+          <div class="sheet sheet-dates">
+            <div class="cal" role="group" aria-label="Календарь до 60 дней">
+              <span class="cal-h" style="padding-top:0">Декабрь 2026</span>
+              <span class="dow">пн</span><span class="dow">вт</span><span class="dow">ср</span><span class="dow">чт</span><span class="dow">пт</span><span class="dow">сб</span><span class="dow">вс</span>
+              <span class="cday is-empty"></span>
+              <span class="cday">1</span><span class="cday">2</span><span class="cday">3</span><span class="cday">4</span><span class="cday">5</span><span class="cday is-off">6</span>
+              <span class="cday">7</span><span class="cday">8</span><span class="cday">9</span><span class="cday">10</span><span class="cday">11</span><span class="cday">12</span><span class="cday is-off">13</span>
+              <span class="cday">14</span><span class="cday">15</span><span class="cday">16</span><span class="cday">17</span><span class="cday">18</span><span class="cday">19</span><span class="cday is-off">20</span>
+              <span class="cday is-off">21</span><span class="cday">22</span><span class="cday is-off">23</span><span class="cday">24</span><span class="cday is-sel">25</span><span class="cday">26</span><span class="cday is-off">27</span>
+              <span class="cday is-off">28</span><span class="cday">29</span><span class="cday">30</span><span class="cday is-off">31</span>
+              <span class="cal-h">Январь 2027</span>
+              <span class="dow">пн</span><span class="dow">вт</span><span class="dow">ср</span><span class="dow">чт</span><span class="dow">пт</span><span class="dow">сб</span><span class="dow">вс</span>
+              <span class="cday is-empty"></span><span class="cday is-empty"></span><span class="cday is-empty"></span><span class="cday is-empty"></span>
+              <span class="cday">1</span><span class="cday">2</span><span class="cday is-off">3</span>
+              <span class="cday is-off">4</span><span class="cday">5</span><span class="cday">6</span><span class="cday">7</span><span class="cday">8</span><span class="cday">9</span><span class="cday is-off">10</span>
+              <span class="cday is-off">11</span><span class="cday">12</span><span class="cday">13</span><span class="cday">14</span><span class="cday">15</span><span class="cday">16</span><span class="cday is-off">17</span>
+              <span class="cday is-off">18</span><span class="cday">19</span><span class="cday">20</span><span class="cday">21</span><span class="cday">22</span><span class="cday">23</span><span class="cday is-off">24</span>
+              <span class="cday is-off">25</span><span class="cday">26</span><span class="cday">27</span><span class="cday">28</span><span class="cday">29</span><span class="cday">30</span><span class="cday is-off">31</span>
+            </div>
+            <p class="tiny" style="margin-top:8px !important">И ещё до 15 февраля 2027. Серые дни — свободного времени нет.</p>
+            <button type="button" class="btn-dates">Свернуть до 14 дней</button>
+          </div>
+
+          <div class="sheet sheet-slots">
+            <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
+            <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
+              <span class="slot">09:00</span>
+              <span class="slot">09:30</span>
+              <span class="slot">10:00</span>
+              <span class="slot">11:00</span>
+              <span class="slot">11:30</span>
+              <span class="slot">12:30</span>
+              <span class="slot is-sel">14:00</span>
+              <span class="slot">14:30</span>
+              <span class="slot">15:30</span>
+              <span class="slot">16:00</span>
+              <span class="slot">17:30</span>
+              <span class="slot">18:00</span>
+              <span class="slot">19:00</span>
+              <span class="slot">20:00</span>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:12px">
+            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+            <button type="button" class="btn btn-primary block">Далее →</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- G. Выезд на дом -->
+    <figure class="sfig">
+      <figcaption><b>Доп. экран · «выезд на дом»</b><span>появляется поле «Адрес / район»</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+
+          <div class="recap">
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+          </div>
+
+          <p class="flabel">Формат</p>
+          <div class="fmts" role="group" aria-label="Формат">
+            <span class="fmt" role="button" tabindex="0" aria-pressed="false"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></span>
+            <span class="fmt is-sel" role="button" tabindex="0" aria-pressed="true"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></span>
+          </div>
+
+          <div class="field">
+            <label class="fl" for="t-name">Имя <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="t-name" type="text" value="Мария" autocomplete="given-name" maxlength="60">
+          </div>
+          <div class="field">
+            <label class="fl" for="t-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="t-phone" type="tel" value="+7 913 123-45-67" autocomplete="tel" inputmode="tel" maxlength="18">
+          </div>
+          <div class="field">
+            <label class="fl" for="t-addr">Адрес / район <span class="req" aria-hidden="true">*</span></label>
+            <input class="inp" id="t-addr" type="text" value="ул. Волгоградская, 12, кв. 45" autocomplete="street-address" maxlength="120">
+          </div>
+          <div class="field">
+            <label class="fl" for="t-comment">Комментарий <span class="opt">— необязательно</span></label>
+            <textarea class="inp" id="t-comment" rows="2" maxlength="300" placeholder="Как вас найти: подъезд, домофон, этаж">Кемерово, 2-й подъезд, код 45</textarea>
+          </div>
+
+          <label class="consent">
+            <input class="sr-only" type="checkbox" checked aria-label="Согласен на обработку персональных данных">
+            <span class="cb is-on" aria-hidden="true">✓</span>
+            <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#policy-note">Политика</a></span>
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary block">Записаться</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <!-- H. Вы записаны! (после подтверждения) -->
+    <figure class="sfig">
+      <figcaption><b>Доп. экран · «Вы записаны!»</b><span>после подтверждения мастером (опционально)</span></figcaption>
+      <div class="phone" data-style="gm">
+        <div class="scr scr-done scr-pad">
+          <div class="scr-top"><span class="step">Готово</span></div>
+          <div class="done-ic" aria-hidden="true">✓</div>
+          <div class="h1">Вы записаны!</div>
+          <p class="done-note">Мастер подтвердил запись.</p>
+          <p class="done-sub">Жду вас в назначенное время.</p>
+
+          <div class="done-card">
+            <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+            <div class="done-row"><span>Формат</span><span>у меня</span></div>
+          </div>
+
+          <p class="done-sub">Если что-то изменится — позвоните или напишите: <a class="lnk" href="tel:+79130000000">+7 (913) 000-00-00</a></p>
+          <p class="tiny">Перенос и отмена — через мастера.</p>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+
+  <div class="note-box" id="policy-note">
+    <b>Заметки к макету.</b> Ссылка «Политика» в чекбоксе согласия ведёт на страницу политики обработки персональных данных (152-ФЗ) — текст готовится отдельно. Номер телефона <b>+7 (913) 000-00-00</b> — заглушка. Цвет ошибки <b>#B3261E</b> и фон <b>#FCE8E6</b> — добавленный в макет токен: в утверждённом блоке стиля 5 токена ошибки не было (Material-пара к палитре Google). Текст «Заявка отправлена · на проверке» разбит на заголовок и статус-плашку — слова те же.
+  </div>
+</section>
+
+</main>
+
+<footer class="page-foot wrap">
+  <p>Стиль 5 «Google × монохром — чёрный акцент» — токены из <a href="../style/index.html#v-gm">style/index.html</a>. UX-прототип потока — <a href="../proto/index.html">proto/</a>. Шрифты Roboto локальные — <code>../style/fonts/</code>.</p>
+  <p>Данные, даты и номер телефона вымышленные. Страница публичная, без пароля.</p>
+</footer>
+
+</body>
+</html>
