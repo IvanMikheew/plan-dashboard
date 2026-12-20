@@ -7,16 +7,16 @@
 body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; color: #1c211c; background: #efece4; }
 .sheet { width: 210mm; min-height: 297mm; margin: 0 auto 8mm; padding: 10mm 12mm 14mm; background: #fff; page-break-after: always; position: relative; overflow: hidden; }
 @media print { body { background: #fff; } .sheet { margin: 0; } }
-.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #20261f; padding-bottom: 2.6mm; margin-bottom: 3.4mm; }
-h1 { font-size: 17.5pt; margin: 0; line-height: 1.1; letter-spacing: -0.3pt; }
-.num { font-size: 24pt; font-weight: 800; color: #2f5d50; line-height: 1; margin-right: 2.5mm; }
-.meta { font-size: 10.8pt; color: #6a7268; text-align: right; white-space: nowrap; line-height: 1.3; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 4mm; border-bottom: 2.5px solid #20261f; padding-bottom: 2.8mm; margin-bottom: 4mm; }
+h1 { font-size: 22.5pt; margin: 0; line-height: 1.08; letter-spacing: -0.4pt; flex: 1; min-width: 0; }
+.num { font-size: 31pt; font-weight: 800; color: #2f5d50; line-height: 0.95; margin-right: 2.8mm; vertical-align: -1pt; }
+.meta { font-size: 10.8pt; color: #6a7268; text-align: right; white-space: nowrap; line-height: 1.3; flex: 0 0 auto; }
 .meta b { color: #20261f; font-size: 12.4pt; }
 .grid { display: flex; gap: 4mm; align-items: flex-start; }
 .text { flex: 1.18; min-width: 0; }
 .imgs { flex: 0.82; }
 .block { margin: 0 0 1.9mm; }
-.label { font-size: 10.8pt; text-transform: uppercase; letter-spacing: .04em; color: #2f5d50; font-weight: 800; margin-bottom: 0.5mm; }
+.label { font-size: 11.4pt; text-transform: uppercase; letter-spacing: .05em; color: #2f5d50; font-weight: 800; margin-bottom: 0.8mm; }
 .val { font-size: 13.2pt; line-height: 1.28; }
 .note { background: #fbf0ee; border-left: 3px solid #8f3b32; padding: 1.6mm 2.4mm; font-size: 11.2pt; color: #5e2a25; margin-top: 1.4mm; }
 figure { margin: 0 0 1.9mm; }
@@ -47,7 +47,7 @@ footer { position: absolute; bottom: 6mm; left: 12mm; right: 12mm; border-top: 1
 .title .fact b { display: block; font-size: 20pt; color: #20261f; }
 .title .fact span { font-size: 10pt; color: #6a7268; text-transform: uppercase; letter-spacing: .06em; }
 .title .legend { margin-top: 7mm; font-size: 11.6pt; color: #46503f; max-width: 180mm; line-height: 1.45; }
-.toc h2 { font-size: 24pt; margin: 0 0 3mm; }
+.toc h2 { font-size: 29pt; margin: 0 0 3.5mm; }
 .toc-cols { display: flex; gap: 7mm; align-items: flex-start; }
 .toc-col { flex: 1; min-width: 0; }
 .toc-col ol { margin: 0; padding-left: 6.5mm; }
