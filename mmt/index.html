@@ -48,11 +48,14 @@ footer { position: absolute; bottom: 6mm; left: 12mm; right: 12mm; border-top: 1
 .title .fact span { font-size: 9pt; color: #6a7268; text-transform: uppercase; letter-spacing: .06em; }
 .title .legend { margin-top: 9mm; font-size: 10.2pt; color: #46503f; max-width: 172mm; line-height: 1.5; }
 .toc h2 { font-size: 24pt; margin: 0 0 5mm; }
-.toc ol { columns: 2; column-gap: 8mm; margin: 0; padding-left: 6.5mm; }
-.toc li { font-size: 10.4pt; line-height: 1.36; margin-bottom: 1.1mm; break-inside: avoid; }
+.toc-cols { display: flex; gap: 8mm; align-items: flex-start; }
+.toc-col { flex: 1; min-width: 0; }
+.toc-col ol { margin: 0; padding-left: 7mm; }
+.toc li { font-size: 10.4pt; line-height: 1.36; margin-bottom: 1.1mm; }
 .toc li a { color: #1c211c; text-decoration: none; }
 .toc li a::after { content: " · стр. " attr(data-p); color: #6a7268; font-size: 8.6pt; }
-.toc .grp { font-size: 9pt; text-transform: uppercase; letter-spacing: .07em; color: #2f5d50; font-weight: 700; margin: 3mm 0 1.5mm; break-inside: avoid; }
+.toc .grp { font-size: 9pt; text-transform: uppercase; letter-spacing: .07em; color: #2f5d50; font-weight: 700; margin: 0 0 1.5mm; }
+.toc .grp + .grp, .toc ol + .grp { margin-top: 3mm; }
 /* lightbox */
 #lb { position: fixed; inset: 0; background: rgba(10,14,11,.93); z-index: 9999; padding: 16px; cursor: zoom-out; }
 #lb[hidden] { display: none; }
@@ -82,8 +85,10 @@ IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/
 </div>
 <div class="sheet toc">
 <h2>Оглавление</h2>
-<ol>
-</ol><div class="grp">IMG_2745 — первая часть (6:46)</div><ol start="1"><li><a href="#s1" data-p="3">Передний пучок дельтовидной мышцы</a></li>
+<div class="toc-cols"><div class="toc-col">
+<div class="grp">IMG_2745 — первая часть (6:46)</div>
+<ol start="1">
+<li><a href="#s1" data-p="3">Передний пучок дельтовидной мышцы</a></li>
 <li><a href="#s2" data-p="4">Средний пучок дельтовидной мышцы</a></li>
 <li><a href="#s3" data-p="5">Задний (третий) пучок дельтовидной мышцы</a></li>
 <li><a href="#s4" data-p="6">Средняя порция трапециевидной мышцы</a></li>
@@ -104,7 +109,10 @@ IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/
 <li><a href="#s19" data-p="21">Грудино-ключично-сосцевидная мышца</a></li>
 <li><a href="#s20" data-p="22">Глубокие флексоры шеи</a></li>
 <li><a href="#s21" data-p="23">Малая грудная мышца</a></li>
-</ol><div class="grp">IMG_2746 — вторая часть (20:37)</div><ol start="22"><li><a href="#s22" data-p="24">Подключичная мышца</a></li>
+</ol>
+<div class="grp">IMG_2746 — вторая часть (20:37)</div>
+<ol start="22">
+<li><a href="#s22" data-p="24">Подключичная мышца</a></li>
 <li><a href="#s23" data-p="25">Жевательная мышца</a></li>
 <li><a href="#s24" data-p="26">Латеральная крыловидная мышца (через индикаторную руку)</a></li>
 <li><a href="#s25" data-p="27">Медиальная крыловидная мышца (через индикаторную руку)</a></li>
@@ -113,6 +121,10 @@ IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/
 <li><a href="#s28" data-p="30">Диафрагма (метод терапевтической локализации)</a></li>
 <li><a href="#s29" data-p="31">Прямая мышца бедра</a></li>
 <li><a href="#s30" data-p="32">Большая поясничная мышца (пучок подвздошно-поясничной)</a></li>
+</ol>
+</div><div class="toc-col">
+<div class="grp">IMG_2746 — вторая часть (20:37 — продолжение)</div>
+<ol start="31">
 <li><a href="#s31" data-p="33">Подвздошный пучок подвздошно-поясничной мышцы</a></li>
 <li><a href="#s32" data-p="34">Напрягатель широкой фасции бедра</a></li>
 <li><a href="#s33" data-p="35">Группа приводящих мышц</a></li>
@@ -144,6 +156,7 @@ IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/
 <li><a href="#s59" data-p="61">Длинный разгибатель спины (левая и правая сторона)</a></li>
 <li><a href="#s60" data-p="62">Разгибатели шеи</a></li>
 </ol>
+</div></div>
 </div>
 <div class="sheet" id="s1">
 <div class="head"><h1><span class="num">1</span>Передний пучок дельтовидной мышцы</h1><div class="meta"><b>IMG_2745 · 00:16</b><br>Касаткин: ДЕЛЬТОВИДНАЯ МЫШЦА</div></div>
