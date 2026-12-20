@@ -1,0 +1,1077 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ММТ — методичка (20.12.2026)</title>
+<style>
+@page { size: A4; margin: 9mm; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; color: #1c211c; background: #efece4; }
+.sheet { width: 210mm; min-height: 297mm; margin: 0 auto 8mm; padding: 10mm 12mm 14mm; background: #fff; page-break-after: always; position: relative; overflow: hidden; }
+@media print { body { background: #fff; } .sheet { margin: 0; } }
+.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #20261f; padding-bottom: 2.6mm; margin-bottom: 3.4mm; }
+h1 { font-size: 17.5pt; margin: 0; line-height: 1.1; letter-spacing: -0.3pt; }
+.num { font-size: 24pt; font-weight: 800; color: #2f5d50; line-height: 1; margin-right: 2.5mm; }
+.meta { font-size: 8.4pt; color: #6a7268; text-align: right; white-space: nowrap; line-height: 1.3; }
+.meta b { color: #20261f; font-size: 9.6pt; }
+.grid { display: flex; gap: 4.5mm; align-items: flex-start; }
+.text { flex: 1.04; min-width: 0; }
+.imgs { flex: 0.96; }
+.block { margin: 0 0 2.4mm; }
+.label { font-size: 7pt; text-transform: uppercase; letter-spacing: .08em; color: #6a7268; font-weight: 700; margin-bottom: 0.6mm; }
+.val { font-size: 8.7pt; line-height: 1.31; }
+.note { background: #fbf0ee; border-left: 3px solid #8f3b32; padding: 1.6mm 2.4mm; font-size: 8pt; color: #5e2a25; margin-top: 1.5mm; }
+figure { margin: 0 0 2.2mm; }
+figure img { max-width: 100%; width: auto; border: 1px solid #d9d3c6; display: block; margin: 0 auto; object-fit: contain; }
+a.zoom { display: block; cursor: zoom-in; }
+a.zoom:hover img { border-color: #2f5d50; box-shadow: 0 0 0 1px #2f5d50; }
+img.kifig { max-height: 66mm; }
+img.devpage { max-height: 58mm; }
+img.kasfig { max-height: 46mm; }
+figcaption { font-size: 6.6pt; color: #6a7268; margin-top: 0.4mm; line-height: 1.2; text-align: center; }
+.twopages { display: flex; gap: 1.6mm; }
+.twopages figure { flex: 1; min-width: 0; }
+.twopages img.kifig { max-height: none; width: 100%; }
+.smallimgs { display: flex; gap: 1.6mm; }
+.smallimgs figure { flex: 1; min-width: 0; }
+.smallimgs img { max-height: 22mm; }
+.legend a, .topbar a { color: #2f5d50; text-decoration: none; font-weight: 600; }
+footer { position: absolute; bottom: 6mm; left: 12mm; right: 12mm; border-top: 1px solid #d9d3c6; padding-top: 1.6mm; font-size: 6.8pt; color: #6a7268; display: flex; justify-content: space-between; }
+.sheet:last-child { page-break-after: auto; }
+.topbar { display: flex; gap: 6mm; font-size: 9pt; margin-bottom: 5mm; align-items: center; }
+.topbar .hint { color: #6a7268; }
+.title { text-align: left; padding-top: 30mm; }
+.title .kicker { font-size: 10pt; letter-spacing: .18em; text-transform: uppercase; color: #2f5d50; font-weight: 700; }
+.title h2 { font-size: 33pt; line-height: 1.05; margin: 3mm 0 6mm; letter-spacing: -0.6pt; }
+.title .sub { font-size: 12pt; color: #46503f; max-width: 130mm; line-height: 1.45; }
+.title .facts { margin-top: 10mm; display: flex; gap: 8mm; flex-wrap: wrap; }
+.title .fact { border-top: 2px solid #2f5d50; padding-top: 2mm; min-width: 34mm; }
+.title .fact b { display: block; font-size: 20pt; color: #20261f; }
+.title .fact span { font-size: 8pt; color: #6a7268; text-transform: uppercase; letter-spacing: .06em; }
+.title .legend { margin-top: 11mm; font-size: 8.8pt; color: #46503f; max-width: 160mm; line-height: 1.48; }
+.toc h2 { font-size: 22pt; margin: 0 0 5mm; }
+.toc ol { columns: 2; column-gap: 8mm; margin: 0; padding-left: 6mm; }
+.toc li { font-size: 8.3pt; line-height: 1.42; margin-bottom: 0.9mm; break-inside: avoid; }
+.toc li a { color: #1c211c; text-decoration: none; }
+.toc li a::after { content: " · стр. " attr(data-p); color: #6a7268; font-size: 7.4pt; }
+.toc .grp { font-size: 7.4pt; text-transform: uppercase; letter-spacing: .08em; color: #2f5d50; font-weight: 700; margin: 3mm 0 1.5mm; break-inside: avoid; }
+/* lightbox */
+#lb { position: fixed; inset: 0; background: rgba(10,14,11,.93); z-index: 9999; padding: 16px; cursor: zoom-out; }
+#lb[hidden] { display: none; }
+.lb-inner { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: default; }
+.lb-inner img { max-width: 96vw; max-height: calc(100vh - 64px); object-fit: contain; background: #fff; display: block; }
+.lb-bar { display: flex; gap: 14px; align-items: center; justify-content: center; font-size: 12px; color: #e9e6dc; }
+.lb-bar a { color: #9fe0c8; }
+.lb-bar button { background: #2f5d50; color: #fff; border: 0; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+@media print { #lb { display: none !important; } }
+</style></head><body>
+<div class="sheet title">
+<div class="topbar"><a href="metodichka.pdf">⬇ Скачать PDF</a><span class="hint">клик по картинке — открыть полностью</span></div><div class="kicker">Мануальное мышечное тестирование</div>
+<h2>ММТ.<br>Методичка по видео<br>со встречи с Матвеем</h2>
+<div class="sub">1 лист = 1 тест: что проверяем, как делать (по видео), как по Касаткину и в атласе Кирдогло, что смотреть. Картинки — из книг по ММТ в базе знаний.</div>
+<div class="facts">
+  <div class="fact"><b>60</b><span>тестов</span></div>
+  <div class="fact"><b>2</b><span>видео встречи</span></div>
+  <div class="fact"><b>4</b><span>книги-источника</span></div>
+  <div class="fact"><b>20.12.2026</b><span>дата встречи</span></div>
+</div>
+<div class="legend"><b>Источники.</b> Видео: IMG_2745.mov (6:46) и IMG_2746.mov (20:37), расшифровка локально (faster-whisper large-v3-turbo, word-level). Книги: Касаткин М.С. «Мануальное тестирование мышц» — техника и оценка; Кирдогло Г.К. «Мануальное мышечное тестирование: клинический атлас» (2022) — страницы тестов с фото и пояснениями; Дэвис и Дэвис «Триггерные точки. Пошаговое руководство» — страницы с мышцей и техникой; Пак «Избавься от триггерных точек» — рисунки по мышцам.<br><br>
+<b>Как читать.</b> Слева — тест: «Что проверяем», «Как делать (по видео Матвея)», «Как по Касаткину (сверка)», «По атласу Кирдогло», «Что смотреть». Справа — картинки: страницы атласа Кирдогло, фото техники у Касаткина, страница Дэвиса, рисунки Пака. В шапке листа — видео и таймкод. Клик по картинке открывает её полностью. Пометка «Проверь вручную» — место, где название в расшифровке неточное.<br><br>
+<b>Видео на Яндекс.Диске (общедоступно):</b><br>
+IMG_2745 — первая часть (6:46): <a href="https://disk.yandex.ru/i/NRvAfnUkbhZrcA">disk.yandex.ru/i/NRvAfnUkbhZrcA</a><br>
+IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/eYXzLoV4yLYIQw">disk.yandex.ru/i/eYXzLoV4yLYIQw</a><br>
+Таймкод каждого теста — в шапке его листа.</div>
+</div>
+<div class="sheet toc">
+<h2>Оглавление</h2>
+<ol>
+</ol><div class="grp">IMG_2745 — первая часть (6:46)</div><ol start="1"><li><a href="#s1" data-p="3">Передний пучок дельтовидной мышцы</a></li>
+<li><a href="#s2" data-p="4">Средний пучок дельтовидной мышцы</a></li>
+<li><a href="#s3" data-p="5">Задний (третий) пучок дельтовидной мышцы</a></li>
+<li><a href="#s4" data-p="6">Средняя порция трапециевидной мышцы</a></li>
+<li><a href="#s5" data-p="7">Верхняя порция трапециевидной мышцы + мышца, поднимающая лопатку</a></li>
+<li><a href="#s6" data-p="8">Грудинный пучок большой грудной мышцы</a></li>
+<li><a href="#s7" data-p="9">Ключичный пучок большой грудной мышцы</a></li>
+<li><a href="#s8" data-p="10">Широчайшая мышца спины (лёжа на спине)</a></li>
+<li><a href="#s9" data-p="11">Подлопаточная мышца — 1-й пучок</a></li>
+<li><a href="#s10" data-p="12">Подлопаточная мышца — 2-й пучок</a></li>
+<li><a href="#s11" data-p="13">Подостная мышца лопатки</a></li>
+<li><a href="#s12" data-p="14">Малая круглая мышца</a></li>
+<li><a href="#s13" data-p="15">Разгибатель запястья</a></li>
+<li><a href="#s14" data-p="16">Сгибатели запястья и пальцев</a></li>
+<li><a href="#s15" data-p="17">Двуглавая мышца плеча — короткая головка</a></li>
+<li><a href="#s16" data-p="18">Плечевая мышца (брахиалис)</a></li>
+<li><a href="#s17" data-p="19">Длинная головка двуглавой мышцы плеча</a></li>
+<li><a href="#s18" data-p="20">Группа лестничных мышц</a></li>
+<li><a href="#s19" data-p="21">Грудино-ключично-сосцевидная мышца</a></li>
+<li><a href="#s20" data-p="22">Глубокие флексоры шеи</a></li>
+<li><a href="#s21" data-p="23">Малая грудная мышца</a></li>
+</ol><div class="grp">IMG_2746 — вторая часть (20:37)</div><ol start="22"><li><a href="#s22" data-p="24">Подключичная мышца</a></li>
+<li><a href="#s23" data-p="25">Жевательная мышца</a></li>
+<li><a href="#s24" data-p="26">Латеральная крыловидная мышца (через индикаторную руку)</a></li>
+<li><a href="#s25" data-p="27">Медиальная крыловидная мышца (через индикаторную руку)</a></li>
+<li><a href="#s26" data-p="28">Латеральная крыловидная мышца — поворот нижней челюсти (левая/правая)</a></li>
+<li><a href="#s27" data-p="29">Медиальная крыловидная мышца — широкое открытие рта</a></li>
+<li><a href="#s28" data-p="30">Диафрагма (метод терапевтической локализации)</a></li>
+<li><a href="#s29" data-p="31">Прямая мышца бедра</a></li>
+<li><a href="#s30" data-p="32">Большая поясничная мышца (пучок подвздошно-поясничной)</a></li>
+<li><a href="#s31" data-p="33">Подвздошный пучок подвздошно-поясничной мышцы</a></li>
+<li><a href="#s32" data-p="34">Напрягатель широкой фасции бедра</a></li>
+<li><a href="#s33" data-p="35">Группа приводящих мышц</a></li>
+<li><a href="#s34" data-p="36">Большая/длинная приводящая мышца (отведение 15°)</a></li>
+<li><a href="#s35" data-p="37">Приводящая мышца (отведение 45–50°)</a></li>
+<li><a href="#s36" data-p="38">Гребенчатая мышца</a></li>
+<li><a href="#s37" data-p="39">Средняя ягодичная мышца</a></li>
+<li><a href="#s38" data-p="40">Передняя большеберцовая мышца</a></li>
+<li><a href="#s39" data-p="41">Длинный сгибатель большого пальца стопы</a></li>
+<li><a href="#s40" data-p="42">Длинная малоберцовая мышца</a></li>
+<li><a href="#s41" data-p="43">Третья малоберцовая мышца</a></li>
+<li><a href="#s42" data-p="44">Тонкая мышца (грацилис)</a></li>
+<li><a href="#s43" data-p="45">Группа квадрицепсов</a></li>
+<li><a href="#s44" data-p="46">Прямая мышца живота — тест 1 (лёжа, колени к себе)</a></li>
+<li><a href="#s45" data-p="47">Прямая мышца живота — тест 2 (сидя, руки крест-накрест)</a></li>
+<li><a href="#s46" data-p="48">Мышца отведения бедра — короткая амплитуда 15–20° (уточнить)</a></li>
+<li><a href="#s47" data-p="49">Икроножная мышца (латеральная и медиальная головки)</a></li>
+<li><a href="#s48" data-p="50">Камбаловидная мышца</a></li>
+<li><a href="#s49" data-p="51">Передняя зубчатая мышца (3 положения руки)</a></li>
+<li><a href="#s50" data-p="52">Широчайшая мышца спины — лёжа на спине (рука «в задний карман»)</a></li>
+<li><a href="#s51" data-p="53">Трёхглавая мышца голени (группа: икроножная + камбаловидная)</a></li>
+<li><a href="#s52" data-p="54">Группа хамстрингов (задняя группа бедра)</a></li>
+<li><a href="#s53" data-p="55">Бицепс бедра (двуглавая мышца бедра)</a></li>
+<li><a href="#s54" data-p="56">Полусухожильная и полуперепончатая мышцы</a></li>
+<li><a href="#s55" data-p="57">Большая ягодичная мышца</a></li>
+<li><a href="#s56" data-p="58">Грушевидная мышца</a></li>
+<li><a href="#s57" data-p="59">Широчайшая мышца спины — лёжа на животе (рука «в заднем кармане»)</a></li>
+<li><a href="#s58" data-p="60">Ромбовидные мышцы</a></li>
+<li><a href="#s59" data-p="61">Длинный разгибатель спины (левая и правая сторона)</a></li>
+<li><a href="#s60" data-p="62">Разгибатели шеи</a></li>
+</ol>
+</div>
+<div class="sheet" id="s1">
+<div class="head"><h1><span class="num">1</span>Передний пучок дельтовидной мышцы</h1><div class="meta"><b>IMG_2745 · 00:16</b><br>Касаткин: ДЕЛЬТОВИДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при одновременном сокращении всех пучков мышца осуществляет отведение руки во фронтальной плоскости. Передние пучки участвуют в боковом отведении руки при наружном вращении плеча. Средние пучки участвуют в боковом отведении плеча при его положении во внутреннем вращении, а также горизонтальном отведении. Задние пучки…</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент лёжа на спине. Рука поднята вверх (сгибание плеча); пациент удерживает положение, специалист давит руку вниз — «удерживай, раз-два-три».</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя). В зависимости от тестируемой порции мышцы пациента просят отвести руку во фронтальной плоскости или отвести в той же плоскости с сочетанным сгибанием или разгибанием в плечевом суставе. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 265</div><div class="val">Рис. В 264 ВЫВЕДЕНИЕ ПЛЕЧА Плечо пациента выводится в абдукцию до угла 80°, выполняется флексия 45° к фронтальной плоскости. В локтевом суставе флексия предплечья до угла 90° (рис. 8). РОТАЦИЯ ПЛЕЧА Выполняется наружная ротация плеча до угла 45° к горизонтальной плоскости (рис. 9).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_01_1_p265.jpg" data-cap="Кирдогло, атлас · стр. 265" target="_blank" rel="noopener"><img class="kifig" src="img/kir_01_1_p265.jpg" alt="Кирдогло, атлас · стр. 265" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 265</figcaption></figure><figure><a class="zoom" href="img/kir_01_2_p266.jpg" data-cap="Кирдогло, атлас · стр. 266" target="_blank" rel="noopener"><img class="kifig" src="img/kir_01_2_p266.jpg" alt="Кирдогло, атлас · стр. 266" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 266</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_01_p112.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 112" target="_blank" rel="noopener"><img class="devpage" src="img/dev_01_p112.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 112" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 112</figcaption></figure>
+<figure><a class="zoom" href="img/kas_01.jpg" data-cap="Касаткин, стр. 42 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_01.jpg" alt="Касаткин, стр. 42 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 42 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_01_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_01_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 1 из 60</span></footer>
+</div>
+<div class="sheet" id="s2">
+<div class="head"><h1><span class="num">2</span>Средний пучок дельтовидной мышцы</h1><div class="meta"><b>IMG_2745 · 00:25</b><br>Касаткин: ДЕЛЬТОВИДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при одновременном сокращении всех пучков мышца осуществляет отведение руки во фронтальной плоскости. Передние пучки участвуют в боковом отведении руки при наружном вращении плеча. Средние пучки участвуют в боковом отведении плеча при его положении во внутреннем вращении, а также горизонтальном отведении. Задние пучки…</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука отведена в сторону (положение для среднего пучка); пациент сопротивляется давлению специалиста вниз — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя). В зависимости от тестируемой порции мышцы пациента просят отвести руку во фронтальной плоскости или отвести в той же плоскости с сочетанным сгибанием или разгибанием в плечевом суставе. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 261</div><div class="val">Исходное положение пациента Сидя. Исходное положение врача Позади пациента со смещением на полкорпуса в сторону тестируемой мышцы. Для стабилизации корпуса пациента ладонь стабилизирующей руки располагается на уровне надплечья, избегая давления на акромиально-ключичный сустав и брюшко дельтовидной мышцы . Рука пациента пассивно выводится в абдукцию до угла 80°.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_02_1_p261.jpg" data-cap="Кирдогло, атлас · стр. 261" target="_blank" rel="noopener"><img class="kifig" src="img/kir_02_1_p261.jpg" alt="Кирдогло, атлас · стр. 261" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 261</figcaption></figure><figure><a class="zoom" href="img/kir_02_2_p262.jpg" data-cap="Кирдогло, атлас · стр. 262" target="_blank" rel="noopener"><img class="kifig" src="img/kir_02_2_p262.jpg" alt="Кирдогло, атлас · стр. 262" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 262</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_02_p112.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 112" target="_blank" rel="noopener"><img class="devpage" src="img/dev_02_p112.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 112" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 112</figcaption></figure>
+<figure><a class="zoom" href="img/kas_02.jpg" data-cap="Касаткин, стр. 42 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_02.jpg" alt="Касаткин, стр. 42 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 42 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_02_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_02_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 2 из 60</span></footer>
+</div>
+<div class="sheet" id="s3">
+<div class="head"><h1><span class="num">3</span>Задний (третий) пучок дельтовидной мышцы</h1><div class="meta"><b>IMG_2745 · 00:37</b><br>Касаткин: ДЕЛЬТОВИДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при одновременном сокращении всех пучков мышца осуществляет отведение руки во фронтальной плоскости. Передние пучки участвуют в боковом отведении руки при наружном вращении плеча. Средние пучки участвуют в боковом отведении плеча при его положении во внутреннем вращении, а также горизонтальном отведении. Задние пучки…</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Из положения руки для заднего пучка: пациент давит/сопротивляется движению вниз, специалист давит вниз — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя). В зависимости от тестируемой порции мышцы пациента просят отвести руку во фронтальной плоскости или отвести в той же плоскости с сочетанным сгибанием или разгибанием в плечевом суставе. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 267</div><div class="val">Плечо пациента выводится в абдукцию до угла 80°, выполняется экстензия 45° к фронтальной плоскости. В локтевом суставе флексия предплечья до угла 90°. Выполняется внутренняя ротация плеча до угла 45° к горизонтальной плоскости (рис. 13).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_03_1_p267.jpg" data-cap="Кирдогло, атлас · стр. 267" target="_blank" rel="noopener"><img class="kifig" src="img/kir_03_1_p267.jpg" alt="Кирдогло, атлас · стр. 267" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 267</figcaption></figure><figure><a class="zoom" href="img/kir_03_2_p268.jpg" data-cap="Кирдогло, атлас · стр. 268" target="_blank" rel="noopener"><img class="kifig" src="img/kir_03_2_p268.jpg" alt="Кирдогло, атлас · стр. 268" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 268</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_03_p112.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 112" target="_blank" rel="noopener"><img class="devpage" src="img/dev_03_p112.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 112" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 112</figcaption></figure>
+<figure><a class="zoom" href="img/kas_03.jpg" data-cap="Касаткин, стр. 43 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_03.jpg" alt="Касаткин, стр. 43 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 43 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_03_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_03_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 3 из 60</span></footer>
+</div>
+<div class="sheet" id="s4">
+<div class="head"><h1><span class="num">4</span>Средняя порция трапециевидной мышцы</h1><div class="meta"><b>IMG_2745 · 00:48</b><br>Касаткин: СРЕДНЯЯ ПОРЦИЯ ТРАПЕЦИЕВИДНОЙ МЫШЦЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном позвоночнике и голове приводит лопатку к позвоночнику. При сокращении всех частей мышцы также происходит сведение лопаток.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Плечо («плечико») приведено к себе, голова в нужном положении; из этого положения пациент поднимает руку вверх (движение лопатки), специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (лежа на животе – авторские тесты). Пациент разгибает руку в локтевом и плечевом суставах при отведении 90° и полной наружной ротации плеча (большой палец направлен за спину пациента). Специалист должен следить за этим движением. – Исходное положение специалиста. Специалист, стоя сзади пациента, стабилизирует его своим корпусом.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 163</div><div class="val">Исходное положение пациента Сидя либо стоя . Рука пациента со стороны тестируемой мышцы выводится в абдукцию 90°, экстензию 15°, исчерпывающую наружную ротацию. Исходное положение врача Стоя перед пациентом . Место контакта Стабилизирующая рука врача упирается в грудь пациента на уровне большой грудной мышцы .</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">трудности принятия и сохранения тестового положения. Если ромбовидные мышцы вовлечены в большей степени будет отмечаться скорее движение лопатки вверх, чем приближение ее к позвоночнику. Односторонняя слабость допускает отведение…</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_04_1_p163.jpg" data-cap="Кирдогло, атлас · стр. 163" target="_blank" rel="noopener"><img class="kifig" src="img/kir_04_1_p163.jpg" alt="Кирдогло, атлас · стр. 163" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 163</figcaption></figure>
+<figure><a class="zoom" href="img/dev_04_p68.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 68" target="_blank" rel="noopener"><img class="devpage" src="img/dev_04_p68.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 68" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 68</figcaption></figure>
+<figure><a class="zoom" href="img/kas_04.jpg" data-cap="Касаткин, стр. 36 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_04.jpg" alt="Касаткин, стр. 36 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 36 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_04_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_04_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 4 из 60</span></footer>
+</div>
+<div class="sheet" id="s5">
+<div class="head"><h1><span class="num">5</span>Верхняя порция трапециевидной мышцы + мышца, поднимающая лопатку</h1><div class="meta"><b>IMG_2745 · 01:08</b><br>Касаткин: ВЕРХНЯЯ ПОРЦИЯ ТРАПЕЦИЕВИДНОЙ МЫШЦЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном позвоночнике и голове поднимает лопатку. При фиксированной лопатке разгибает голову и шею.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Плечо приподнято к себе, голова наклонена/положена на это плечо; специалист возвращает голову на середину (центр стола), пациент удерживает — «верхняя порция вместе с мышцей, поднимающей лопатку», раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Надплечье поднято, голова/шея в латерофлексии в сторону поднятого плеча. Голова и шея должны быть незначительно ротированы от тестируемой стороны. – Исходное положение специалиста. Одна рука на плече, другая – на боковой поверхности головы в попытке развести плечо и голову (рис. 38).</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 161</div><div class="val">Латерофлексия в шейном отделе позвоночника 20-30° в сторону тестируемой мышцы (рис. 3). ПОВОРОТ ГОЛОВЫ Ротация в шейном отделе позвоночника 20° в сторону, противоположную тестируемой мышце (рис. 4). ВЫВЕДЕНИЕ ПЛЕЧА Исчерпывающее краниальное смещение плечевого пояса со стороны тестируемой мышцы (рис. 5). Основной вариант В данном тесте обе руки врача являются тестирующими.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">попытки пациента голову с плечом и ротировать голову во время тестирования.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_05_1_p161.jpg" data-cap="Кирдогло, атлас · стр. 161" target="_blank" rel="noopener"><img class="kifig" src="img/kir_05_1_p161.jpg" alt="Кирдогло, атлас · стр. 161" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 161</figcaption></figure><figure><a class="zoom" href="img/kir_05_2_p162.jpg" data-cap="Кирдогло, атлас · стр. 162" target="_blank" rel="noopener"><img class="kifig" src="img/kir_05_2_p162.jpg" alt="Кирдогло, атлас · стр. 162" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 162</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_05_p68.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 68" target="_blank" rel="noopener"><img class="devpage" src="img/dev_05_p68.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 68" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 68</figcaption></figure>
+<figure><a class="zoom" href="img/kas_05.jpg" data-cap="Касаткин, стр. 29 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_05.jpg" alt="Касаткин, стр. 29 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 29 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_05_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_05_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 5 из 60</span></footer>
+</div>
+<div class="sheet" id="s6">
+<div class="head"><h1><span class="num">6</span>Грудинный пучок большой грудной мышцы</h1><div class="meta"><b>IMG_2745 · 01:44</b><br>Касаткин: БОЛЬШАЯ ГРУДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном корпусе и свободной верхней конечности мышца осуществляет сгибание в плечевом суставе, приведение его к туловищу и внутреннюю ротацию. При поднятом плече и фиксированном корпусе – разгибание в плечевом суставе. Приподнимает ребра, участвуя в акте вдоха.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Локоть прямой, ладонь прямая; пациент сводит руку к центру (как «обнять»), специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">ключичной части: – Исходное положение пациента – лежа на спине. Рука пациента должна быть разогнута в локтевом суставе, согнута в плечевом суставе на 90°, осуществлена внутренняя ротация, большой палец направлен параллельно туловищу, каудально. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 169</div><div class="val">Исходное положение пациента Лежа на спине. Исходное положение врача С контрлатеральной стороны. Со стороны тестируемой мышцы выполняется флексия верхней конечности до угла 90° и исчерпывающая внутренняя ротация плеча. Тестирующая рука врача контактирует с рукой пациента на уровне нижней трети предплечья под углом 90° в направлении от тазобедренного сустава к плечевому суставу пациента .</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Пациент сгибает руку в локтевом суставе, ротирует противоположное плечо к исследуемому. Возможно затруднение приведения руки к срединной линии туловища.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_06_1_p169.jpg" data-cap="Кирдогло, атлас · стр. 169" target="_blank" rel="noopener"><img class="kifig" src="img/kir_06_1_p169.jpg" alt="Кирдогло, атлас · стр. 169" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 169</figcaption></figure><figure><a class="zoom" href="img/kir_06_2_p170.jpg" data-cap="Кирдогло, атлас · стр. 170" target="_blank" rel="noopener"><img class="kifig" src="img/kir_06_2_p170.jpg" alt="Кирдогло, атлас · стр. 170" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 170</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_06_p150.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 150" target="_blank" rel="noopener"><img class="devpage" src="img/dev_06_p150.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 150" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 150</figcaption></figure>
+<figure><a class="zoom" href="img/kas_06.jpg" data-cap="Касаткин, стр. 51 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_06.jpg" alt="Касаткин, стр. 51 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 51 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_06_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_06_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 6 из 60</span></footer>
+</div>
+<div class="sheet" id="s7">
+<div class="head"><h1><span class="num">7</span>Ключичный пучок большой грудной мышцы</h1><div class="meta"><b>IMG_2745 · 01:56</b><br>Касаткин: БОЛЬШАЯ ГРУДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном корпусе и свободной верхней конечности мышца осуществляет сгибание в плечевом суставе, приведение его к туловищу и внутреннюю ротацию. При поднятом плече и фиксированном корпусе – разгибание в плечевом суставе. Приподнимает ребра, участвуя в акте вдоха.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ладонь развёрнута тыльной стороной, рука заводится на 45°; пациент давит/сводит руку вверх-внутрь, специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">ключичной части: – Исходное положение пациента – лежа на спине. Рука пациента должна быть разогнута в локтевом суставе, согнута в плечевом суставе на 90°, осуществлена внутренняя ротация, большой палец направлен параллельно туловищу, каудально. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 171</div><div class="val">Исходное положение пациента: лежа на спине. Исходное положение врача: сконтрлатеральной стороны. Со стороны тестируемой мышцы выполняется флексия верхней конечности до угла 90° и исчерпывающая внутренняя ротация плеча.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Пациент сгибает руку в локтевом суставе, ротирует противоположное плечо к исследуемому. Возможно затруднение приведения руки к срединной линии туловища.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_07_1_p171.jpg" data-cap="Кирдогло, атлас · стр. 171" target="_blank" rel="noopener"><img class="kifig" src="img/kir_07_1_p171.jpg" alt="Кирдогло, атлас · стр. 171" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 171</figcaption></figure><figure><a class="zoom" href="img/kir_07_2_p172.jpg" data-cap="Кирдогло, атлас · стр. 172" target="_blank" rel="noopener"><img class="kifig" src="img/kir_07_2_p172.jpg" alt="Кирдогло, атлас · стр. 172" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 172</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_07_p150.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 150" target="_blank" rel="noopener"><img class="devpage" src="img/dev_07_p150.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 150" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 150</figcaption></figure>
+<figure><a class="zoom" href="img/kas_07.jpg" data-cap="Касаткин, стр. 51 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_07.jpg" alt="Касаткин, стр. 51 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 51 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_07_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_07_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 7 из 60</span></footer>
+</div>
+<div class="sheet" id="s8">
+<div class="head"><h1><span class="num">8</span>Широчайшая мышца спины (лёжа на спине)</h1><div class="meta"><b>IMG_2745 · 02:09</b><br>Касаткин: ШИРОЧАЙШАЯ МЫШЦА СПИНЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет приведение плеча к туловищу и приведение верхней конечности назад к срединной линии, осуществляя внутреннюю ротацию. При фиксированной верхней конечности, приводит к ней туловище и может расширять грудную клетку, являясь таким образом вспомогательной дыхательной мышцей.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент прижимает руку к столу (локоть прямой); специалист пытается оторвать руку от стола — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя, лежа на спине -авторский вариант). Пациент приводит плечо в положении внутренней ротации, большой палец обращен к задней поверхности туловища, локтевой сустав в положении полного разгибания и приведения к боковой поверхности туловища. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 401</div><div class="val">Исходное положение пациента (стоя) Плечо находится в исчерпывающей внутренней ротации. Экстензия 20°. Приведение - около 10° (таким образом, рука заводится за спину так, чтобы кисть находилась над большой ягодичной мышцей) (рис. 2). Исходное положение пациента (лежа) Плечо находится в положении максимальной внутренней ротации. Кисть тыльной поверхностью прижата к бедру и кушетке (рис. 3).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">попытка пациента согнуть руку в локтевом суставе, поднять плечо или осуществить латерофлексию туловища в противоположную тесту сторону.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_08_1_p401.jpg" data-cap="Кирдогло, атлас · стр. 401" target="_blank" rel="noopener"><img class="kifig" src="img/kir_08_1_p401.jpg" alt="Кирдогло, атлас · стр. 401" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 401</figcaption></figure><figure><a class="zoom" href="img/kir_08_2_p402.jpg" data-cap="Кирдогло, атлас · стр. 402" target="_blank" rel="noopener"><img class="kifig" src="img/kir_08_2_p402.jpg" alt="Кирдогло, атлас · стр. 402" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 402</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_08_p114.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 114" target="_blank" rel="noopener"><img class="devpage" src="img/dev_08_p114.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 114" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 114</figcaption></figure>
+<figure><a class="zoom" href="img/kas_08.jpg" data-cap="Касаткин, стр. 77 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_08.jpg" alt="Касаткин, стр. 77 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 77 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 8 из 60</span></footer>
+</div>
+<div class="sheet" id="s9">
+<div class="head"><h1><span class="num">9</span>Подлопаточная мышца — 1-й пучок</h1><div class="meta"><b>IMG_2745 · 02:32</b><br>Касаткин: ПОДЛОПАТОЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">приводит плечевую кость к туловищу, осуществляет внутреннюю ротацию, натягивает суставную капсулу, предохраняя ее от ущемления.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука заведена в положение (за спину/к голове); ладонь пациента давит вниз, специалист давит вверх — пациент удерживает, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (лежа на спине). Пациент отводит в плечевом суставе руку до 90°, сгибает в локтевом суставе на 90° и осуществляет внутреннюю ротацию в плечевом суставе. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 225</div><div class="val">Исходное положение пациента Сидя. Плечо со стороны тестируемой мышцы выводится в абдукцию . Для тестирования средних пучков мышцы абдукция составляет 90 • (рис. 2); для тестирования верхних пучков - менее 90 ·, обычно 60 • (рис. 4); для тестирования нижних пучков абдукция составляет более 90 ·, обычно 100 •. Флексия либо экстензия плеча не допускается.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться дополнительные движения сгибания или разгибания в локтевом…</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_09_1_p225.jpg" data-cap="Кирдогло, атлас · стр. 225" target="_blank" rel="noopener"><img class="kifig" src="img/kir_09_1_p225.jpg" alt="Кирдогло, атлас · стр. 225" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 225</figcaption></figure>
+<figure><a class="zoom" href="img/dev_09_p109.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 109" target="_blank" rel="noopener"><img class="devpage" src="img/dev_09_p109.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 109" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 109</figcaption></figure>
+<figure><a class="zoom" href="img/kas_09.jpg" data-cap="Касаткин, стр. 48 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_09.jpg" alt="Касаткин, стр. 48 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 48 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_09_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_09_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 9 из 60</span></footer>
+</div>
+<div class="sheet" id="s10">
+<div class="head"><h1><span class="num">10</span>Подлопаточная мышца — 2-й пучок</h1><div class="meta"><b>IMG_2745 · 02:45</b><br>Касаткин: ПОДЛОПАТОЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">приводит плечевую кость к туловищу, осуществляет внутреннюю ротацию, натягивает суставную капсулу, предохраняя ее от ущемления.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Меняют положение руки (второе положение для пучка); пациент давит в ладонь, специалист тянет назад — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (лежа на спине). Пациент отводит в плечевом суставе руку до 90°, сгибает в локтевом суставе на 90° и осуществляет внутреннюю ротацию в плечевом суставе. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 229</div><div class="val">Исходное положение пациента Плечо со стороны тестируемой мышцы выводится в абдукцию. Для тестирования средних пучков мышцы абдукция составляет 90 °; для тестирования верхних пучков - менее 90 °, обычно 80 °; для тестирования нижних пучков абдукция составляет более 90 °, обычно 100 °.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться дополнительные движения сгибания или разгибания в локтевом…</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_10_1_p229.jpg" data-cap="Кирдогло, атлас · стр. 229" target="_blank" rel="noopener"><img class="kifig" src="img/kir_10_1_p229.jpg" alt="Кирдогло, атлас · стр. 229" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 229</figcaption></figure>
+<figure><a class="zoom" href="img/dev_10_p109.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 109" target="_blank" rel="noopener"><img class="devpage" src="img/dev_10_p109.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 109" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 109</figcaption></figure>
+<figure><a class="zoom" href="img/kas_10.jpg" data-cap="Касаткин, стр. 48 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_10.jpg" alt="Касаткин, стр. 48 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 48 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_10_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_10_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 10 из 60</span></footer>
+</div>
+<div class="sheet" id="s11">
+<div class="head"><h1><span class="num">11</span>Подостная мышца лопатки</h1><div class="meta"><b>IMG_2745 · 02:57</b><br>Касаткин: ПОДОСТНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет наружную ротацию и разгибание руки в плечевом суставе, стабилизирует головку плечевой кости в гленогумеральной впадине лопатки.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука заведена в положение с согнутым локтем; пациент давит в ладонь вверх (наружная ротация), специалист давит вниз — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя или лежа на спине – авторские тесты). Пациент отводит руку в плечевом суставе, сгибает руку в локтевом суставе до 90° и осуществляет наружную ротацию плеча. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 215</div><div class="val">Исходное положение пациента Сидя. Плечо со стороны тестируемой мышцы выводится в абдукцию. Для тестирования средних пуч ков мышцы абдукция составляет 90 • (рис. 2); для тестирования верхних пучков - менее 90 · , обычно 45-60 • (рис. 4); для тестирования нижних пуч ков абдукция составляет более 90 °, обычно 100 • (рис. 6). Флексия либо экстензия плеча не допус к ается.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+<div class="note"><b>Проверь вручную:</b> В видео Матвей называет «подосной мышцы лопатки» — по положению и движению это подостная (проверь вручную: подостная/надостная).</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_11_1_p215.jpg" data-cap="Кирдогло, атлас · стр. 215" target="_blank" rel="noopener"><img class="kifig" src="img/kir_11_1_p215.jpg" alt="Кирдогло, атлас · стр. 215" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 215</figcaption></figure>
+<figure><a class="zoom" href="img/dev_11_p105.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 105" target="_blank" rel="noopener"><img class="devpage" src="img/dev_11_p105.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 105" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 105</figcaption></figure>
+<figure><a class="zoom" href="img/kas_11.jpg" data-cap="Касаткин, стр. 45 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_11.jpg" alt="Касаткин, стр. 45 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 45 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_11_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_11_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 11 из 60</span></footer>
+</div>
+<div class="sheet" id="s12">
+<div class="head"><h1><span class="num">12</span>Малая круглая мышца</h1><div class="meta"><b>IMG_2745 · 03:09</b><br>Касаткин: МАЛАЯ КРУГЛАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет наружную ротацию и разгибание руки в плечевом суставе, стабилизирует головку плечевой кости в гленогумеральной впадине лопатки. Оттягивает суставную капсулу плечевого сустава.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука в положении с согнутым локтем; пациент сопротивляется в ладонь, специалист выполняет движение (отведение/ротация) — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя или лежа на спине – авторские тесты). Пациент сгибает руку в локтевом суставе до 90°, максимально прижимает ее к корпусу и осуществляет наружную ротацию плеча. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 281</div><div class="val">Исходное положение пациента: сидя. Выполняется сгибание в локтевом суставе 90° (рис. 2). Плечо со стороны тестируемой мышцы выводится в абдукцию за· (рис. 3). Совершается исчерпывающая наружная ротация плеча (обычно до угла 90 · ) (рис. 4). Исходное положение врача Впереди пациента, со стороны тестируемой мышцы .</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться дополнительные движения сгибания или разгибания в локтевом…</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_12_1_p281.jpg" data-cap="Кирдогло, атлас · стр. 281" target="_blank" rel="noopener"><img class="kifig" src="img/kir_12_1_p281.jpg" alt="Кирдогло, атлас · стр. 281" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 281</figcaption></figure><figure><a class="zoom" href="img/kir_12_2_p282.jpg" data-cap="Кирдогло, атлас · стр. 282" target="_blank" rel="noopener"><img class="kifig" src="img/kir_12_2_p282.jpg" alt="Кирдогло, атлас · стр. 282" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 282</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_12_p108.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 108" target="_blank" rel="noopener"><img class="devpage" src="img/dev_12_p108.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 108" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 108</figcaption></figure>
+<figure><a class="zoom" href="img/kas_12.jpg" data-cap="Касаткин, стр. 47 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_12.jpg" alt="Касаткин, стр. 47 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 47 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_12_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_12_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 12 из 60</span></footer>
+</div>
+<div class="sheet" id="s13">
+<div class="head"><h1><span class="num">13</span>Разгибатель запястья</h1><div class="meta"><b>IMG_2745 · 03:25</b><br>Касаткин: ЛУЧЕВЫЕ РАЗГИБАТЕЛИ ЗАПЯСТЬЯ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляют разгибание кисти, а также отведение её в лучевую сторону. Способствует сгибанию в локтевом суставе (Длинный лучевой разгибатель запястья).</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент разгибает кисть (ладонь); специалист прижимает кисть к столу — сопротивление, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент осуществляет разгибание кисти к лучевой стороне. Специалист должен следить за этим движением. – Исходное положение специалиста. Специалист, сидя (стоя) сбоку от пациента осуществляет давление на дорсальную поверхность кисти, вдоль второй пястной кости в направлении сгибания (рис. 89).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Также может появиться дополнительные движения разгибания пальцев.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_13_p131.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 131" target="_blank" rel="noopener"><img class="devpage" src="img/dev_13_p131.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 131" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 131</figcaption></figure>
+<figure><a class="zoom" href="img/kas_13.jpg" data-cap="Касаткин, стр. 64 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_13.jpg" alt="Касаткин, стр. 64 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 64 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_13_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_13_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure><figure><a class="zoom" href="img/pak_13_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_13_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 13 из 60</span></footer>
+</div>
+<div class="sheet" id="s14">
+<div class="head"><h1><span class="num">14</span>Сгибатели запястья и пальцев</h1><div class="meta"><b>IMG_2745 · 03:41</b><br>Касаткин: ЛУЧЕВОЙ СГИБАТЕЛЬ ЗАПЯСТЬЯ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание и пронацию кисти.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент сгибает запястье/пальцы к себе; специалист разгибает (давит за пальцы) — сопротивление, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент производит сгибание в кистевом суставе в сторону лучевой кости, пальцы расслаблены. Специалист должен следить за этим движением. – Исходное положение специалиста. Специалист, сидя (стоя) сбоку от пациента стабилизирует предплечье пациента.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Также может появиться дополнительные движения локтевого сгибания кисти.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_14_p136.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 136" target="_blank" rel="noopener"><img class="devpage" src="img/dev_14_p136.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 136" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 136</figcaption></figure>
+<figure><a class="zoom" href="img/kas_14.jpg" data-cap="Касаткин, стр. 63 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_14.jpg" alt="Касаткин, стр. 63 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 63 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_14_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_14_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure><figure><a class="zoom" href="img/pak_14_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_14_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 14 из 60</span></footer>
+</div>
+<div class="sheet" id="s15">
+<div class="head"><h1><span class="num">15</span>Двуглавая мышца плеча — короткая головка</h1><div class="meta"><b>IMG_2745 · 03:56</b><br>Касаткин: ДВУГЛАВАЯ МЫШЦА ПЛЕЧА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание в плечевом и локтевом суставах, супинацию.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука согнута в локте; пациент тянет руку к себе (сгибание локтя, супинация), специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя, лежа на спине). Пациент осуществляет сгибание в локтевом суставе, супинацию предплечья. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 235</div><div class="val">Исходное положение пациента Сидя. Плечо со стороны тестируемой мышцы прижато к корпусу пациента без флексии либо экстензии, не допускается также ротация плеча. Предплечье находится в положении супинации (наружной ротации), сгибание в ло ктевом суставе 90° (рис. 2).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Также может появиться дополнительные движения сгибания или пронации предплечья.</div></div>
+<div class="note"><b>Проверь вручную:</b> В видео Матвей сначала говорит «длинную», затем поправляется — «короткую головку»; уточнить по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_15_1_p235.jpg" data-cap="Кирдогло, атлас · стр. 235" target="_blank" rel="noopener"><img class="kifig" src="img/kir_15_1_p235.jpg" alt="Кирдогло, атлас · стр. 235" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 235</figcaption></figure>
+<figure><a class="zoom" href="img/dev_15_p116.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 116" target="_blank" rel="noopener"><img class="devpage" src="img/dev_15_p116.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 116" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 116</figcaption></figure>
+<figure><a class="zoom" href="img/kas_15.jpg" data-cap="Касаткин, стр. 54 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_15.jpg" alt="Касаткин, стр. 54 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 54 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_15_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_15_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 15 из 60</span></footer>
+</div>
+<div class="sheet" id="s16">
+<div class="head"><h1><span class="num">16</span>Плечевая мышца (брахиалис)</h1><div class="meta"><b>IMG_2745 · 04:14</b><br>Касаткин: ПЛЕЧЕЛУЧЕВАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание в локтевом суставе и устанавливает лучевую кость в нейтральное положение.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">То же положение, но кисть меняют (пронация — «как качаем гантельками»); подключается брахиалис: пациент тянет к себе, специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент сгибает предплечье в локтевом суставе до угла 75° при нейтральной позиции предплечья между пронацией и супинацией. Специалист должен следить за этим движением. – Исходное положение специалиста. Специалист, стоя сбоку от пациента осуществляет давление на предплечье в направлении разгибания (рис. 83).</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 283</div><div class="val">Исходное положение пациента: стоя. Для выведения группы мышц в тест врач выполняет флексию плеча пациента до угла 90°, предплечье находится в положении пронации. Пациенту предлагается удерживать руку в этой позиции (первая фаза теста). Пациенту предлагается оказывать давление на руку врача за счет флексии в плечевом суставе (вторая фаза теста).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Также может появиться дополнительные движения сгибания или супинации предплечья.</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздел «Плечелучевая мышца» — это brachioradialis (не брахиалис); описание брахиалиса — по видео, дополнить из анатомии.</div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_16_1_p283.jpg" data-cap="Кирдогло, атлас · стр. 283" target="_blank" rel="noopener"><img class="kifig" src="img/kir_16_1_p283.jpg" alt="Кирдогло, атлас · стр. 283" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 283</figcaption></figure><figure><a class="zoom" href="img/kir_16_2_p284.jpg" data-cap="Кирдогло, атлас · стр. 284" target="_blank" rel="noopener"><img class="kifig" src="img/kir_16_2_p284.jpg" alt="Кирдогло, атлас · стр. 284" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 284</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_16_p127.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 127" target="_blank" rel="noopener"><img class="devpage" src="img/dev_16_p127.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 127" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 127</figcaption></figure>
+<figure><a class="zoom" href="img/kas_16.jpg" data-cap="Касаткин, стр. 59 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_16.jpg" alt="Касаткин, стр. 59 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 59 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 16 из 60</span></footer>
+</div>
+<div class="sheet" id="s17">
+<div class="head"><h1><span class="num">17</span>Длинная головка двуглавой мышцы плеча</h1><div class="meta"><b>IMG_2745 · 04:31</b><br>Касаткин: ДВУГЛАВАЯ МЫШЦА ПЛЕЧА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание в плечевом и локтевом суставах, супинацию.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент держит руку в кулаке и приподнимает её; специалист хочет опустить локоть пациента к столу — сопротивление, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя, лежа на спине). Пациент осуществляет сгибание в локтевом суставе, супинацию предплечья. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 239</div><div class="val">Исходное положение пациента Сидя. Плечо со стороны тестируемой мышцы выводится во флексию до угла 30°, ротация плеча не допускается. Предплечье находится в положении супинации (наружной ротации), сгибание в локтевом суставе 90° (рис. 7).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Также может появиться дополнительные движения сгибания или пронации предплечья.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_17_1_p239.jpg" data-cap="Кирдогло, атлас · стр. 239" target="_blank" rel="noopener"><img class="kifig" src="img/kir_17_1_p239.jpg" alt="Кирдогло, атлас · стр. 239" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 239</figcaption></figure>
+<figure><a class="zoom" href="img/dev_17_p116.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 116" target="_blank" rel="noopener"><img class="devpage" src="img/dev_17_p116.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 116" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 116</figcaption></figure>
+<figure><a class="zoom" href="img/kas_17.jpg" data-cap="Касаткин, стр. 54 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_17.jpg" alt="Касаткин, стр. 54 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 54 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_17_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_17_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 17 из 60</span></footer>
+</div>
+<div class="sheet" id="s18">
+<div class="head"><h1><span class="num">18</span>Группа лестничных мышц</h1><div class="meta"><b>IMG_2745 · 04:47</b><br>Касаткин: ПЕРЕДНЯЯ ЛЕСТНИЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">поднимает верхнее I ребро, действуя как мышца вдоха. При фиксированных рёбрах, сокращаясь с обеих сторон она сгибает шейную часть позвоночника впереди, а при одностороннем сокращении сгибает и поворачивает её в свою сторону.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Как для мышцы, поднимающей лопатку + верхней трапеции: поворачивают голову наискосок, на бок; специалист возвращает голову на середину — пациент удерживает, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Голова во флексии с одновременной ротацией – в противоположную сторону на угол 10 градусов. – Исходное положение специалиста. Контакт пальцев рук с лобной костью, локтевые суставы фиксируют плечевые суставы пациента (рис. 36). – Направление движения – краниальное, следуя плоскости сокращения мышцы.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 303</div><div class="val">Исходное положение пациента Сидя на стуле (кушетке) . До выведения мышцы в тест рекомендуется одной рукой пальпаторно определить брюшко грудино-ключично-сосцевидной мышцы и затем выполнять дальнейшую флексию и ротацию головы под контролем пальцев так, чтобы не допустить ее напряжения (рис.1 ). Далее врач производит в шейном отделе позвоночника пациента исчерпывающую флексию (рис.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">флексия шейного отдела сопровождается латерофлексией и ротацией шеи в сторону гипотоничной мышцы.</div></div>
+<div class="note"><b>Проверь вручную:</b> В видео проверяется группа лестничных мышц (без разделения на переднюю/среднюю/заднюю); в Касаткине — передняя лестничная.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_18_1_p303.jpg" data-cap="Кирдогло, атлас · стр. 303" target="_blank" rel="noopener"><img class="kifig" src="img/kir_18_1_p303.jpg" alt="Кирдогло, атлас · стр. 303" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 303</figcaption></figure>
+<figure><a class="zoom" href="img/dev_18_p92.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 92" target="_blank" rel="noopener"><img class="devpage" src="img/dev_18_p92.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 92" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 92</figcaption></figure>
+<figure><a class="zoom" href="img/kas_18.jpg" data-cap="Касаткин, стр. 27 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_18.jpg" alt="Касаткин, стр. 27 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 27 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_18_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_18_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 18 из 60</span></footer>
+</div>
+<div class="sheet" id="s19">
+<div class="head"><h1><span class="num">19</span>Грудино-ключично-сосцевидная мышца</h1><div class="meta"><b>IMG_2745 · 05:19</b><br>Касаткин: ГРУДИНО-КЛЮЧИЧНО-СОСЦЕВИДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">При одностороннем сокращении мышца производит наклон в свою сторону шейного отдела позвоночного столба. Одновременно происходит поднятие головы с вращением лица в противоположную сторону. При двустороннем сокращении удерживает голову в вертикальном положении. Также может происходить сгибание шейного отдела…</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Голова приподнята, боковой поворот и боковой наклон; нижняя ладонь удерживает, верхняя ладонь давит к потолку — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">(Классический тест по Дж. Шейферу): – Исходное положение пациента – сидя. Пациент осуществляет ротацию головы в сторону противоположную тестируемой мышце и флексию головы (ухом к груди). – Исходное положение специалиста. Контакт пальцев рук специалиста с височной костью, локтевые суставы фиксируют плечевые суставы пациента.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 299</div><div class="val">Исходное положение пациента Сидя на стуле (кушетке). Для выведения мышцы в тест врач производит в шейном отделе позвоночника пациента исчерпывающую флексию (рис. 3) и исчерпывающую ротацию в сторону, контрлатеральную тестируемой мышце (рис. 4). Пациенту предлагается удерживать указанную позицию головы (первая фаза теста).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">флексия шеи сопровождается латерофлексией и ротацией шеи в сторону гипотоничной мышцы.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_19_1_p299.jpg" data-cap="Кирдогло, атлас · стр. 299" target="_blank" rel="noopener"><img class="kifig" src="img/kir_19_1_p299.jpg" alt="Кирдогло, атлас · стр. 299" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 299</figcaption></figure><figure><a class="zoom" href="img/kir_19_2_p300.jpg" data-cap="Кирдогло, атлас · стр. 300" target="_blank" rel="noopener"><img class="kifig" src="img/kir_19_2_p300.jpg" alt="Кирдогло, атлас · стр. 300" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 300</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_19_p63.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 63" target="_blank" rel="noopener"><img class="devpage" src="img/dev_19_p63.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 63" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 63</figcaption></figure>
+<figure><a class="zoom" href="img/kas_19.jpg" data-cap="Касаткин, стр. 26 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_19.jpg" alt="Касаткин, стр. 26 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 26 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_19_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_19_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 19 из 60</span></footer>
+</div>
+<div class="sheet" id="s20">
+<div class="head"><h1><span class="num">20</span>Глубокие флексоры шеи</h1><div class="meta"><b>IMG_2745 · 05:39</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент кладёт подбородок на грудь; специалист придерживает сзади и хочет положить голову на кушетку — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 311</div><div class="val">Исходное положение пациента Сидя на стуле (кушетке). Для выведения мышц в тест врач производит ретракцию головы пациента и флексию в верхнешейном отделе позвоночника (рис. 2). Пациенту предлагается удерживать указанную позицию головы (первая фаза теста) (рис. 3). Исходное положение врача Позади пациента . Стабилизация пациента осуществляется корпусом врача.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине отдельного раздела нет — описание по видео; дополнить из анатомии (m. longus capitis/colli).</div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_20_1_p311.jpg" data-cap="Кирдогло, атлас · стр. 311" target="_blank" rel="noopener"><img class="kifig" src="img/kir_20_1_p311.jpg" alt="Кирдогло, атлас · стр. 311" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 311</figcaption></figure><figure><a class="zoom" href="img/kir_20_2_p312.jpg" data-cap="Кирдогло, атлас · стр. 312" target="_blank" rel="noopener"><img class="kifig" src="img/kir_20_2_p312.jpg" alt="Кирдогло, атлас · стр. 312" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 312</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_20_p87.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 87" target="_blank" rel="noopener"><img class="devpage" src="img/dev_20_p87.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 87" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 87</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 20 из 60</span></footer>
+</div>
+<div class="sheet" id="s21">
+<div class="head"><h1><span class="num">21</span>Малая грудная мышца</h1><div class="meta"><b>IMG_2745 · 06:02</b><br>Касаткин: МАЛАЯ ГРУДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">тянет лопатку вперед, вниз и внутрь, поднимает ребра. Также является дополнительной мышцей вдоха совместно с мышцей, поднимающей лопатку, трапециевидной, грудино-ключично-сосцевидной и лестничными мышцами (совместное поднимание ребер при фиксированной лопатке).</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука поднята, ладонь к потолку, лопатка слегка отходит от стола; пациент тянет руку к себе (к телу), специалист давит противовес. Пучки проверяют, меняя положение руки (заводили на 45°, точку вверх).</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине. Рука разогнута в локтевом суставе, прижата плотно к туловищу и приведена к срединной линии. Плечевой сустав за пределами стола. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 175</div><div class="val">Исходное положение пациента: лежа на спине. Исходное положение врача: сбоку от пациента. Из этого исходного положения можно тестировать как с противоположной стороны (контрлатерально), так и мышцу со своей стороны (ипсилатерально) . 1 ЭТАП Стабилизирующая рука врача выводит плечевой пояс со стороны тестируемой мышцы в вентральную позицию с целью укорочения малой грудной мышцы.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">во время давления специалистом плечо и лопатка пациента начнут активное смещение кзади.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_21_1_p175.jpg" data-cap="Кирдогло, атлас · стр. 175" target="_blank" rel="noopener"><img class="kifig" src="img/kir_21_1_p175.jpg" alt="Кирдогло, атлас · стр. 175" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 175</figcaption></figure>
+<figure><a class="zoom" href="img/dev_21_p156.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 156" target="_blank" rel="noopener"><img class="devpage" src="img/dev_21_p156.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 156" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 156</figcaption></figure>
+<figure><a class="zoom" href="img/kas_21.jpg" data-cap="Касаткин, стр. 41 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_21.jpg" alt="Касаткин, стр. 41 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 41 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_21_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_21_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 21 из 60</span></footer>
+</div>
+<div class="sheet" id="s22">
+<div class="head"><h1><span class="num">22</span>Подключичная мышца</h1><div class="meta"><b>IMG_2746 · 00:09</b><br>Касаткин: ПОДКЛЮЧИЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">смещает ключицу вниз и медиально, удерживая ее в грудино-ключичном суставе. При неподвижной верхней конечности поднимает первое ребро, являясь вспомогательной дыхательной мышцей.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ручку заводим, плечико к голове пациента; пациент прижимает руку к голове, специалист хочет отвести руку — сопротивление, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент максимально отводит и поднимает прямую руку до соприкосновения плеча с головой. – Исходное положение специалиста. Специалист, стоя за спиной пациента, одноимённой рукой оказывает давление на предплечье пациента с внутренней стороны (латерально) в направлении приведения плеча.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 197</div><div class="val">Исходное положение пациента Сидя на стуле (кушетке). Для выведения мышцы в тест врач производит абдукцию руки пациента в плечевом суставе на стороне теста до угла 180° (первая фаза теста) (рис. 2). Исходное положение врача Позади пациента с небольшим латеральным смещением в сторону тестируемой мышцы. Стабилизация пациента осуществляется корпусом врача.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">затруднения в поднятии руки и приведении ее к голове свыше 120°. Мышцы-стабилизаторы лопатки</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_22_1_p197.jpg" data-cap="Кирдогло, атлас · стр. 197" target="_blank" rel="noopener"><img class="kifig" src="img/kir_22_1_p197.jpg" alt="Кирдогло, атлас · стр. 197" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 197</figcaption></figure><figure><a class="zoom" href="img/kir_22_2_p198.jpg" data-cap="Кирдогло, атлас · стр. 198" target="_blank" rel="noopener"><img class="kifig" src="img/kir_22_2_p198.jpg" alt="Кирдогло, атлас · стр. 198" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 198</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_22_p154.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 154" target="_blank" rel="noopener"><img class="devpage" src="img/dev_22_p154.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 154" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 154</figcaption></figure>
+<figure><a class="zoom" href="img/kas_22.jpg" data-cap="Касаткин, стр. 32 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_22.jpg" alt="Касаткин, стр. 32 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 32 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 22 из 60</span></footer>
+</div>
+<div class="sheet" id="s23">
+<div class="head"><h1><span class="num">23</span>Жевательная мышца</h1><div class="meta"><b>IMG_2746 · 00:44</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Через индикаторную руку: убеждаемся, что индикатор работает (раз-два-три), затем пациент набирает воздух в щёку и удерживает руку — смотрим реакцию индикаторной руки.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; тест через индикаторную руку (прикладная кинезиология) — описание по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_23_p81.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 81" target="_blank" rel="noopener"><img class="devpage" src="img/dev_23_p81.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 81" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 81</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_23_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_23_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 23 из 60</span></footer>
+</div>
+<div class="sheet" id="s24">
+<div class="head"><h1><span class="num">24</span>Латеральная крыловидная мышца (через индикаторную руку)</h1><div class="meta"><b>IMG_2746 · 00:51</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Через индикаторную руку; провокация — набрать воздух в щёку, затем сомкнуть челюсти (латеральные крыловидные отвечают за смыкание).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_24_p82.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 82" target="_blank" rel="noopener"><img class="devpage" src="img/dev_24_p82.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 82" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 82</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 24 из 60</span></footer>
+</div>
+<div class="sheet" id="s25">
+<div class="head"><h1><span class="num">25</span>Медиальная крыловидная мышца (через индикаторную руку)</h1><div class="meta"><b>IMG_2746 · 00:55</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Через индикаторную руку: работа через индикаторную руку, проба с воздухом в щёке/смыканием (по видео — проверка медиальной крыловидной).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_25_p82.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 82" target="_blank" rel="noopener"><img class="devpage" src="img/dev_25_p82.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 82" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 82</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 25 из 60</span></footer>
+</div>
+<div class="sheet" id="s26">
+<div class="head"><h1><span class="num">26</span>Латеральная крыловидная мышца — поворот нижней челюсти (левая/правая)</h1><div class="meta"><b>IMG_2746 · 01:46</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент поворачивает нижнюю челюсть вправо → проверяется левая крыловидная; влево → правая; удерживает руку (индикаторную) — раз-два-три.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_26_p82.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 82" target="_blank" rel="noopener"><img class="devpage" src="img/dev_26_p82.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 82" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 82</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 26 из 60</span></footer>
+</div>
+<div class="sheet" id="s27">
+<div class="head"><h1><span class="num">27</span>Медиальная крыловидная мышца — широкое открытие рта</h1><div class="meta"><b>IMG_2746 · 02:02</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент широко открывает рот и удерживает положение; проверка медиальной крыловидной мышцы — раз-два-три.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_27_p82.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 82" target="_blank" rel="noopener"><img class="devpage" src="img/dev_27_p82.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 82" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 82</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 27 из 60</span></footer>
+</div>
+<div class="sheet" id="s28">
+<div class="head"><h1><span class="num">28</span>Диафрагма (метод терапевтической локализации)</h1><div class="meta"><b>IMG_2746 · 02:15</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Рука на подмечевидном отростке (мечевидном); привлекаем внимание; через индикаторную руку проверяем реакцию — раз-два-три.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео (метод терапевтической локализации).</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_28_p162.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 162" target="_blank" rel="noopener"><img class="devpage" src="img/dev_28_p162.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 162" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 162</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 28 из 60</span></footer>
+</div>
+<div class="sheet" id="s29">
+<div class="head"><h1><span class="num">29</span>Прямая мышца бедра</h1><div class="meta"><b>IMG_2746 · 02:45</b><br>Касаткин: ЧЕТЫРЕХГЛАВАЯ МЫШЦА БЕДРА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет разгибание голени в коленном суставе. Прямая мышца бедра принимает участие в сгибании бедра способствует удержанию головки бедренной кости внутри вертлужной впадины.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент поднимает прямую ногу (сгибание в тазобедренном), специалист хочет опустить ногу вниз; пациент давит в потолок — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">прямой мышцы бедра: – Исходное положение пациента – лежа на спине. При тестировании всей мышцы пациент осуществляет полное разгибание в коленном суставе и сгибание в тазобедренном суставе на 30-45°. В случае тестирования прямой мышцы бедра пациент осуществляет флексию тазобедренного сустава на 110°и коленного сустава на 100- 110°. Специалист должен следить за этим движением.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 475</div><div class="val">Исходное положение пациента Лежа на спине. Выведение мышцы в тест Для выведения мышцы в тест (первая фаза теста) врач становится сбоку от п а циента со стороны тестируемой мышцы. Стабилизирующая рука фиксирует контрлатеральное бедро. Тестирующая рука выводит ногу пациента во флексию в тазобедренном суставе до угла 20° (рис. 2). Флексия 20 ° Исходное положение врача Сбоку от пациента .</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться крупно амплитудный (паллидарный) тремор.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_29_1_p475.jpg" data-cap="Кирдогло, атлас · стр. 475" target="_blank" rel="noopener"><img class="kifig" src="img/kir_29_1_p475.jpg" alt="Кирдогло, атлас · стр. 475" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 475</figcaption></figure><figure><a class="zoom" href="img/kir_29_2_p476.jpg" data-cap="Кирдогло, атлас · стр. 476" target="_blank" rel="noopener"><img class="kifig" src="img/kir_29_2_p476.jpg" alt="Кирдогло, атлас · стр. 476" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 476</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_29_p215.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 215" target="_blank" rel="noopener"><img class="devpage" src="img/dev_29_p215.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 215" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 215</figcaption></figure>
+<figure><a class="zoom" href="img/kas_29.jpg" data-cap="Касаткин, стр. 78 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_29.jpg" alt="Касаткин, стр. 78 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 78 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_29_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_29_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 29 из 60</span></footer>
+</div>
+<div class="sheet" id="s30">
+<div class="head"><h1><span class="num">30</span>Большая поясничная мышца (пучок подвздошно-поясничной)</h1><div class="meta"><b>IMG_2746 · 03:09</b><br>Касаткин: ПОДВЗДОШНО-ПОЯСНИЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание и наружную ротацию бедра в тазобедренном суставе. При опоре на фиксированную нижнюю конечность осуществляет наклон (сгибание) туловища вперед.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Стопа в супинации; пациент удерживает ногу/давит в потолок, специалист сопротивляется — раз-два-три. Подвздошно-поясничная: большой и подвздошный пучки.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине. Специалист пассивно выводит тестируемую ногу в положение наружной ротации и отведения до угла 45° (при тестировании подвздошной мышцы) и до угла 30° (при тестировании большой поясничной мышцы), а также сгибания в тазобедренном суставе до 45°. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 398</div><div class="val">Часто возникает необходимость детализировать нарушения в подвздошно-поясничной мышце и выполнить ее сепарационное тестирование. Отличие в тесте заключается лишь в величине абдукции нижней конечности . Так, для тестирования подвздошной порции (подвздошной мышцы) абдукция составляет около 60 • (рис. 8), а для тестирования поясничной порции - 1 О· (рис. 9).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_30_1_p398.jpg" data-cap="Кирдогло, атлас · стр. 398" target="_blank" rel="noopener"><img class="kifig" src="img/kir_30_1_p398.jpg" alt="Кирдогло, атлас · стр. 398" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 398</figcaption></figure>
+<figure><a class="zoom" href="img/dev_30_p170.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 170" target="_blank" rel="noopener"><img class="devpage" src="img/dev_30_p170.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 170" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 170</figcaption></figure>
+<figure><a class="zoom" href="img/kas_30.jpg" data-cap="Касаткин, стр. 91 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_30.jpg" alt="Касаткин, стр. 91 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 91 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_30_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_30_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 30 из 60</span></footer>
+</div>
+<div class="sheet" id="s31">
+<div class="head"><h1><span class="num">31</span>Подвздошный пучок подвздошно-поясничной мышцы</h1><div class="meta"><b>IMG_2746 · 03:50</b><br>Касаткин: ПОДВЗДОШНО-ПОЯСНИЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание и наружную ротацию бедра в тазобедренном суставе. При опоре на фиксированную нижнюю конечность осуществляет наклон (сгибание) туловища вперед.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу отводят на 50–60°, придерживают, чтобы пациент не упал со стола; пациент сопротивляется в потолок — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине. Специалист пассивно выводит тестируемую ногу в положение наружной ротации и отведения до угла 45° (при тестировании подвздошной мышцы) и до угла 30° (при тестировании большой поясничной мышцы), а также сгибания в тазобедренном суставе до 45°. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 398</div><div class="val">Часто возникает необходимость детализировать нарушения в подвздошно-поясничной мышце и выполнить ее сепарационное тестирование. Отличие в тесте заключается лишь в величине абдукции нижней конечности . Так, для тестирования подвздошной порции (подвздошной мышцы) абдукция составляет около 60 • (рис. 8), а для тестирования поясничной порции - 1 О· (рис. 9).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_31_1_p398.jpg" data-cap="Кирдогло, атлас · стр. 398" target="_blank" rel="noopener"><img class="kifig" src="img/kir_31_1_p398.jpg" alt="Кирдогло, атлас · стр. 398" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 398</figcaption></figure>
+<figure><a class="zoom" href="img/dev_31_p170.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 170" target="_blank" rel="noopener"><img class="devpage" src="img/dev_31_p170.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 170" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 170</figcaption></figure>
+<figure><a class="zoom" href="img/kas_31.jpg" data-cap="Касаткин, стр. 91 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_31.jpg" alt="Касаткин, стр. 91 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 91 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_31_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_31_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 31 из 60</span></footer>
+</div>
+<div class="sheet" id="s32">
+<div class="head"><h1><span class="num">32</span>Напрягатель широкой фасции бедра</h1><div class="meta"><b>IMG_2746 · 04:29</b><br>Касаткин: НАПРЯГАТЕЛЬ ШИРОКОЙ ФАСЦИИ БЕДРА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Стопу заводят и пронируют; ногу заваливают под 45° к столу (на носок); пациент сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 459</div><div class="val">Исходное положение пациента: лежа на спине (рис. 2).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_32_1_p459.jpg" data-cap="Кирдогло, атлас · стр. 459" target="_blank" rel="noopener"><img class="kifig" src="img/kir_32_1_p459.jpg" alt="Кирдогло, атлас · стр. 459" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 459</figcaption></figure>
+<figure><a class="zoom" href="img/dev_32_p209.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 209" target="_blank" rel="noopener"><img class="devpage" src="img/dev_32_p209.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 209" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 209</figcaption></figure>
+<figure><a class="zoom" href="img/kas_32.jpg" data-cap="Касаткин, стр. 85 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_32.jpg" alt="Касаткин, стр. 85 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 85 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_32_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_32_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 32 из 60</span></footer>
+</div>
+<div class="sheet" id="s33">
+<div class="head"><h1><span class="num">33</span>Группа приводящих мышц</h1><div class="meta"><b>IMG_2746 · 05:00</b><br>Касаткин: ПРИВОДЯЩИЕ МЫШЦЫ БЕДРА.</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Таз смещают на 10°; специалист хочет развести ногу в сторону, пациент не даёт (удерживает) — раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 483</div><div class="val">Исходное положение пациента Лежа на спине. Нижние конечности располагаются вдоль тела по средней линии (рис. 3). Рис.З Пациенту предлагается прижать голени друг к другу (вторая фаза теста). Врач осуществляет тяговое движение во фронтальной плоскости по дуге латеро-краниально с центром в тазобедренном суставе (рис. 5).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_33_1_p483.jpg" data-cap="Кирдогло, атлас · стр. 483" target="_blank" rel="noopener"><img class="kifig" src="img/kir_33_1_p483.jpg" alt="Кирдогло, атлас · стр. 483" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 483</figcaption></figure><figure><a class="zoom" href="img/kir_33_2_p484.jpg" data-cap="Кирдогло, атлас · стр. 484" target="_blank" rel="noopener"><img class="kifig" src="img/kir_33_2_p484.jpg" alt="Кирдогло, атлас · стр. 484" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 484</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_33_p227.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 227" target="_blank" rel="noopener"><img class="devpage" src="img/dev_33_p227.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 227" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 227</figcaption></figure>
+<figure><a class="zoom" href="img/kas_33.jpg" data-cap="Касаткин, стр. 91 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_33.jpg" alt="Касаткин, стр. 91 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 91 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_33_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_33_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 33 из 60</span></footer>
+</div>
+<div class="sheet" id="s34">
+<div class="head"><h1><span class="num">34</span>Большая/длинная приводящая мышца (отведение 15°)</h1><div class="meta"><b>IMG_2746 · 05:49</b><br>Касаткин: БОЛЬШАЯ ПРИВОДЯЩАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет приведение бедра и его незначительную наружную ротацию в тазобедренном суставе.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу отводят на ~15°; пациент удерживает ногу, специалист хочет раздвинуть — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине (лежа на боку – классический тест). Пациент осуществляет отведение тестируемой ноги до угла 30°-40°. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 483</div><div class="val">Исходное положение пациента Лежа на спине. Нижние конечности располагаются вдоль тела по средней линии (рис. 3). Рис.З Пациенту предлагается прижать голени друг к другу (вторая фаза теста). Врач осуществляет тяговое движение во фронтальной плоскости по дуге латеро-краниально с центром в тазобедренном суставе (рис. 5).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+<div class="note"><b>Проверь вручную:</b> Матвей: «могу ошибаться, большая или длинная» — уточнить вручную.</div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_34_1_p483.jpg" data-cap="Кирдогло, атлас · стр. 483" target="_blank" rel="noopener"><img class="kifig" src="img/kir_34_1_p483.jpg" alt="Кирдогло, атлас · стр. 483" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 483</figcaption></figure><figure><a class="zoom" href="img/kir_34_2_p484.jpg" data-cap="Кирдогло, атлас · стр. 484" target="_blank" rel="noopener"><img class="kifig" src="img/kir_34_2_p484.jpg" alt="Кирдогло, атлас · стр. 484" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 484</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_34_p230.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 230" target="_blank" rel="noopener"><img class="devpage" src="img/dev_34_p230.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 230" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 230</figcaption></figure>
+<figure><a class="zoom" href="img/kas_34.jpg" data-cap="Касаткин, стр. 92 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_34.jpg" alt="Касаткин, стр. 92 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 92 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_34_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_34_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 34 из 60</span></footer>
+</div>
+<div class="sheet" id="s35">
+<div class="head"><h1><span class="num">35</span>Приводящая мышца (отведение 45–50°)</h1><div class="meta"><b>IMG_2746 · 06:03</b><br>Касаткин: БОЛЬШАЯ ПРИВОДЯЩАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет приведение бедра и его незначительную наружную ротацию в тазобедренном суставе.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу отводят на 45–50°; пациент не даёт развести ногу — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине (лежа на боку – классический тест). Пациент осуществляет отведение тестируемой ноги до угла 30°-40°. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 483</div><div class="val">Исходное положение пациента Лежа на спине. Нижние конечности располагаются вдоль тела по средней линии (рис. 3). Рис.З Пациенту предлагается прижать голени друг к другу (вторая фаза теста). Врач осуществляет тяговое движение во фронтальной плоскости по дуге латеро-краниально с центром в тазобедренном суставе (рис. 5).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_35_1_p483.jpg" data-cap="Кирдогло, атлас · стр. 483" target="_blank" rel="noopener"><img class="kifig" src="img/kir_35_1_p483.jpg" alt="Кирдогло, атлас · стр. 483" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 483</figcaption></figure><figure><a class="zoom" href="img/kir_35_2_p484.jpg" data-cap="Кирдогло, атлас · стр. 484" target="_blank" rel="noopener"><img class="kifig" src="img/kir_35_2_p484.jpg" alt="Кирдогло, атлас · стр. 484" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 484</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_35_p230.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 230" target="_blank" rel="noopener"><img class="devpage" src="img/dev_35_p230.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 230" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 230</figcaption></figure>
+<figure><a class="zoom" href="img/kas_35.jpg" data-cap="Касаткин, стр. 92 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_35.jpg" alt="Касаткин, стр. 92 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 92 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_35_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_35_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 35 из 60</span></footer>
+</div>
+<div class="sheet" id="s36">
+<div class="head"><h1><span class="num">36</span>Гребенчатая мышца</h1><div class="meta"><b>IMG_2746 · 06:15</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Максимальное отведение ноги; пациент удерживает ногу к себе/внутрь, специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 483</div><div class="val">Исходное положение пациента Лежа на спине. Нижние конечности располагаются вдоль тела по средней линии (рис. 3). Рис.З Пациенту предлагается прижать голени друг к другу (вторая фаза теста). Врач осуществляет тяговое движение во фронтальной плоскости по дуге латеро-краниально с центром в тазобедренном суставе (рис. 5).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_36_1_p483.jpg" data-cap="Кирдогло, атлас · стр. 483" target="_blank" rel="noopener"><img class="kifig" src="img/kir_36_1_p483.jpg" alt="Кирдогло, атлас · стр. 483" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 483</figcaption></figure><figure><a class="zoom" href="img/kir_36_2_p484.jpg" data-cap="Кирдогло, атлас · стр. 484" target="_blank" rel="noopener"><img class="kifig" src="img/kir_36_2_p484.jpg" alt="Кирдогло, атлас · стр. 484" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 484</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_36_p225.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 225" target="_blank" rel="noopener"><img class="devpage" src="img/dev_36_p225.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 225" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 225</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 36 из 60</span></footer>
+</div>
+<div class="sheet" id="s37">
+<div class="head"><h1><span class="num">37</span>Средняя ягодичная мышца</h1><div class="meta"><b>IMG_2746 · 06:39</b><br>Касаткин: СРЕДНЯЯ ЯГОДИЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет отведение бедра в тазобедренном суставе. Передние пучки, сокращаясь отдельно, осуществляют внутреннюю ротацию бедра, а задние – наружную. При опоре на фиксированную нижнюю конечность осуществляет наклон таза в свою сторону.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу отводят, носок и плечи удерживают, чтобы не включалась другая линия; специалист хочет привести ногу к столу — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине (лежа на боку – классический тест). Пациент осуществляет в тазобедренном суставе отведение, лёгкую внутреннюю (наружную) ротацию. Коленный сустав должен быть в максимальном разгибании. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 449</div><div class="val">Исходное положение пациента Лежа на спине (рис. 3).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться крупно амплитудный (паллидарный) тремор.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_37_1_p449.jpg" data-cap="Кирдогло, атлас · стр. 449" target="_blank" rel="noopener"><img class="kifig" src="img/kir_37_1_p449.jpg" alt="Кирдогло, атлас · стр. 449" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 449</figcaption></figure>
+<figure><a class="zoom" href="img/dev_37_p196.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 196" target="_blank" rel="noopener"><img class="devpage" src="img/dev_37_p196.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 196" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 196</figcaption></figure>
+<figure><a class="zoom" href="img/kas_37.jpg" data-cap="Касаткин, стр. 88 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_37.jpg" alt="Касаткин, стр. 88 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 88 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_37_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_37_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 37 из 60</span></footer>
+</div>
+<div class="sheet" id="s38">
+<div class="head"><h1><span class="num">38</span>Передняя большеберцовая мышца</h1><div class="meta"><b>IMG_2746 · 07:20</b><br>Касаткин: ПЕРЕДНЯЯ БОЛЬШЕБЕРЦОВАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет разгибание стопы и приведение (поднятие) ее медиального края.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент тянет стопу на себя; специалист хочет разогнуть стопу — сопротивление. Мышца сильная — давить можно сильно.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине. Пациент осуществляет инверсию и тыльное сгибание стопы так, что пальцы ног находились во флексии. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 521</div><div class="val">Исходное положение пациента Лежа на спине. Голень располагается на кушетке. Для выведения мышцы в тест врач выполняет исчерпывающую экстензию (тыльную флексию) в стопе и флексию всех пальцев стопы. Пациенту предлагается удерживать указанную позицию в стопе (первая фаза теста) (рис. 3, 4). Исходное положение врача Со стороны ножного конца кушетки.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_38_1_p521.jpg" data-cap="Кирдогло, атлас · стр. 521" target="_blank" rel="noopener"><img class="kifig" src="img/kir_38_1_p521.jpg" alt="Кирдогло, атлас · стр. 521" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 521</figcaption></figure><figure><a class="zoom" href="img/kir_38_2_p522.jpg" data-cap="Кирдогло, атлас · стр. 522" target="_blank" rel="noopener"><img class="kifig" src="img/kir_38_2_p522.jpg" alt="Кирдогло, атлас · стр. 522" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 522</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_38_p245.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 245" target="_blank" rel="noopener"><img class="devpage" src="img/dev_38_p245.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 245" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 245</figcaption></figure>
+<figure><a class="zoom" href="img/kas_38.jpg" data-cap="Касаткин, стр. 97 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_38.jpg" alt="Касаткин, стр. 97 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 97 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_38_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_38_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 38 из 60</span></footer>
+</div>
+<div class="sheet" id="s39">
+<div class="head"><h1><span class="num">39</span>Длинный сгибатель большого пальца стопы</h1><div class="meta"><b>IMG_2746 · 07:41</b><br>Касаткин: ДЛИННЫЙ СГИБАТЕЛЬ БОЛЬШОГО ПАЛЬЦА СТОПЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание большого пальца стопы, способствует сгибанию дистальных фаланг II—V пальцев стопы.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент сгибает большой палец ноги к себе; специалист разгибает (давит на палец, лучше гипотенером, чтобы не давить на сухожилие) — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (лежа на спине). Пациент осуществляет максимальное сгибание большого пальца стопы. Специалист должен следить за этим движением. – Исходное положение специалиста. Специалист, стоя (сидя) у ног пациента осуществляет давление на дистальную фалангу большого пальца стопы с целью его разгибания (рис. 148).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_39_p265.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 265" target="_blank" rel="noopener"><img class="devpage" src="img/dev_39_p265.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 265" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 265</figcaption></figure>
+<figure><a class="zoom" href="img/kas_39.jpg" data-cap="Касаткин, стр. 105 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_39.jpg" alt="Касаткин, стр. 105 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 105 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_39_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_39_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 39 из 60</span></footer>
+</div>
+<div class="sheet" id="s40">
+<div class="head"><h1><span class="num">40</span>Длинная малоберцовая мышца</h1><div class="meta"><b>IMG_2746 · 08:11</b><br>Касаткин: ДЛИННАЯ МАЛОБЕРЦОВАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">вместе с короткой малоберцовой мышцей осуществляет сгибание и пронацию стопы, опуская её медиальный и приподнимая латеральный край. Также способствует отведению стопы.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент держит стопу внутрь (пронация); специалист разгибает её движением наружу-вверх — сопротивление, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент осуществляет подошвенное сгибание и эверсию стопы. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 535</div><div class="val">Исходное положение пациента Лежа на спине. Голень на стороне теста на одну треть выведена за край кушетки (стопа свисает). Для выведения мышцы в тест врач выполняет подошвенную флексию (рис. 5) и эверсию стопы (рис. 6). Пациенту предлагается удерживать такую позицию (первая фаза теста). Puc.6 Исходное положение врача Со стороны ножного конца кушетки.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Часто обнаруживается слабость этих мышц.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_40_1_p535.jpg" data-cap="Кирдогло, атлас · стр. 535" target="_blank" rel="noopener"><img class="kifig" src="img/kir_40_1_p535.jpg" alt="Кирдогло, атлас · стр. 535" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 535</figcaption></figure><figure><a class="zoom" href="img/kir_40_2_p536.jpg" data-cap="Кирдогло, атлас · стр. 536" target="_blank" rel="noopener"><img class="kifig" src="img/kir_40_2_p536.jpg" alt="Кирдогло, атлас · стр. 536" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 536</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_40_p253.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 253" target="_blank" rel="noopener"><img class="devpage" src="img/dev_40_p253.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 253" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 253</figcaption></figure>
+<figure><a class="zoom" href="img/kas_40.jpg" data-cap="Касаткин, стр. 100 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_40.jpg" alt="Касаткин, стр. 100 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 100 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 40 из 60</span></footer>
+</div>
+<div class="sheet" id="s41">
+<div class="head"><h1><span class="num">41</span>Третья малоберцовая мышца</h1><div class="meta"><b>IMG_2746 · 08:35</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент удерживает стопу кнаружи; специалист ладонью за мизинец хочет вернуть её внутрь — сопротивление, раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 537</div><div class="val">Исходное положение пациента Лежа на спине. Голень на стороне теста располагается на кушетке. Для выведения мышцы в тест врач выполняет исчерпывающую экстензию (тыльную флексию) (рис. 12), флексию всех пальцев стопы (рис. 13) и пронацию в стопе (рис. 14, 15). Пациенту предлагается удерживать указанную позицию в стопе (первая фаза теста). I</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео (m. peroneus tertius).</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_41_1_p537.jpg" data-cap="Кирдогло, атлас · стр. 537" target="_blank" rel="noopener"><img class="kifig" src="img/kir_41_1_p537.jpg" alt="Кирдогло, атлас · стр. 537" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 537</figcaption></figure>
+<figure><a class="zoom" href="img/dev_41_p256.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 256" target="_blank" rel="noopener"><img class="devpage" src="img/dev_41_p256.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 256" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 256</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 41 из 60</span></footer>
+</div>
+<div class="sheet" id="s42">
+<div class="head"><h1><span class="num">42</span>Тонкая мышца (грацилис)</h1><div class="meta"><b>IMG_2746 · 08:59</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Таз смещают на 10°; нога в пронации; специалист хочет развести ногу, пациент не даёт — раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 483</div><div class="val">Исходное положение пациента Лежа на спине. Нижние конечности располагаются вдоль тела по средней линии (рис. 3). Рис.З Пациенту предлагается прижать голени друг к другу (вторая фаза теста). Врач осуществляет тяговое движение во фронтальной плоскости по дуге латеро-краниально с центром в тазобедренном суставе (рис. 5).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_42_1_p483.jpg" data-cap="Кирдогло, атлас · стр. 483" target="_blank" rel="noopener"><img class="kifig" src="img/kir_42_1_p483.jpg" alt="Кирдогло, атлас · стр. 483" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 483</figcaption></figure><figure><a class="zoom" href="img/kir_42_2_p484.jpg" data-cap="Кирдогло, атлас · стр. 484" target="_blank" rel="noopener"><img class="kifig" src="img/kir_42_2_p484.jpg" alt="Кирдогло, атлас · стр. 484" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 484</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_42_p232.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 232" target="_blank" rel="noopener"><img class="devpage" src="img/dev_42_p232.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 232" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 232</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_42_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_42_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 42 из 60</span></footer>
+</div>
+<div class="sheet" id="s43">
+<div class="head"><h1><span class="num">43</span>Группа квадрицепсов</h1><div class="meta"><b>IMG_2746 · 10:42</b><br>Касаткин: ЧЕТЫРЕХГЛАВАЯ МЫШЦА БЕДРА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет разгибание голени в коленном суставе. Прямая мышца бедра принимает участие в сгибании бедра способствует удержанию головки бедренной кости внутри вертлужной впадины.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу сгибают в колене; специалист хочет разогнуть ногу, пациент сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">прямой мышцы бедра: – Исходное положение пациента – лежа на спине. При тестировании всей мышцы пациент осуществляет полное разгибание в коленном суставе и сгибание в тазобедренном суставе на 30-45°. В случае тестирования прямой мышцы бедра пациент осуществляет флексию тазобедренного сустава на 110°и коленного сустава на 100- 110°. Специалист должен следить за этим движением.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 467</div><div class="val">Исходное положение пациента Лежа на спине. Для выведения мышцы в тест врач производит сгибание контрлатеральной ноги пациента в коленном суставе до угла примерно 90-100° и кладет ладонь стабилизирующей руки на уровне нижней трети бедра, перпендикулярно к нему (рис. 3). Другой рукой врач укладывает ногу пациента на стороне теста областью коленного сустава на предплечье своей стабилизирующей руки.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться крупно амплитудный (паллидарный) тремор.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_43_1_p467.jpg" data-cap="Кирдогло, атлас · стр. 467" target="_blank" rel="noopener"><img class="kifig" src="img/kir_43_1_p467.jpg" alt="Кирдогло, атлас · стр. 467" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 467</figcaption></figure><figure><a class="zoom" href="img/kir_43_2_p468.jpg" data-cap="Кирдогло, атлас · стр. 468" target="_blank" rel="noopener"><img class="kifig" src="img/kir_43_2_p468.jpg" alt="Кирдогло, атлас · стр. 468" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 468</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_43_p214.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 214" target="_blank" rel="noopener"><img class="devpage" src="img/dev_43_p214.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 214" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 214</figcaption></figure>
+<figure><a class="zoom" href="img/kas_43.jpg" data-cap="Касаткин, стр. 79 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_43.jpg" alt="Касаткин, стр. 79 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 79 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_43_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_43_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 43 из 60</span></footer>
+</div>
+<div class="sheet" id="s44">
+<div class="head"><h1><span class="num">44</span>Прямая мышца живота — тест 1 (лёжа, колени к себе)</h1><div class="meta"><b>IMG_2746 · 11:04</b><br>Касаткин: ПРЯМАЯ МЫШЦА ЖИВОТА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном позвоночнике и тазовом поясе прямая мышца живота опускает рёбра, тянет грудную клетку вниз, сгибает позвоночник, при фиксированной грудной клетке поднимает таз. Участвует в акте дыхания и способствует поддержанию внутрибрюшного давления.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Обе ноги согнуть в коленях и приподнять к себе (колени вместе); специалист давит в обе ноги — пресс сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент производит сгибание позвоночника под углом примерно 60°-750, ноги выпрямлены в коленных суставах (авторский вариант – пациент сидит на краю кушетки с согнутыми в коленных суставах), руки перекрёстно охватывают грудную клетку. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 345</div><div class="val">Исходное положение пациента Сидя вдоль кушетки. Ноги согнуты в коленных и тазобедренных суставах. Стопы опираются на поверхность кушетки. Руки скрещены на груди так, чтобы собранные в кулак кисти лежали на уровне плечевых суставов. В корпусе выполняется флексия, при которой сближаются реберные дуги и крылья таза, увеличивается поясничный лордоз.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться крупно амплитудный (паллидарный) тремор.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_44_1_p345.jpg" data-cap="Кирдогло, атлас · стр. 345" target="_blank" rel="noopener"><img class="kifig" src="img/kir_44_1_p345.jpg" alt="Кирдогло, атлас · стр. 345" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 345</figcaption></figure>
+<figure><a class="zoom" href="img/dev_44_p163.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 163" target="_blank" rel="noopener"><img class="devpage" src="img/dev_44_p163.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 163" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 163</figcaption></figure>
+<figure><a class="zoom" href="img/kas_44.jpg" data-cap="Касаткин, стр. 71 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_44.jpg" alt="Касаткин, стр. 71 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 71 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 44 из 60</span></footer>
+</div>
+<div class="sheet" id="s45">
+<div class="head"><h1><span class="num">45</span>Прямая мышца живота — тест 2 (сидя, руки крест-накрест)</h1><div class="meta"><b>IMG_2746 · 11:26</b><br>Касаткин: ПРЯМАЯ МЫШЦА ЖИВОТА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном позвоночнике и тазовом поясе прямая мышца живота опускает рёбра, тянет грудную клетку вниз, сгибает позвоночник, при фиксированной грудной клетке поднимает таз. Участвует в акте дыхания и способствует поддержанию внутрибрюшного давления.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Пациент сидит на столе, ноги согнуты, руки крест-накрест на груди (чтобы не включать плечи и корпус); специалист толкает за центр креста к кушетке вниз — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Пациент производит сгибание позвоночника под углом примерно 60°-750, ноги выпрямлены в коленных суставах (авторский вариант – пациент сидит на краю кушетки с согнутыми в коленных суставах), руки перекрёстно охватывают грудную клетку. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 345</div><div class="val">Исходное положение пациента Сидя вдоль кушетки. Ноги согнуты в коленных и тазобедренных суставах. Стопы опираются на поверхность кушетки. Руки скрещены на груди так, чтобы собранные в кулак кисти лежали на уровне плечевых суставов. В корпусе выполняется флексия, при которой сближаются реберные дуги и крылья таза, увеличивается поясничный лордоз.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться крупно амплитудный (паллидарный) тремор.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_45_1_p345.jpg" data-cap="Кирдогло, атлас · стр. 345" target="_blank" rel="noopener"><img class="kifig" src="img/kir_45_1_p345.jpg" alt="Кирдогло, атлас · стр. 345" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 345</figcaption></figure>
+<figure><a class="zoom" href="img/dev_45_p163.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 163" target="_blank" rel="noopener"><img class="devpage" src="img/dev_45_p163.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 163" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 163</figcaption></figure>
+<figure><a class="zoom" href="img/kas_45.jpg" data-cap="Касаткин, стр. 71 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_45.jpg" alt="Касаткин, стр. 71 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 71 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 45 из 60</span></footer>
+</div>
+<div class="sheet" id="s46">
+<div class="head"><h1><span class="num">46</span>Мышца отведения бедра — короткая амплитуда 15–20° (уточнить)</h1><div class="meta"><b>IMG_2746 · 12:09</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Короткая амплитуда отведения 15–20°, ладонь прямая; специалист прижимает бедро пациента, пациент не даёт — раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 453</div><div class="val">Исходное положение пациента Лежа на боку. Для выведения мышцы в тест (первая фаза теста) врач выполняет абдукцию в тазобедренном суставе 30° на стороне тестируемой мышцы. Для тестирования обоих пучков мышцы абдукция осуществляется строго во фронтальной плоскости (рис. 9).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> Название мышцы в расшифровке не читается («она досная») — проверить вручную по видео (12:09–12:33).</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_46_1_p453.jpg" data-cap="Кирдогло, атлас · стр. 453" target="_blank" rel="noopener"><img class="kifig" src="img/kir_46_1_p453.jpg" alt="Кирдогло, атлас · стр. 453" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 453</figcaption></figure>
+<figure><a class="zoom" href="img/dev_46_p196.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 196" target="_blank" rel="noopener"><img class="devpage" src="img/dev_46_p196.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 196" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 196</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_46_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_46_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 46 из 60</span></footer>
+</div>
+<div class="sheet" id="s47">
+<div class="head"><h1><span class="num">47</span>Икроножная мышца (латеральная и медиальная головки)</h1><div class="meta"><b>IMG_2746 · 12:34</b><br>Касаткин: ТРЕХГЛАВАЯ МЫШЦА ГОЛЕНИ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание голени в коленном суставе, подошвенное сгибание стопы, подъем пятки. При фиксированной стопе тянет голень и бедро кзади.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Нога согнута в колене, колено придерживают; специалист тянет ногу к себе (разгибает стопу), пациент сопротивляется. Латеральная головка — стопа внутрь; медиальная — стопа кнаружи.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">икроножной мышцы: – Исходное положение пациента – лежа на спине. Пациент осуществляет сгибание в коленном суставе до 110° и максимальное подошвенное сгибание. Специалист должен следить за этим движением. При тестировании медиальной головки стопа ротируется кнутри, при тестировании латеральной головки – наружу. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 517</div><div class="val">Исходное положение пациента Лежа на спине. Для выведения мышцы в тест врач производит сгибание ноги пациента в коленном суставе до угла 90-100°. Стопа прижата подошвенной поверхностью к кушетке (первая фаза теста) (рис. 2) . .J Исходное положение врача Со стороны ножного конца кушетки. Стабилизирующая рука врача осуществляет мягкий контакт на уровне передней поверхности коленного сустава.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Часто обнаруживается мышечные спазмы (судороги) данных мышц во время тестирования.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_47_1_p517.jpg" data-cap="Кирдогло, атлас · стр. 517" target="_blank" rel="noopener"><img class="kifig" src="img/kir_47_1_p517.jpg" alt="Кирдогло, атлас · стр. 517" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 517</figcaption></figure><figure><a class="zoom" href="img/kir_47_2_p518.jpg" data-cap="Кирдогло, атлас · стр. 518" target="_blank" rel="noopener"><img class="kifig" src="img/kir_47_2_p518.jpg" alt="Кирдогло, атлас · стр. 518" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 518</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_47_p258.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 258" target="_blank" rel="noopener"><img class="devpage" src="img/dev_47_p258.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 258" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 258</figcaption></figure>
+<figure><a class="zoom" href="img/kas_47.jpg" data-cap="Касаткин, стр. 102 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_47.jpg" alt="Касаткин, стр. 102 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 102 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_47_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_47_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 47 из 60</span></footer>
+</div>
+<div class="sheet" id="s48">
+<div class="head"><h1><span class="num">48</span>Камбаловидная мышца</h1><div class="meta"><b>IMG_2746 · 13:36</b><br>Касаткин: ТРЕХГЛАВАЯ МЫШЦА ГОЛЕНИ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание голени в коленном суставе, подошвенное сгибание стопы, подъем пятки. При фиксированной стопе тянет голень и бедро кзади.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на спине: пациент вытягивает стопу; специалист хочет согнуть стопу (предплечья к пальцам) — пациент упирается плюснами пальцев в предплечье, сопротивление.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">икроножной мышцы: – Исходное положение пациента – лежа на спине. Пациент осуществляет сгибание в коленном суставе до 110° и максимальное подошвенное сгибание. Специалист должен следить за этим движением. При тестировании медиальной головки стопа ротируется кнутри, при тестировании латеральной головки – наружу. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 517</div><div class="val">Исходное положение пациента Лежа на спине. Для выведения мышцы в тест врач производит сгибание ноги пациента в коленном суставе до угла 90-100°. Стопа прижата подошвенной поверхностью к кушетке (первая фаза теста) (рис. 2) . .J Исходное положение врача Со стороны ножного конца кушетки. Стабилизирующая рука врача осуществляет мягкий контакт на уровне передней поверхности коленного сустава.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Часто обнаруживается мышечные спазмы (судороги) данных мышц во время тестирования.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_48_1_p517.jpg" data-cap="Кирдогло, атлас · стр. 517" target="_blank" rel="noopener"><img class="kifig" src="img/kir_48_1_p517.jpg" alt="Кирдогло, атлас · стр. 517" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 517</figcaption></figure><figure><a class="zoom" href="img/kir_48_2_p518.jpg" data-cap="Кирдогло, атлас · стр. 518" target="_blank" rel="noopener"><img class="kifig" src="img/kir_48_2_p518.jpg" alt="Кирдогло, атлас · стр. 518" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 518</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_48_p261.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 261" target="_blank" rel="noopener"><img class="devpage" src="img/dev_48_p261.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 261" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 261</figcaption></figure>
+<figure><a class="zoom" href="img/kas_48.jpg" data-cap="Касаткин, стр. 101 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_48.jpg" alt="Касаткин, стр. 101 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 101 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_48_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_48_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure><figure><a class="zoom" href="img/pak_48_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_48_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 48 из 60</span></footer>
+</div>
+<div class="sheet" id="s49">
+<div class="head"><h1><span class="num">49</span>Передняя зубчатая мышца (3 положения руки)</h1><div class="meta"><b>IMG_2746 · 14:11</b><br>Касаткин: ПЕРЕДНЯЯ ЗУБЧАТАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">вместе с ромбовидной мышцей образует широкую мышечную петлю, которая охватывает туловище и прижимает к нему лопатку. При сокращении всех пучков устанавливает её неподвижно, оттягивая вперёд. Нижний отдел мышцы поворачивает нижний угол лопатки вперёд и латерально, что характерно для поднятия руки выше горизонтального…</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Три положения руки: локоть прямой, мизинец смотрит в стол; затем 45°; 90° (можно до 100°); во всех случаях пациент поднимает руку вверх, упираясь в стол, специалист давит — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя). Рука пациента, разогнутая в локтевом суставе (при использовании длинного рычага), сгибается отводится в плечевом суставе под углом 120-130°. Это вызывает протракцию (скольжение кпереди) лопатки. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 191</div><div class="val">Исходное положение пациента Стоя либо сидя на стуле (кушетке). Для выведения мышцы в тест врач производит флексию 140° (рис. 2) и абдукцию 20° (рис. 3) руки пациента в плечевом суставе на стороне теста без ротации плеча. Пациенту предлагается удерживать эту позицию (первая фаза теста). Puc.2 Исходное положение врача Сбоку от пациента на стороне тестируемой мышцы (рис. 4).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение при неподвижной лопатке. Во время теста нижний угол лопатки станет нестабильным.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_49_1_p191.jpg" data-cap="Кирдогло, атлас · стр. 191" target="_blank" rel="noopener"><img class="kifig" src="img/kir_49_1_p191.jpg" alt="Кирдогло, атлас · стр. 191" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 191</figcaption></figure><figure><a class="zoom" href="img/kir_49_2_p192.jpg" data-cap="Кирдогло, атлас · стр. 192" target="_blank" rel="noopener"><img class="kifig" src="img/kir_49_2_p192.jpg" alt="Кирдогло, атлас · стр. 192" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 192</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_49_p158.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 158" target="_blank" rel="noopener"><img class="devpage" src="img/dev_49_p158.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 158" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 158</figcaption></figure>
+<figure><a class="zoom" href="img/kas_49.jpg" data-cap="Касаткин, стр. 39 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_49.jpg" alt="Касаткин, стр. 39 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 39 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 49 из 60</span></footer>
+</div>
+<div class="sheet" id="s50">
+<div class="head"><h1><span class="num">50</span>Широчайшая мышца спины — лёжа на спине (рука «в задний карман»)</h1><div class="meta"><b>IMG_2746 · 14:44</b><br>Касаткин: ШИРОЧАЙШАЯ МЫШЦА СПИНЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет приведение плеча к туловищу и приведение верхней конечности назад к срединной линии, осуществляя внутреннюю ротацию. При фиксированной верхней конечности, приводит к ней туловище и может расширять грудную клетку, являясь таким образом вспомогательной дыхательной мышцей.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на спине: локоть прямой, рука слегка согнута/отведена как «в задний карман»; пациент отводит руку от корпуса, специалист сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя, лежа на спине -авторский вариант). Пациент приводит плечо в положении внутренней ротации, большой палец обращен к задней поверхности туловища, локтевой сустав в положении полного разгибания и приведения к боковой поверхности туловища. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 401</div><div class="val">Исходное положение пациента (стоя) Плечо находится в исчерпывающей внутренней ротации. Экстензия 20°. Приведение - около 10° (таким образом, рука заводится за спину так, чтобы кисть находилась над большой ягодичной мышцей) (рис. 2). Исходное положение пациента (лежа) Плечо находится в положении максимальной внутренней ротации. Кисть тыльной поверхностью прижата к бедру и кушетке (рис. 3).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">попытка пациента согнуть руку в локтевом суставе, поднять плечо или осуществить латерофлексию туловища в противоположную тесту сторону.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_50_1_p401.jpg" data-cap="Кирдогло, атлас · стр. 401" target="_blank" rel="noopener"><img class="kifig" src="img/kir_50_1_p401.jpg" alt="Кирдогло, атлас · стр. 401" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 401</figcaption></figure><figure><a class="zoom" href="img/kir_50_2_p402.jpg" data-cap="Кирдогло, атлас · стр. 402" target="_blank" rel="noopener"><img class="kifig" src="img/kir_50_2_p402.jpg" alt="Кирдогло, атлас · стр. 402" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 402</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_50_p114.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 114" target="_blank" rel="noopener"><img class="devpage" src="img/dev_50_p114.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 114" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 114</figcaption></figure>
+<figure><a class="zoom" href="img/kas_50.jpg" data-cap="Касаткин, стр. 77 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_50.jpg" alt="Касаткин, стр. 77 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 77 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 50 из 60</span></footer>
+</div>
+<div class="sheet" id="s51">
+<div class="head"><h1><span class="num">51</span>Трёхглавая мышца голени (группа: икроножная + камбаловидная)</h1><div class="meta"><b>IMG_2746 · 16:08</b><br>Касаткин: ТРЕХГЛАВАЯ МЫШЦА ГОЛЕНИ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет сгибание голени в коленном суставе, подошвенное сгибание стопы, подъем пятки. При фиксированной стопе тянет голень и бедро кзади.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на животе: носочек смотрит вверх; специалист хочет опустить ногу к столу — пациент не даёт, сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">икроножной мышцы: – Исходное положение пациента – лежа на спине. Пациент осуществляет сгибание в коленном суставе до 110° и максимальное подошвенное сгибание. Специалист должен следить за этим движением. При тестировании медиальной головки стопа ротируется кнутри, при тестировании латеральной головки – наружу. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 517</div><div class="val">Исходное положение пациента Лежа на спине. Для выведения мышцы в тест врач производит сгибание ноги пациента в коленном суставе до угла 90-100°. Стопа прижата подошвенной поверхностью к кушетке (первая фаза теста) (рис. 2) . .J Исходное положение врача Со стороны ножного конца кушетки. Стабилизирующая рука врача осуществляет мягкий контакт на уровне передней поверхности коленного сустава.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Часто обнаруживается мышечные спазмы (судороги) данных мышц во время тестирования.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_51_1_p517.jpg" data-cap="Кирдогло, атлас · стр. 517" target="_blank" rel="noopener"><img class="kifig" src="img/kir_51_1_p517.jpg" alt="Кирдогло, атлас · стр. 517" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 517</figcaption></figure><figure><a class="zoom" href="img/kir_51_2_p518.jpg" data-cap="Кирдогло, атлас · стр. 518" target="_blank" rel="noopener"><img class="kifig" src="img/kir_51_2_p518.jpg" alt="Кирдогло, атлас · стр. 518" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 518</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_51_p258.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 258" target="_blank" rel="noopener"><img class="devpage" src="img/dev_51_p258.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 258" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 258</figcaption></figure>
+<figure><a class="zoom" href="img/kas_51.jpg" data-cap="Касаткин, стр. 101 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_51.jpg" alt="Касаткин, стр. 101 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 101 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_51_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_51_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 51 из 60</span></footer>
+</div>
+<div class="sheet" id="s52">
+<div class="head"><h1><span class="num">52</span>Группа хамстрингов (задняя группа бедра)</h1><div class="meta"><b>IMG_2746 · 16:32</b><br>Касаткин: МЫШЦЫ ЗАДНЕЙ ПОВЕРХНОСТИ БЕДРА.</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на животе: стопа смотрит вниз; пациент удерживает ногу, специалист хочет опустить её к столу — раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 499</div><div class="val">Исходное положение пациента Лежа на животе. Для выведения мышц в тест врач производит сгибание ноги пациента в коленном суставе до угла 1 65-170° (первая фаза теста) (рис. 2). Исходное положение врача Сбоку от пациента, со стороны тестируемых мышц. Стабилизирующая рука находится на контрлатеральном бедре пациента.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_52_1_p499.jpg" data-cap="Кирдогло, атлас · стр. 499" target="_blank" rel="noopener"><img class="kifig" src="img/kir_52_1_p499.jpg" alt="Кирдогло, атлас · стр. 499" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 499</figcaption></figure><figure><a class="zoom" href="img/kir_52_2_p500.jpg" data-cap="Кирдогло, атлас · стр. 500" target="_blank" rel="noopener"><img class="kifig" src="img/kir_52_2_p500.jpg" alt="Кирдогло, атлас · стр. 500" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 500</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_52_p234.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 234" target="_blank" rel="noopener"><img class="devpage" src="img/dev_52_p234.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 234" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 234</figcaption></figure>
+<figure><a class="zoom" href="img/kas_52.jpg" data-cap="Касаткин, стр. 83 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_52.jpg" alt="Касаткин, стр. 83 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 83 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_52_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_52_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 52 из 60</span></footer>
+</div>
+<div class="sheet" id="s53">
+<div class="head"><h1><span class="num">53</span>Бицепс бедра (двуглавая мышца бедра)</h1><div class="meta"><b>IMG_2746 · 16:45</b><br>Касаткин: ДВУГЛАВАЯ МЫШЦА БЕДРА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">при фиксированном тазе осуществляет сгибание голени в коленном суставе, разгибание в тазобедренном суставе. При фиксированной нижней конечности осуществляют разгибание туловища совместно с большой ягодичной мышцей. Осуществляет наружную ротацию голени в коленном суставе.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу заводят в положение (~120° в колене), носок смотрит вниз; специалист хочет уронить ногу на стол — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">мышц задней поверхности бедра: – Исходное положение пациента – лежа на животе. Пациент осуществляет сгибание в коленном суставе на 60°-70°. Специалист должен следить за этим движением. – Исходное положение специалиста. Специалист, стоя сбоку от пациента одной рукой осуществляет давление на дистальную часть голени в направлении ее разгибания.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 499</div><div class="val">Исходное положение пациента Лежа на животе. Для выведения мышц в тест врач производит сгибание ноги пациента в коленном суставе до угла 1 65-170° (первая фаза теста) (рис. 2). Исходное положение врача Сбоку от пациента, со стороны тестируемых мышц. Стабилизирующая рука находится на контрлатеральном бедре пациента.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста. Также может появиться крупно амплитудный (паллидарный) тремор.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_53_1_p499.jpg" data-cap="Кирдогло, атлас · стр. 499" target="_blank" rel="noopener"><img class="kifig" src="img/kir_53_1_p499.jpg" alt="Кирдогло, атлас · стр. 499" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 499</figcaption></figure><figure><a class="zoom" href="img/kir_53_2_p500.jpg" data-cap="Кирдогло, атлас · стр. 500" target="_blank" rel="noopener"><img class="kifig" src="img/kir_53_2_p500.jpg" alt="Кирдогло, атлас · стр. 500" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 500</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_53_p234.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 234" target="_blank" rel="noopener"><img class="devpage" src="img/dev_53_p234.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 234" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 234</figcaption></figure>
+<figure><a class="zoom" href="img/kas_53.jpg" data-cap="Касаткин, стр. 83 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_53.jpg" alt="Касаткин, стр. 83 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 83 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_53_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_53_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 53 из 60</span></footer>
+</div>
+<div class="sheet" id="s54">
+<div class="head"><h1><span class="num">54</span>Полусухожильная и полуперепончатая мышцы</h1><div class="meta"><b>IMG_2746 · 17:00</b><br>Касаткин: ПОЛУСУХОЖИЛЬНАЯ И ПОЛУПЕРЕПОНЧАТАЯ МЫШЦЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Из того же положения (лёжа на животе): специалист выполняет движение назад/к столу — пациент сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 499</div><div class="val">Исходное положение пациента Лежа на животе. Для выведения мышц в тест врач производит сгибание ноги пациента в коленном суставе до угла 1 65-170° (первая фаза теста) (рис. 2). Исходное положение врача Сбоку от пациента, со стороны тестируемых мышц. Стабилизирующая рука находится на контрлатеральном бедре пациента.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_54_1_p499.jpg" data-cap="Кирдогло, атлас · стр. 499" target="_blank" rel="noopener"><img class="kifig" src="img/kir_54_1_p499.jpg" alt="Кирдогло, атлас · стр. 499" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 499</figcaption></figure><figure><a class="zoom" href="img/kir_54_2_p500.jpg" data-cap="Кирдогло, атлас · стр. 500" target="_blank" rel="noopener"><img class="kifig" src="img/kir_54_2_p500.jpg" alt="Кирдогло, атлас · стр. 500" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 500</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_54_p236.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 236" target="_blank" rel="noopener"><img class="devpage" src="img/dev_54_p236.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 236" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 236</figcaption></figure>
+<figure><a class="zoom" href="img/kas_54.jpg" data-cap="Касаткин, стр. 81 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_54.jpg" alt="Касаткин, стр. 81 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 81 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_54_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_54_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 54 из 60</span></footer>
+</div>
+<div class="sheet" id="s55">
+<div class="head"><h1><span class="num">55</span>Большая ягодичная мышца</h1><div class="meta"><b>IMG_2746 · 17:13</b><br>Касаткин: БОЛЬШАЯ ЯГОДИЧНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет выпрямление согнутого вперед туловища, разгибание бедра в тазобедренном суставе, одновременно пронируя его. Способствует натяжению широкой фасции бедра, подвздошно-большеберцового тракта.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на животе: бедро приподнято, ножку придерживают, чтобы не разгибалась; специалист за заднюю часть бедра хочет опустить ногу к столу — пациент сопротивляется в потолок, раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на животе. Пациент осуществляет сгибание в коленном суставе, разгибание и отведение в тазобедренном суставе бедро на 30°. Сгибание в коленном суставе необходимо для уменьшения активности экстензоров бедра. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 419</div><div class="val">Исходное положение пациента Лежа на кушетке на животе (рис. 3). Абдукция 30 °</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_55_1_p419.jpg" data-cap="Кирдогло, атлас · стр. 419" target="_blank" rel="noopener"><img class="kifig" src="img/kir_55_1_p419.jpg" alt="Кирдогло, атлас · стр. 419" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 419</figcaption></figure>
+<figure><a class="zoom" href="img/dev_55_p191.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 191" target="_blank" rel="noopener"><img class="devpage" src="img/dev_55_p191.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 191" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 191</figcaption></figure>
+<figure><a class="zoom" href="img/kas_55.jpg" data-cap="Касаткин, стр. 87 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_55.jpg" alt="Касаткин, стр. 87 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 87 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_55_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_55_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 55 из 60</span></footer>
+</div>
+<div class="sheet" id="s56">
+<div class="head"><h1><span class="num">56</span>Грушевидная мышца</h1><div class="meta"><b>IMG_2746 · 17:36</b><br>Касаткин: ГРУШЕВИДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет наружную ротацию бедра в тазобедренном суставе и способствует его отведению.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Ногу заводят в положение (лёжа на животе, колено согнуто/отведено); пациент сопротивляется, специалист делает движение на разворот — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – лежа на спине (сидя – авторский тест). Пациент осуществляет сгибание в тазобедренном и коленном суставах на 90°, и производит наружную ротацию бедра. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 441</div><div class="val">Исходное положение пациента Лежа на кушетке на животе. Нога согнута в коленном суставе до угла 90° и выполнена наружная ротация бедра до угла 45-50° (выведение мышцы в тест осуществляется врачом) . Исходное положение врача Сбоку от пациента на уровне его бедер.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациенту сложно удержать тестовое положение. Во время теста мышца начинает выполнять эксцентрическое сокращение, «уступая» давлению специалиста.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_56_1_p441.jpg" data-cap="Кирдогло, атлас · стр. 441" target="_blank" rel="noopener"><img class="kifig" src="img/kir_56_1_p441.jpg" alt="Кирдогло, атлас · стр. 441" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 441</figcaption></figure><figure><a class="zoom" href="img/kir_56_2_p442.jpg" data-cap="Кирдогло, атлас · стр. 442" target="_blank" rel="noopener"><img class="kifig" src="img/kir_56_2_p442.jpg" alt="Кирдогло, атлас · стр. 442" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 442</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_56_p200.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 200" target="_blank" rel="noopener"><img class="devpage" src="img/dev_56_p200.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 200" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 200</figcaption></figure>
+<figure><a class="zoom" href="img/kas_56.jpg" data-cap="Касаткин, стр. 89 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_56.jpg" alt="Касаткин, стр. 89 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 89 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_56_2.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_56_2.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 56 из 60</span></footer>
+</div>
+<div class="sheet" id="s57">
+<div class="head"><h1><span class="num">57</span>Широчайшая мышца спины — лёжа на животе (рука «в заднем кармане»)</h1><div class="meta"><b>IMG_2746 · 18:08</b><br>Касаткин: ШИРОЧАЙШАЯ МЫШЦА СПИНЫ</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">осуществляет приведение плеча к туловищу и приведение верхней конечности назад к срединной линии, осуществляя внутреннюю ротацию. При фиксированной верхней конечности, приводит к ней туловище и может расширять грудную клетку, являясь таким образом вспомогательной дыхательной мышцей.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на животе: рука пациента на заднем кармане (условно); специалист хочет отвести руку, пациент сопротивляется — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя (стоя, лежа на спине -авторский вариант). Пациент приводит плечо в положении внутренней ротации, большой палец обращен к задней поверхности туловища, локтевой сустав в положении полного разгибания и приведения к боковой поверхности туловища. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 401</div><div class="val">Исходное положение пациента (стоя) Плечо находится в исчерпывающей внутренней ротации. Экстензия 20°. Приведение - около 10° (таким образом, рука заводится за спину так, чтобы кисть находилась над большой ягодичной мышцей) (рис. 2). Исходное положение пациента (лежа) Плечо находится в положении максимальной внутренней ротации. Кисть тыльной поверхностью прижата к бедру и кушетке (рис. 3).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">попытка пациента согнуть руку в локтевом суставе, поднять плечо или осуществить латерофлексию туловища в противоположную тесту сторону.</div></div>
+</div><div class="imgs">
+<div class="twopages"><figure><a class="zoom" href="img/kir_57_1_p401.jpg" data-cap="Кирдогло, атлас · стр. 401" target="_blank" rel="noopener"><img class="kifig" src="img/kir_57_1_p401.jpg" alt="Кирдогло, атлас · стр. 401" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 401</figcaption></figure><figure><a class="zoom" href="img/kir_57_2_p402.jpg" data-cap="Кирдогло, атлас · стр. 402" target="_blank" rel="noopener"><img class="kifig" src="img/kir_57_2_p402.jpg" alt="Кирдогло, атлас · стр. 402" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 402</figcaption></figure></div>
+<figure><a class="zoom" href="img/dev_57_p114.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 114" target="_blank" rel="noopener"><img class="devpage" src="img/dev_57_p114.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 114" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 114</figcaption></figure>
+<figure><a class="zoom" href="img/kas_57.jpg" data-cap="Касаткин, стр. 77 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_57.jpg" alt="Касаткин, стр. 77 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 77 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 57 из 60</span></footer>
+</div>
+<div class="sheet" id="s58">
+<div class="head"><h1><span class="num">58</span>Ромбовидные мышцы</h1><div class="meta"><b>IMG_2746 · 18:33</b><br>Касаткин: РОМБОВИДНАЯ МЫШЦА</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">приводит лопатку к позвоночнику и незначительно поднимает медиальный край.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на животе: рука лежит на подвздошной ости; пациент приподнимает руку (укорачивает ромбовидные), специалист давит — раз-два-три.</div></div>
+<div class="block"><div class="label">Как по Касаткину (сверка)</div><div class="val">– Исходное положение пациента – сидя. Рука пациента, согнутая в локтевом суставе приведена к туловищу, плечо опущено. Плечо- в положении легкого разгибания. Это позволяет поднять лопатку вверх. Специалист должен следить за этим движением. – Исходное положение специалиста.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 181</div><div class="val">Врач становится позади пациента, одной рукой фиксирует позвоночник на уровне его грудного отдела , другой рукой охватывает плечевой пояс пациента с плечом и выводит его дорзально так, чтобы лопатка своим внутренним краем сместилась в направлении позвоночника (рис. 2).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">пациент, принимая тестовое положение, не в состоянии приблизить и поднять лопатку. Приближение руки к телу не является признаком хорошего тестового положения. Односторонняя слабость допускает отведение лопатки от позвоночника и…</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_58_1_p181.jpg" data-cap="Кирдогло, атлас · стр. 181" target="_blank" rel="noopener"><img class="kifig" src="img/kir_58_1_p181.jpg" alt="Кирдогло, атлас · стр. 181" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 181</figcaption></figure>
+<figure><a class="zoom" href="img/dev_58_p99.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 99" target="_blank" rel="noopener"><img class="devpage" src="img/dev_58_p99.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 99" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 99</figcaption></figure>
+<figure><a class="zoom" href="img/kas_58.jpg" data-cap="Касаткин, стр. 35 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_58.jpg" alt="Касаткин, стр. 35 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 35 — техника теста (фото)</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_58_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_58_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 58 из 60</span></footer>
+</div>
+<div class="sheet" id="s59">
+<div class="head"><h1><span class="num">59</span>Длинный разгибатель спины (левая и правая сторона)</h1><div class="meta"><b>IMG_2746 · 18:55</b><br>Касаткин: —</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Активируют заднюю поверхностную линию через хамстринги; пациент приподнимает голову и смотрит в окно (в сторону); специалист давит — сопротивление. Проверяют левую и правую сторону.</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+<div class="note"><b>Проверь вручную:</b> В Касаткине раздела нет; описание по видео.</div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/dev_59_p181.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 181" target="_blank" rel="noopener"><img class="devpage" src="img/dev_59_p181.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 181" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 181</figcaption></figure>
+<div class="smallimgs"><figure><a class="zoom" href="img/pak_59_1.jpg" data-cap="Пак «Избавься от триггерных точек»" target="_blank" rel="noopener"><img src="img/pak_59_1.jpg" alt="Пак «Избавься от триггерных точек»" loading="lazy"></a><figcaption>Пак «Избавься от триггерных точек»</figcaption></figure></div>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 59 из 60</span></footer>
+</div>
+<div class="sheet" id="s60">
+<div class="head"><h1><span class="num">60</span>Разгибатели шеи</h1><div class="meta"><b>IMG_2746 · 19:45</b><br>Касаткин: МЫШЦЫ-РАЗГИБАТЕЛИ ШЕИ.</div></div>
+<div class="grid"><div class="text">
+<div class="block"><div class="label">Что проверяем</div><div class="val">Мышца/группа по названию теста (см. «Как делать»); функцию дополнить из анатомии.</div></div>
+<div class="block"><div class="label">Как делать (по видео Матвея)</div><div class="val">Лёжа на животе: пациент поднимает голову; специалист страхует и хочет положить голову/затылок на стол — пациент не даёт, сопротивляется, раз-два-три.</div></div>
+<div class="block"><div class="label">По атласу Кирдогло, стр. 323</div><div class="val">2.26 ДЛИННЬIЕ ЭКСТЕНЗОРЬI ШЕИ Задняя группа мышц шеи, которая представлена следующими мышцами: ременная мышца шеи, ременная мышца головы, полуостистая мышца шеи, полуостистая мышца головы. Ременные мышцы занимают более поверхностное положение по отношению к полуостистым мышцам шеи и головы, но залегают глубже по отношению к трапециевидной и грудино-ключично-сосцевидной мышцам (рис 1 ).</div></div>
+<div class="block"><div class="label">Что смотреть</div><div class="val">Удержание положения / «уступание» эксцентрическим сокращением при давлении специалиста; компенсации и боль — отметить. Оценка по Касаткину (0–5 баллов).</div></div>
+</div><div class="imgs">
+<figure><a class="zoom" href="img/kir_60_1_p323.jpg" data-cap="Кирдогло, атлас · стр. 323" target="_blank" rel="noopener"><img class="kifig" src="img/kir_60_1_p323.jpg" alt="Кирдогло, атлас · стр. 323" loading="lazy"></a><figcaption>Кирдогло, атлас · стр. 323</figcaption></figure>
+<figure><a class="zoom" href="img/dev_60_p78.jpg" data-cap="Дэвис и Дэвис «Триггерные точки», стр. 78" target="_blank" rel="noopener"><img class="devpage" src="img/dev_60_p78.jpg" alt="Дэвис и Дэвис «Триггерные точки», стр. 78" loading="lazy"></a><figcaption>Дэвис и Дэвис «Триггерные точки», стр. 78</figcaption></figure>
+<figure><a class="zoom" href="img/kas_60.jpg" data-cap="Касаткин, стр. 30 — техника теста (фото)" target="_blank" rel="noopener"><img class="kasfig" src="img/kas_60.jpg" alt="Касаткин, стр. 30 — техника теста (фото)" loading="lazy"></a><figcaption>Касаткин, стр. 30 — техника теста (фото)</figcaption></figure>
+</div></div>
+<footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 60 из 60</span></footer>
+</div>
+
+<div id="lb" hidden><div class="lb-inner"><img id="lb-img" src="" alt=""><div class="lb-bar"><span id="lb-cap"></span><a id="lb-open" href="#" target="_blank" rel="noopener">открыть в новой вкладке ↗</a><button type="button" id="lb-close">закрыть (Esc)</button></div></div></div>
+<script>
+(function(){
+  var lb=document.getElementById('lb'), im=document.getElementById('lb-img'), cap=document.getElementById('lb-cap'), op=document.getElementById('lb-open');
+  function close(){ lb.hidden=true; im.removeAttribute('src'); }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('a.zoom');
+    if(a){
+      e.preventDefault();
+      var u=a.getAttribute('href');
+      if(!u || u==='#'){ var t=a.querySelector('img'); u=t?t.src:''; }
+      im.src=u; cap.textContent=a.getAttribute('data-cap')||''; op.href=u; lb.hidden=false; return;
+    }
+    if(e.target===lb || e.target.id==='lb-close'){ close(); }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ close(); } });
+})();
+</script>
+</body></html>
