@@ -493,6 +493,9 @@ def build_payload(md: str, now: datetime, base_dir: Path | None = None) -> dict:
         m = re.search(r"ранг\s*(\d+)", str(it.get("priority") or "").lower())
         return (0, int(m.group(1)), it["no"]) if m else (1, 10 ** 6, it["no"])
     wait = sorted([it for it in items if it["group"] == "wait"], key=_prio_key)
+    for it in wait:
+        if not re.search(r"ранг\s*\d+", str(it.get("priority") or "").lower()):
+            raise SystemExit("FAIL: у ждущего пункта №%d нет приоритета — проставь колонку «Приоритет» (ранг N)" % it["no"])
     done = sorted([it for it in items if it["group"] == "done"], key=lambda x: x["no"])
     next_no = (max(seen_no) + 1) if seen_no else 1
 
