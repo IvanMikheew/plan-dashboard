@@ -86,6 +86,7 @@ $paths = @(
   'tools/build_approvals.py',
   'tools/approvals_template.html',
   'tools/sync_approvals.ps1',
+  'tools/navigator_template.html',
   'tools/sync_all.ps1',
   'README.md',
   'index.html', 'avito.html', 'ideas.html', 'content.html',
