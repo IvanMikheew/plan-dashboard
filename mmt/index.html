@@ -59,12 +59,17 @@ footer { position: absolute; bottom: 6mm; left: 12mm; right: 12mm; border-top: 1
 /* lightbox */
 #lb { position: fixed; inset: 0; background: rgba(10,14,11,.93); z-index: 9999; padding: 16px; cursor: zoom-out; }
 #lb[hidden] { display: none; }
-.lb-inner { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: default; }
-.lb-inner img { max-width: 96vw; max-height: calc(100vh - 64px); object-fit: contain; background: #fff; display: block; }
-.lb-bar { display: flex; gap: 14px; align-items: center; justify-content: center; font-size: 12px; color: #e9e6dc; }
+.lb-inner { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
+.lb-inner img { max-width: 96vw; max-height: calc(100vh - 64px); object-fit: contain; background: #fff; display: block; pointer-events: auto; cursor: default; }
+.lb-bar { display: flex; gap: 14px; align-items: center; justify-content: center; font-size: 12px; color: #e9e6dc; pointer-events: auto; }
 .lb-bar a { color: #9fe0c8; }
-.lb-bar button { background: #2f5d50; color: #fff; border: 0; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-@media print { #lb { display: none !important; } }
+.lb-bar .hint { opacity: .75; }
+.lb-close { position: fixed; top: 14px; right: 16px; z-index: 10000; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #2f5d50; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.5); padding: 0; }
+.lb-close:hover { background: #3d7a69; }
+/* scroll to top */
+#toTop { position: fixed; right: 18px; bottom: 18px; z-index: 900; display: none; border: 0; border-radius: 22px; background: #2f5d50; color: #fff; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+#toTop:hover { background: #3d7a69; }
+@media print { #lb, #toTop { display: none !important; } }
 </style></head><body>
 <div class="sheet title">
 <div class="topbar"><a href="metodichka.pdf">⬇ Скачать PDF</a><span class="hint">клик по картинке — открыть полностью</span></div><div class="kicker">Мануальное мышечное тестирование</div>
@@ -1069,12 +1074,19 @@ IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/
 <footer><span>ММТ · методичка по видео встречи 20.12.2026 · 1 лист = 1 тест</span><span>Лист 60 из 60</span></footer>
 </div>
 
-<div id="lb" hidden><div class="lb-inner"><img id="lb-img" src="" alt=""><div class="lb-bar"><span id="lb-cap"></span><a id="lb-open" href="#" target="_blank" rel="noopener">открыть в новой вкладке ↗</a><button type="button" id="lb-close">закрыть (Esc)</button></div></div></div>
+<div id="lb" hidden><div class="lb-inner"><img id="lb-img" src="" alt=""><div class="lb-bar"><span id="lb-cap"></span><a id="lb-open" href="#" target="_blank" rel="noopener">открыть в новой вкладке ↗</a><span class="hint">клик по чёрному фону или Esc — закрыть</span></div></div><button type="button" class="lb-close" id="lb-close" title="Закрыть (Esc)" aria-label="Закрыть">×</button></div>
+<button type="button" id="toTop" title="Наверх">↑ Наверх</button>
 <script>
 (function(){
   var lb=document.getElementById('lb'), im=document.getElementById('lb-img'), cap=document.getElementById('lb-cap'), op=document.getElementById('lb-open');
   function close(){ lb.hidden=true; im.removeAttribute('src'); }
   document.addEventListener('click', function(e){
+    if(!lb.hidden){
+      if(e.target.closest && e.target.closest('#lb-close')){ close(); return; }
+      if(e.target.closest && e.target.closest('.lb-bar a')){ return; }
+      if(e.target && e.target.id==='lb-img'){ return; }
+      close(); return;
+    }
     var a=e.target.closest && e.target.closest('a.zoom');
     if(a){
       e.preventDefault();
@@ -1082,9 +1094,14 @@ IMG_2746 — вторая часть (20:37): <a href="https://disk.yandex.ru/i/
       if(!u || u==='#'){ var t=a.querySelector('img'); u=t?t.src:''; }
       im.src=u; cap.textContent=a.getAttribute('data-cap')||''; op.href=u; lb.hidden=false; return;
     }
-    if(e.target===lb || e.target.id==='lb-close'){ close(); }
   });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ close(); } });
+  var top=document.getElementById('toTop');
+  if(top){
+    var onScroll=function(){ top.style.display = (window.scrollY>500) ? 'block' : 'none'; };
+    window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+    top.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  }
 })();
 </script>
 </body></html>
