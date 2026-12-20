@@ -90,11 +90,6 @@
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   .topbar-main { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-wrap: wrap; }
   .topbar-title { font-size: 18px; font-weight: 750; margin: 0; display: flex; align-items: center; gap: 8px; }
-  .nav-links { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
-  .btn-nav { border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
-    font-size: 13px; font-weight: 650; padding: 8px 13px; border-radius: 10px; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center; min-height: 38px; }
-  .btn-nav.here { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
   #content { max-width: 980px; margin: 0 auto; padding: 18px 16px calc(64px + env(safe-area-inset-bottom)); }
   .meta-note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
@@ -179,15 +174,6 @@
   <header class="topbar">
     <div class="topbar-main">
       <h1 class="topbar-title"><span aria-hidden="true">💪</span>База упражнений</h1>
-      <div class="nav-links">
-        <a class="btn-nav" href="navigator.html">🧭 Навигатор</a>
-        <a class="btn-nav" href="approvals.html">✅ Согласование</a>
-        <a class="btn-nav" href="index.html">📋 План</a>
-        <a class="btn-nav" href="ideas.html">💡 Идеи</a>
-        <a class="btn-nav" href="content.html">🎬 Контент</a>
-        <a class="btn-nav" href="tracker.html">🌙 Мотиватор</a>
-        <a class="btn-nav" href="avito.html">📈 Авито</a>
-      </div>
     </div>
   </header>
   <div id="content"></div>
@@ -534,6 +520,5 @@
   });
 })();
 </script>
-<script src="site-nav/site-nav.js"></script>
 </body>
 </html>
