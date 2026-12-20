@@ -14,22 +14,23 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
-<title>База упражнений — доступ по паролю</title>
+<title>База упражнений</title>
 
 <!--
   ==========================================================================
   💪 БАЗА УПРАЖНЕНИЙ — каталог 1324 упражнений с GIF-анимациями
   --------------------------------------------------------------------------
-  Тот же крипто-контракт, что ideas.html/content.html (не менялся):
-    1) fetch('data/kek.enc')      → пароль сайта → CONTENT_ENC_KEY
-    2) fetch('data/exercises.enc') → CONTENT_ENC_KEY → JSON-каталог
-       {generated, count, attribution, sections[], items[]}
+  Страница ОТКРЫТАЯ (без пароля, с 20.12.2026):
+    1) fetch('exercises-open.json') → JSON-каталог
+       {generated, count, attribution, items[{id,ru,en,body,eq,muscles,instr,gif}]}
+       (тот же файл, что читает публичная страница ex.html);
+    2) разделы/фильтры строятся на клиенте: раздел = часть тела (поле body),
+       якоря #sec-<ключ> — по карте BODY_KEYS (ключи разделов каталога);
     3) гиф карточки лениво: прямой <img src="exercises-media/{id}.gif">
-       (ОТКРЫТАЯ библиотека гиф — общая с публичной страницей ex.html;
-        WebCrypto на гиф больше не используется).
-  Контейнер каталога: base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
-  PBKDF2-HMAC-SHA256(password, salt, 200000, 32). Сессия — sessionStorage
-  plan_pw_v1 (авто-вход с других вкладок).
+       (ОТКРЫТАЯ библиотека гиф — общая с ex.html).
+  Шифрование и пароль на этой странице БОЛЬШЕ НЕ ИСПОЛЬЗУЮТСЯ (ни контейнеров
+  каталога, ни ключа сайта, ни сессионного пароля); остальные страницы дашборда
+  (index/approvals/… ) закрыты паролем по-прежнему.
   Клик по карточке/названию → ex.html?id=XXXX (отдельное упражнение, публичное);
   кнопка «🔗 Ссылка» копирует полный URL для отправки клиенту.
   Медиа © Gym Visual — https://gymvisual.com/ ; тексты — MIT (attribution внизу).
@@ -82,28 +83,8 @@
   button { font-family: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
-  /* ---------- экран пароля (как у ideas/content) ---------- */
-  #lock { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 20px; }
-  .lock-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 22px;
-    padding: 36px 26px 30px; box-shadow: var(--shadow); text-align: center; }
-  .lock-mark { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px;
-    background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 30px; }
-  .lock-card h1 { font-size: 24px; margin: 0 0 8px; }
-  .lock-hint { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
-  #password { width: 100%; padding: 14px 14px; font-size: 17px; border: 1.5px solid var(--line);
-    border-radius: 13px; background: var(--bg); color: inherit; }
-  #password:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  #submit-btn { width: 100%; margin-top: 14px; padding: 14px 16px; font-size: 17px; font-weight: 650;
-    border: 0; border-radius: 13px; background: var(--accent); color: var(--accent-fg); cursor: pointer; min-height: 52px; }
-  #submit-btn:disabled { opacity: .65; cursor: progress; }
-  #error { display: none; margin-top: 14px; padding: 11px 13px; font-size: 15px; text-align: left;
-    background: var(--err-bg); color: var(--err-tx); border-radius: 11px; }
-  #error.show { display: block; }
-  .lock-foot { margin: 22px 0 0; color: var(--muted); font-size: 12.5px; }
-
   /* ---------- шапка / навигация ---------- */
-  #app { display: none; }
-  #app.show { display: block; }
+  #app { display: block; }
   .topbar { position: sticky; top: 0; z-index: 20; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
     background: color-mix(in srgb, var(--bg) 86%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
@@ -115,8 +96,7 @@
     text-decoration: none; display: inline-flex; align-items: center; min-height: 38px; }
   .btn-nav.here { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
-  #content { max-width: 980px; margin: 0 auto; padding: 18px 16px calc(64px + env(safe-area-inset-bottom)); display: none; }
-  #content.show { display: block; }
+  #content { max-width: 980px; margin: 0 auto; padding: 18px 16px calc(64px + env(safe-area-inset-bottom)); }
   .meta-note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
 
   /* ---------- содержание ---------- */
@@ -195,19 +175,6 @@
 </head>
 <body>
 
-<div id="lock">
-  <form class="lock-card" id="lock-form" autocomplete="off">
-    <div class="lock-mark" aria-hidden="true">💪</div>
-    <h1>База упражнений</h1>
-    <p class="lock-hint">Введите пароль от сайта.</p>
-    <input type="password" id="password" placeholder="Пароль" aria-label="Пароль"
-           autocomplete="current-password" required>
-    <button type="submit" id="submit-btn">Открыть</button>
-    <div id="error" role="alert">Неверный пароль</div>
-    <p class="lock-foot">🔒 Пароль запоминается только до закрытия вкладки</p>
-  </form>
-</div>
-
 <div id="app">
   <header class="topbar">
     <div class="topbar-main">
@@ -220,7 +187,6 @@
         <a class="btn-nav" href="content.html">🎬 Контент</a>
         <a class="btn-nav" href="tracker.html">🌙 Мотиватор</a>
         <a class="btn-nav" href="avito.html">📈 Авито</a>
-        <button type="button" class="btn-nav" id="lock-again">Выйти</button>
       </div>
     </div>
   </header>
@@ -233,58 +199,28 @@
 (function () {
   'use strict';
 
-  // ---- крипто-контракт (НЕ менять; тот же, что content.html) ----
-  var PBKDF2_ITERATIONS = 200000;
-  var SALT_LEN = 16, IV_LEN = 12, TAG_LEN = 16;
-  var SESSION_KEY = 'plan_pw_v1';      // общий ключ сессии сайта
-  var KEK_URL = 'data/kek.enc';
-  var EX_URL = 'data/exercises.enc';
+  // ---- данные (ОТКРЫТЫЙ каталог; пароля и шифрования на этой странице нет) ----
+  var OPEN_URL = 'exercises-open.json';   // тот же файл, что читает ex.html
   var MEDIA_BASE = 'exercises-media/';   // открытая гиф-библиотека: {id}.gif
   var PUBLIC_BASE = 'https://ivanmikheew.github.io/plan-dashboard/'; // для кнопки «🔗 Ссылка»
 
-  var form = document.getElementById('lock-form');
-  var passInput = document.getElementById('password');
-  var errorBox = document.getElementById('error');
-  var submitBtn = document.getElementById('submit-btn');
+  // RU-подпись части тела → ключ раздела (как ключи разделов каталога).
+  // Нужна, чтобы сохранить прежние якоря #sec-<ключ> (sec-upper-legs, sec-back, …).
+  var BODY_KEYS = {
+    'Бёдра и ягодицы': 'upper legs',
+    'Голени': 'lower legs',
+    'Спина': 'back',
+    'Грудь': 'chest',
+    'Плечи': 'shoulders',
+    'Руки (бицепс/трицепс)': 'upper arms',
+    'Предплечья': 'lower arms',
+    'Кор (пресс/поясница)': 'waist',
+    'Кардио': 'cardio',
+    'Шея': 'neck'
+  };
+
   var contentEl = document.getElementById('content');
-  var appEl = document.getElementById('app');
   var toTopBtn = document.getElementById('to-top');
-
-  function showError(msg) {
-    errorBox.textContent = msg || 'Неверный пароль';
-    errorBox.classList.add('show');
-  }
-  function hideError() { errorBox.classList.remove('show'); }
-
-  function b64ToBytes(b64) {
-    var bin = atob(String(b64).replace(/\s+/g, ''));
-    var out = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-  async function deriveKey(password, salt) {
-    var enc = new TextEncoder();
-    var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
-      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  }
-
-  // возвращает ArrayBuffer (для гиф — байты, без TextDecoder)
-  async function decryptRaw(b64, password) {
-    var raw = b64ToBytes(b64);
-    if (raw.length < SALT_LEN + IV_LEN + TAG_LEN) throw new Error('bad format');
-    var salt = raw.subarray(0, SALT_LEN);
-    var iv = raw.subarray(SALT_LEN, SALT_LEN + IV_LEN);
-    var ct = raw.subarray(SALT_LEN + IV_LEN);
-    var key = await deriveKey(password, salt);
-    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
-  }
-
-  async function decryptText(b64, password) {
-    return new TextDecoder('utf-8').decode(await decryptRaw(b64, password));
-  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -295,8 +231,7 @@
   }
 
   // ---- состояние каталога ----
-  var catalog = null;          // расшифрованный payload
-  var contentKey = null;       // CONTENT_ENC_KEY (в памяти страницы)
+  var catalog = null;          // подготовленный каталог {generated, count, attribution, sections, items}
   var itemHtml = {};           // id -> готовый HTML карточки
   var itemSearch = {};         // id -> поисковая строка (lower)
   var observer = null;
@@ -527,80 +462,76 @@
     if (toc) toc.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // ---- открытие каталога ----
-  async function openCatalog(password) {
-    var kekResp = await fetch(KEK_URL, { cache: 'no-store' });
-    if (!kekResp.ok) throw new Error('load failed');
-    var key = (await decryptText(await kekResp.text(), password)).trim();
-    if (!key) throw new Error('bad key');
-    var exResp = await fetch(EX_URL, { cache: 'no-store' });
-    if (!exResp.ok) throw new Error('load failed');
-    catalog = JSON.parse(await decryptText(await exResp.text(), key));
-    contentKey = key;
+  // ---- подготовка каталога из открытого JSON ----
+  // sections/bodyKey/eqKey в exercises-open.json нет — строим на клиенте:
+  // раздел = часть тела (items в файле уже отсортированы как в каталоге).
+  function prepare(raw) {
+    var items = (raw && raw.items ? raw.items : []).map(function (it) {
+      var body = it.body || '';
+      return {
+        id: it.id,
+        ru: it.ru,
+        en: it.en,
+        body: body,
+        bodyKey: BODY_KEYS[body] || String(body).toLowerCase(),
+        eq: it.eq || '',
+        eqKey: it.eq || '',
+        muscles: it.muscles || {},
+        instr: it.instr || '',
+        gif: it.gif
+      };
+    });
 
+    var sections = [];
+    var byKey = {};
+    items.forEach(function (it) {
+      var s = byKey[it.bodyKey];
+      if (!s) {
+        s = byKey[it.bodyKey] = {
+          key: it.bodyKey,
+          ru: it.body || it.bodyKey,
+          anchor: 'sec-' + String(it.bodyKey).replace(/\s+/g, '-'),
+          count: 0
+        };
+        sections.push(s);
+      }
+      s.count++;
+    });
+
+    return {
+      generated: raw.generated || '',
+      count: raw.count || items.length,
+      attribution: raw.attribution || '',
+      sections: sections,
+      items: items
+    };
+  }
+
+  function indexItems() {
     catalog.items.forEach(function (it) {
       itemHtml[it.id] = buildItemHtml(it);
       itemSearch[it.id] = (it.ru + ' ' + it.en + ' ' + it.body + ' ' + it.eq + ' ' +
         (it.muscles ? (it.muscles.target || '') + ' ' + (it.muscles.also || []).join(' ') : '')
         ).toLowerCase();
     });
+  }
 
+  async function loadCatalog() {
+    var resp = await fetch(OPEN_URL, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    catalog = prepare(await resp.json());
+    if (!catalog.items.length) throw new Error('пустой каталог');
+    indexItems();
     render();
-    document.getElementById('lock').style.display = 'none';
-    appEl.classList.add('show');
-    contentEl.classList.add('show');
-    // гиф-слоты наблюдаются только когда контент видим: после показа —
-    // перенаблюдаем (иначе IntersectionObserver на display:none не грузит)
+    // гиф-слоты наблюдаются только когда контент видим и в DOM
     observeGifs();
     window.scrollTo(0, 0);
   }
 
-  form.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    hideError();
-    var password = passInput.value;
-    if (!password) return;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Проверяю…';
-    try {
-      await openCatalog(password);
-      try { sessionStorage.setItem(SESSION_KEY, password); } catch (err) {}
-    } catch (err) {
-      if (err && err.message === 'load failed') {
-        showError('Данные ещё не опубликованы — попробуйте позже.');
-      } else {
-        showError('Неверный пароль');
-        passInput.select(); passInput.focus();
-      }
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Открыть';
-    }
+  loadCatalog().catch(function (err) {
+    contentEl.innerHTML = '<div class="empty">Не удалось загрузить каталог (' +
+      esc(err && err.message ? err.message : 'ошибка') + '). Обновите страницу.</div>';
   });
-
-  document.getElementById('lock-again').addEventListener('click', function () {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
-    contentEl.innerHTML = '';
-    contentEl.classList.remove('show');
-    appEl.classList.remove('show');
-    document.getElementById('lock').style.display = '';
-    passInput.value = '';
-    hideError();
-    passInput.focus();
-    window.scrollTo(0, 0);
-  });
-
-  (async function restoreSession() {
-    var saved = null;
-    try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
-    if (!saved) return;
-    try { await openCatalog(saved); } catch (err) {
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (e2) {}
-      if (err && err.message === 'load failed') {
-        showError('Данные ещё не опубликованы — попробуйте позже.');
-      }
-    }
-  })();
 })();
 </script>
 <script src="site-nav/site-nav.js"></script>
