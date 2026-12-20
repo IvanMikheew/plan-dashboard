@@ -349,6 +349,8 @@ def col_index(head: list[str]) -> dict:
             idx["date"] = j
         elif "статус" in hl:
             idx["status"] = j
+        elif "приоритет" in hl or "ранг" in hl:
+            idx["priority"] = j
         elif "ответ" in hl or "коммент" in hl:
             idx["answer"] = j
     return idx
@@ -407,6 +409,8 @@ def render_card(item: dict) -> str:
     c.append('<span class="ano" aria-label="Номер %d">№%d</span>' % (item["no"], item["no"]))
     c.append('<div class="atitle">%s</div>' % inline(item["title"]))
     c.append('<span class="badge %s">%s</span>' % (item["status_class"], inline(item["status"])))
+    if item.get("priority"):
+        c.append('<span class="prio">%s</span>' % inline(item["priority"]))
     c.append("</div>")
     if item["summary"]:
         c.append('<div class="asum">%s</div>' % inline(item["summary"]))
@@ -481,10 +485,14 @@ def build_payload(md: str, now: datetime, base_dir: Path | None = None) -> dict:
             "links_html": parse_links(link_cell) if link_cell else [],
             "docs_html": "\n".join(docs_html),
             "date": cell(r, "date"),
+            "priority": cell(r, "priority"),
             "answer_html": inline(cell(r, "answer")) if cell(r, "answer") else "",
         })
 
-    wait = sorted([it for it in items if it["group"] == "wait"], key=lambda x: x["no"])
+    def _prio_key(it):
+        m = re.search(r"ранг\s*(\d+)", str(it.get("priority") or "").lower())
+        return (0, int(m.group(1)), it["no"]) if m else (1, 10 ** 6, it["no"])
+    wait = sorted([it for it in items if it["group"] == "wait"], key=_prio_key)
     done = sorted([it for it in items if it["group"] == "done"], key=lambda x: x["no"])
     next_no = (max(seen_no) + 1) if seen_no else 1
 
