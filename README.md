@@ -529,3 +529,37 @@ GitHub), никакого сканирования/сравнения базы. 
 - Проверка: `python tools\build_navigator.py --no-encrypt` → превью JSON
   `data/_navigator_preview.json` (отладочный, в git не идёт); страница —
   `https://ivanmikheew.github.io/plan-dashboard/navigator.html`.
+
+---
+
+## ✅ Согласование (approvals.html + data/approvals.enc, 20.12.2026)
+
+Страница «Согласование» — список того, что ждёт решения владельца: крупный номер (`№`),
+заголовок, суть, ссылка/путь, дата, цветной статус. Владелец отвечает менеджеру
+коротко по номеру («3 — ок», «4 — правки: …»). Под тем же паролем сайта
+(`PLAN_PASSWORD`, контейнер как `plan.enc`, общий авто-вход sessionStorage `plan_pw_v1`).
+
+- Источник данных: `C:\Users\user\Desktop\opencode\согласование.md` — markdown-таблица
+  `№ | Что согласуем | Суть / что решить | Ссылка | Дата | Статус` (+ опц. колонка «Ответ»).
+  Статусы: `ждёт`, `✅ согласовано`, `✏️ правки`, `❌ отклонено`; «ждут решения» —
+  `ждёт`/`✏️ правки`, ниже «Согласовано / архив». Нумерация постоянная (номера не
+  переиспользуются; дубль номера = ошибка сборки). В «Ссылке»: URL — кнопка, путь в
+  обратных кавычках — копируется по тапу, несколько ссылок через ` ; `.
+- `tools/build_approvals.py` — генератор (stdlib + node `crypt.js`): читает
+  `согласование.md` → JSON (`waiting_html`/`done_html`, счётчики) → шифрует
+  `PLAN_PASSWORD` → `data/approvals.enc` → пишет `approvals.html` из
+  `tools/approvals_template.html` → verify расшифровкой (счётчики и HTML совпадают,
+  маркер `№1`). `--no-encrypt` — превью `data/_approvals_preview.json`.
+- `tools/sync_approvals.ps1` — обёртка (как `sync_navigator.ps1`): PLAN_PASSWORD/
+  GITHUB_TOKEN из окружения или `.env` (не печатаются) → `build_approvals.py` →
+  git add (страница + enc + tools + шапки страниц) → commit → push.
+  `-LocalOnly` — только сборка. Вызывается из `tools/sync_all.ps1` после навигатора.
+- Ссылка «✅ Согласование» добавлена в шапку рядом с навигатором: `index.html`,
+  `avito.html`, `ideas.html`, `content.html`, `tracker.html`, `exercises.html`,
+  `goals.html`, `journal.html`, `navigator.html`.
+- Как обновить: дописать пункт в `согласование.md` (или сменить статус) → запустить
+  `tools\sync_approvals.ps1` → Pages через 1–3 мин.
+- Проверка: `python tools\build_approvals.py --no-encrypt`; локальный Playwright-тест
+  (копия в Temp + тест-пароль): 390/320px без горизонтального скролла, неверный пароль →
+  «Неверный пароль», карточки/ссылки/копируемые пути на месте. Страница —
+  `https://ivanmikheew.github.io/plan-dashboard/approvals.html`.
