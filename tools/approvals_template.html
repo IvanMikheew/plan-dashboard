@@ -25,8 +25,11 @@
     base64(16 salt ‖ 12 IV ‖ AES-256-GCM ct+16 tag),
     PBKDF2-HMAC-SHA256(password, salt, 200000, 32).
   Расшифровка: JSON {title, generated, n_total, n_wait, n_done, next_no,
-  waiting_html, done_html}; HTML карточек генерирует tools/build_approvals.py
-  из C:\Users\user\Desktop\opencode\согласование.md (уже экранирован).
+  waiting_html, done_html, n_docs, docs}; HTML карточек генерирует
+  tools/build_approvals.py из C:\Users\user\Desktop\opencode\согласование.md
+  (уже экранирован). docs = {docID: {name, b64}} — исходные .md (base64)
+  для кнопки «⬇ Скачать .md» (Blob, офлайн, без внешних ссылок); полный текст
+  документа — в свёрнутом <details class="doc"> внутри карточки.
   Пароль — только из поля ввода, сессия — sessionStorage 'plan_pw_v1'
   (общий авто-вход с другими страницами сайта).
   ==========================================================================
@@ -187,6 +190,52 @@
   .ameta { margin-top: 8px; color: var(--muted); font-size: 12.5px; }
   a.link-inline { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
 
+  /* --- встроенный документ (полный текст прямо в карточке) --- */
+  .adocs { margin-top: 9px; min-width: 0; }
+  .doc { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; min-width: 0; }
+  .doc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 7px;
+    flex-wrap: wrap; padding: 11px 12px; min-height: 44px; font-size: 14.5px; font-weight: 700;
+    color: var(--accent); -webkit-tap-highlight-color: transparent; }
+  .doc > summary::-webkit-details-marker { display: none; }
+  .doc > summary::before { content: "▸"; flex: 0 0 auto; font-size: 13px; transition: transform .15s; }
+  .doc[open] > summary::before { transform: rotate(90deg); }
+  .doc > summary:active { background: var(--accent-soft); }
+  .doc-ico { flex: 0 0 auto; }
+  .doc-meta { flex: 1 1 100%; color: var(--muted); font-weight: 500; font-size: 12px; line-height: 1.3;
+    padding-left: 19px; overflow-wrap: anywhere; }
+  .doc-actions { padding: 0 12px 10px; }
+  .doc-dl { width: 100%; border: 1.5px solid var(--line); background: var(--card); color: var(--accent);
+    font-weight: 650; font-size: 13.5px; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+    min-height: 42px; -webkit-tap-highlight-color: transparent; }
+  .doc-dl:active { background: var(--accent-soft); }
+  .doc-body { padding: 10px 12px 12px; border-top: 1px solid var(--line); font-size: 15px;
+    line-height: 1.5; overflow-wrap: anywhere; min-width: 0; }
+  .doc-body h3 { font-size: 16.5px; line-height: 1.3; margin: 14px 0 8px; letter-spacing: -.01em; }
+  .doc-body h3:first-child { margin-top: 2px; }
+  .doc-body h4 { font-size: 15px; line-height: 1.35; margin: 14px 0 6px; }
+  .doc-body h5, .doc-body h6 { font-size: 14.5px; margin: 12px 0 6px; }
+  .doc-body p { margin: 0 0 9px; }
+  .doc-body p.lead { color: var(--muted); font-size: 13.5px; }
+  .doc-body ul, .doc-body ol { margin: 0 0 10px; padding-left: 22px; }
+  .doc-body li { margin: 0 0 4px; }
+  .doc-body li.chk { list-style: none; margin-left: -20px; }
+  .doc-body ul.sub { margin: 4px 0 4px; }
+  .doc-body blockquote { margin: 0 0 10px; padding: 8px 11px; border-left: 3px solid var(--accent);
+    background: var(--card); border-radius: 0 10px 10px 0; }
+  .doc-body blockquote p { margin: 0 0 6px; }
+  .doc-body blockquote p:last-child { margin-bottom: 0; }
+  .doc-body pre.doc-pre { margin: 0 0 10px; padding: 10px 11px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; max-width: 100%;
+    font-size: 12.5px; line-height: 1.45; }
+  .doc-body pre.doc-pre code { background: none; padding: 0; font-size: inherit;
+    white-space: pre; overflow-wrap: normal; word-break: normal; }
+  .doc-body hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+  .doc-body .tw { overflow-x: auto; max-width: 100%; margin: 0 0 10px; -webkit-overflow-scrolling: touch; }
+  .doc-body table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .doc-body th, .doc-body td { border: 1px solid var(--line); padding: 5px 7px; text-align: left;
+    vertical-align: top; overflow-wrap: anywhere; }
+  .doc-body th { background: var(--accent-soft); font-weight: 700; }
+
   #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(16px); background: #1f2430; color: #fff;
     padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; opacity: 0;
@@ -273,6 +322,7 @@
   var unlockingEl = document.getElementById('unlocking');
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
+  var currentDocs = {};                 // docID → {name, b64} из payload.docs
 
   function showError(msg) { errorBox.textContent = msg || 'Неверный пароль'; errorBox.classList.add('show'); }
   function hideError() { errorBox.classList.remove('show'); }
@@ -314,6 +364,7 @@
   }
 
   function renderApprovals(data) {
+    currentDocs = data.docs || {};
     var nWait = data.n_wait || 0, nDone = data.n_done || 0;
     var html = '';
     html += '<p class="hint">Обновлено: ' + esc(data.generated || '') +
@@ -324,7 +375,8 @@
       '<p>Напиши менеджеру: <strong>«3 — ок»</strong>, <strong>«2 — нет»</strong>, ' +
       '<strong>«4 — правки: …»</strong> — по номеру я пойму.</p>' +
       '<p class="howto-h">Номер — крупная цифра в карточке (№1, №2…). Номера постоянные, ' +
-      'не меняются и не переиспользуются. Путь в рамке копируется по тапу, ссылка открывается нажатием.</p>' +
+      'не меняются и не переиспользуются. Путь в рамке копируется по тапу, ссылка открывается нажатием. ' +
+      'Полный текст документа — по кнопке «📄 Открыть документ целиком» прямо в карточке (там же «⬇ Скачать .md»).</p>' +
       '</div>';
     html += '<h2 class="grp">⏳ Ждут решения <span class="cnt">' + nWait + '</span></h2>';
     html += (data.waiting_html || '');
@@ -383,8 +435,31 @@
     passInput.focus();
   });
 
-  // копирование путей по тапу
+  // скачивание исходного .md (Blob из payload.docs — работает офлайн)
+  function downloadDoc(id) {
+    var d = currentDocs[id];
+    if (!d || !d.b64) { toast('Файл недоступен'); return; }
+    try {
+      var bytes = b64ToBytes(d.b64);
+      var blob = new Blob(['\ufeff', bytes], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = d.name || (id + '.md');
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('Скачиваю: ' + (d.name || 'документ.md'));
+    } catch (err) {
+      toast('Не удалось скачать файл');
+    }
+  }
+
+  // клики в контенте: скачать документ / копирование путей по тапу
   contentEl.addEventListener('click', function (e) {
+    var dl = e.target.closest ? e.target.closest('button.doc-dl') : null;
+    if (dl) { downloadDoc(dl.getAttribute('data-doc')); return; }
     var code = e.target.closest ? e.target.closest('code.cp') : null;
     if (code) {
       var txt = code.getAttribute('data-copy') || code.textContent || '';

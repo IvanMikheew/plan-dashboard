@@ -8,6 +8,11 @@
       (+ опциональная колонка «Ответ», если появится)
       статусы: ждёт · ✅ согласовано · ✏️ правки · ❌ отклонено
       нумерация постоянная (номера не переиспользуются)
+      если в колонке «Ссылка» указан путь к .md (относительно папки источника,
+      напр. `документы\файл.md`) — файл обязан существовать (иначе FAIL),
+      его полный текст конвертируется в HTML и встраивается в карточку
+      (сворачиваемый блок «📄 Открыть документ целиком»), а исходный .md
+      кладётся в payload.docs (base64) для кнопки «⬇ Скачать .md» (Blob, офлайн)
 
 Выход (репозиторий plan-dashboard):
   approvals.html        — страница (шаблон tools/approvals_template.html; тот же
@@ -27,6 +32,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
 import os
@@ -87,6 +93,212 @@ def inline(text: str) -> str:
     s = URL_RE.sub(autolink, s)
     s = re.sub(r"\x00(\d+)\x00", lambda m: tokens[int(m.group(1))], s)
     return s
+
+
+# --------------------------------------------------------------------------- doc md→html
+# Встроенные документы (полный текст .md прямо в карточке пункта).
+# Конвертер свой (без внешних зависимостей): заголовки h1–h6, абзацы, списки
+# (вложенные, чекбоксы), таблицы, цитаты, блоки кода ```, hr, **жирный**,
+# `код`, [текст](url), авто-ссылки; HTML экранируется.
+
+LIST_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
+MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def doc_inline(text: str) -> str:
+    parts: list[str] = []
+
+    def rep(m: re.Match) -> str:
+        label, url = m.group(1), m.group(2)
+        if not re.match(r"^(https?://|mailto:|#|/)", url):
+            return m.group(0)
+        parts.append('<a class="link-inline" href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
+                     % (html.escape(url, quote=True), inline(label)))
+        return "\x01%d\x01" % (len(parts) - 1)
+
+    s = MD_LINK_RE.sub(rep, text)
+    s = inline(s)
+    return re.sub(r"\x01(\d+)\x01", lambda m: parts[int(m.group(1))], s)
+
+
+def render_doc_list(items: list[tuple[int, str, str]]) -> str:
+    parts: list[str] = []
+    stack: list[tuple[int, str]] = []  # (indent, tag)
+    for indent, marker, text in items:
+        tag = "ol" if re.match(r"^\d", marker) else "ul"
+        if not stack:
+            stack.append((indent, tag))
+            parts.append("<%s>" % tag)
+        elif indent > stack[-1][0]:
+            stack.append((indent, tag))
+            parts.append('<%s class="sub">' % tag)
+        elif indent < stack[-1][0]:
+            while len(stack) > 1 and indent < stack[-1][0]:
+                parts.append("</%s>" % stack.pop()[1])
+            if tag != stack[-1][1]:
+                parts.append("</%s>" % stack[-1][1])
+                stack[-1] = (stack[-1][0], tag)
+                parts.append("<%s>" % tag)
+        elif tag != stack[-1][1]:
+            parts.append("</%s>" % stack[-1][1])
+            stack[-1] = (stack[-1][0], tag)
+            parts.append("<%s>" % tag)
+        chk = re.match(r"^\[([ xX])\]\s+(.*)$", text)
+        if chk:
+            mark = "☑" if chk.group(1).lower() == "x" else "☐"
+            parts.append('<li class="chk">%s %s</li>' % (mark, doc_inline(chk.group(2))))
+        else:
+            parts.append("<li>%s</li>" % doc_inline(text))
+    while stack:
+        parts.append("</%s>" % stack.pop()[1])
+    return "".join(parts)
+
+
+def md_doc_to_html(md_text: str) -> str:
+    """Markdown-документ → HTML-фрагмент (для вставки внутрь карточки)."""
+    lines = md_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    out: list[str] = []
+    i, n = 0, len(lines)
+    para: list[str] = []
+
+    def flush_para() -> None:
+        nonlocal para
+        if not para:
+            return
+        text = " ".join(x.strip() for x in para).strip()
+        para = []
+        if not text:
+            return
+        if text.startswith("_") and text.endswith("_") and text.count("_") == 2 and len(text) > 2:
+            out.append('<p class="lead"><em>%s</em></p>' % doc_inline(text[1:-1]))
+        else:
+            out.append("<p>%s</p>" % doc_inline(text))
+
+    while i < n:
+        line = lines[i].rstrip()
+        st = line.strip()
+        if not st:
+            flush_para()
+            i += 1
+            continue
+        # блок кода ```
+        if st.startswith("```"):
+            flush_para()
+            i += 1
+            code_lines: list[str] = []
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i].rstrip())
+                i += 1
+            if i < n:
+                i += 1  # закрывающий ```
+            out.append('<pre class="doc-pre"><code>%s</code></pre>'
+                       % html.escape("\n".join(code_lines)))
+            continue
+        # таблица
+        if st.startswith("|"):
+            flush_para()
+            rows: list[list[str]] = []
+            while i < n and lines[i].strip().startswith("|"):
+                rows.append(split_table_row(lines[i]))
+                i += 1
+            rows = [r for r in rows if not is_sep_row(r)]
+            if rows:
+                head, body = rows[0], rows[1:]
+                h = ['<div class="tw"><table><thead><tr>']
+                h += ["<th>%s</th>" % doc_inline(c) for c in head]
+                h.append("</tr></thead><tbody>")
+                for r in body:
+                    cells = r + [""] * (len(head) - len(r)) if len(r) < len(head) else r[:len(head)]
+                    h.append("<tr>" + "".join("<td>%s</td>" % doc_inline(c) for c in cells) + "</tr>")
+                h.append("</tbody></table></div>")
+                out.append("".join(h))
+            continue
+        # цитата
+        if st.startswith(">"):
+            flush_para()
+            q_lines: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                q_lines.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            q_html: list[str] = []
+            q_para: list[str] = []
+            for ql in q_lines + [""]:
+                if ql.strip():
+                    q_para.append(ql.strip())
+                elif q_para:
+                    q_html.append("<p>%s</p>" % doc_inline(" ".join(q_para)))
+                    q_para = []
+            out.append("<blockquote>%s</blockquote>" % "".join(q_html))
+            continue
+        # список
+        m = LIST_RE.match(line)
+        if m:
+            flush_para()
+            items: list[tuple[int, str, str]] = []
+            while i < n and lines[i].strip():
+                mm = LIST_RE.match(lines[i])
+                if mm:
+                    indent = len(mm.group(1).replace("\t", "  "))
+                    items.append((indent, mm.group(2), mm.group(3)))
+                    i += 1
+                elif items and re.match(r"^\s{2,}\S", lines[i]):
+                    # продолжение пункта списка (отступ ≥2)
+                    ind0, mk0, tx0 = items[-1]
+                    items[-1] = (ind0, mk0, tx0 + " " + lines[i].strip())
+                    i += 1
+                else:
+                    break
+            out.append(render_doc_list(items))
+            continue
+        # заголовок (внутри карточки h1→h3, h2→h4, …)
+        m = re.match(r"^(#{1,6})\s+(.*)$", st)
+        if m:
+            flush_para()
+            lvl = min(len(m.group(1)) + 2, 6)
+            out.append("<h%d>%s</h%d>" % (lvl, doc_inline(m.group(2)), lvl))
+            i += 1
+            continue
+        # горизонтальная линия
+        if re.match(r"^(-{3,}|\*{3,}|_{3,})$", st):
+            flush_para()
+            out.append("<hr>")
+            i += 1
+            continue
+        para.append(st)
+        i += 1
+    flush_para()
+    return "\n".join(out)
+
+
+def find_md_paths(link_cell: str, base_dir: Path) -> list[Path]:
+    """Ячейка «Ссылка» → существующие .md-файлы (путь в кавычках или как есть)."""
+    parts = re.split(r"\s*(?:;|<br\s*/?>|\n)\s*", link_cell or "")
+    found: list[Path] = []
+    for p in parts:
+        p = p.strip().strip("`").strip()
+        if not p or not p.lower().endswith(".md"):
+            continue
+        cand = Path(p) if Path(p).is_absolute() else (base_dir / p)
+        if not cand.exists():
+            raise SystemExit("FAIL: документ из согласование.md не найден: %s" % p)
+        if cand not in found:
+            found.append(cand)
+    return found
+
+
+def render_doc_block(doc_id: str, doc: dict) -> str:
+    """Сворачиваемый блок «📄 Открыть документ целиком» + кнопка скачивания .md."""
+    c = ['<details class="doc" id="%s">' % doc_id]
+    c.append('<summary><span class="doc-ico" aria-hidden="true">📄</span>'
+             '<span class="doc-sum-t">Открыть документ целиком</span>'
+             '<span class="doc-meta">%s · %d КБ · %d стр.</span></summary>'
+             % (html.escape(doc["name"]), max(1, round(doc["chars"] / 1024)),
+                doc["lines"]))
+    c.append('<div class="doc-actions"><button type="button" class="doc-dl" data-doc="%s">'
+             '⬇ Скачать .md</button></div>' % doc_id)
+    c.append('<div class="doc-body">%s</div>' % doc["html"])
+    c.append("</details>")
+    return "".join(c)
 
 
 # --------------------------------------------------------------------------- table
@@ -200,6 +412,8 @@ def render_card(item: dict) -> str:
         c.append('<div class="asum">%s</div>' % inline(item["summary"]))
     if item["links_html"]:
         c.append('<div class="alinks">%s</div>' % "".join(item["links_html"]))
+    if item.get("docs_html"):
+        c.append('<div class="adocs">%s</div>' % item["docs_html"])
     if item.get("answer_html"):
         c.append('<div class="answer"><span class="k">Ответ</span> %s</div>' % item["answer_html"])
     if item["date"]:
@@ -210,17 +424,20 @@ def render_card(item: dict) -> str:
 
 # --------------------------------------------------------------------------- payload
 
-def build_payload(md: str, now: datetime) -> dict:
+def build_payload(md: str, now: datetime, base_dir: Path | None = None) -> dict:
     head, rows = read_table(md)
     if not head:
         raise SystemExit("FAIL: в источнике нет таблицы (шапка | № | Что согласуем | ... |)")
     idx = col_index(head)
+    if base_dir is None:
+        base_dir = DEFAULT_SOURCE.parent
 
     def cell(r: list[str], key: str) -> str:
         j = idx.get(key, -1)
         return r[j].strip() if 0 <= j < len(r) else ""
 
     items: list[dict] = []
+    docs: dict[str, dict] = {}      # id → {name, b64 (исходный .md), html (для вёрстки)}
     seen_no: set[int] = set()
     for r in rows:
         if not any(x.strip() for x in r):
@@ -236,6 +453,24 @@ def build_payload(md: str, now: datetime) -> dict:
         status_raw = cell(r, "status")
         group, cls, status_text = classify(status_raw)
         link_cell = cell(r, "link")
+        docs_html: list[str] = []
+        for k, p in enumerate(find_md_paths(link_cell, base_dir), 1):
+            doc_id = "doc%d_%d" % (no, k)
+            raw = p.read_bytes()
+            if raw.startswith(b"\xef\xbb\xbf"):
+                raw = raw[3:]  # BOM добавит JS при скачивании
+            text = raw.decode("utf-8", errors="replace")
+            doc = {
+                "name": p.name,
+                "html": md_doc_to_html(text),
+                "chars": len(text),
+                "lines": text.count("\n") + 1,
+            }
+            docs[doc_id] = {
+                "name": pad_doc_name(p.name),
+                "b64": base64.b64encode(raw).decode("ascii"),
+            }
+            docs_html.append(render_doc_block(doc_id, doc))
         items.append({
             "no": no,
             "group": group,
@@ -244,6 +479,7 @@ def build_payload(md: str, now: datetime) -> dict:
             "title": cell(r, "title"),
             "summary": cell(r, "summary"),
             "links_html": parse_links(link_cell) if link_cell else [],
+            "docs_html": "\n".join(docs_html),
             "date": cell(r, "date"),
             "answer_html": inline(cell(r, "answer")) if cell(r, "answer") else "",
         })
@@ -269,7 +505,14 @@ def build_payload(md: str, now: datetime) -> dict:
         "next_no": next_no,
         "waiting_html": waiting_html,
         "done_html": done_html,
+        "n_docs": len(docs),
+        "docs": docs,
     }
+
+
+def pad_doc_name(name: str) -> str:
+    """Имя файла для скачивания (как есть; функция — точка правки при необходимости)."""
+    return name
 
 
 # --------------------------------------------------------------------------- main
@@ -303,13 +546,25 @@ def verify_encrypted(expected: dict) -> int:
         problems.append("waiting_html не совпал")
     if data.get("done_html") != expected["done_html"]:
         problems.append("done_html не совпал")
+    if data.get("n_docs") != expected.get("n_docs"):
+        problems.append("n_docs %r != %r" % (data.get("n_docs"), expected.get("n_docs")))
+    if data.get("docs") != expected.get("docs"):
+        problems.append("docs (исходники .md для скачивания) не совпали")
     for it_needle in ("№1",):
         if it_needle not in blob:
             problems.append("нет маркера %s" % it_needle)
+    # полные тексты документов реально внутри расшифрованного HTML
+    all_html = data.get("waiting_html", "") + data.get("done_html", "")
+    for needle in ("Макет страницы онлайн-записи", "Пакет под 152-ФЗ", "КОМПЛЕКТЫ ОБЪЯВЛЕНИЙ",
+                   "Доплата за выезд", "КАРТА, аргументация", "Ресурсы сервера",
+                   "Согласование (ежедневно", "Открыть документ целиком", "doc-dl"):
+        if needle not in all_html:
+            problems.append("в HTML нет маркера документа: %s" % needle)
     if problems:
         raise SystemExit("FAIL: verify — %s" % "; ".join(problems))
-    print("verify OK: пунктов %d (ждут %d, согласовано/архив %d), размер json %d символов"
-          % (data["n_total"], data["n_wait"], data["n_done"], len(blob)))
+    print("verify OK: пунктов %d (ждут %d, согласовано/архив %d), встроенных документов %d, "
+          "размер json %d символов"
+          % (data["n_total"], data["n_wait"], data["n_done"], data.get("n_docs", 0), len(blob)))
     return 0
 
 
@@ -324,14 +579,15 @@ def main() -> int:
         raise SystemExit("FAIL: источник не найден: %s" % src)
 
     now = datetime.now()
-    payload = build_payload(src.read_text(encoding="utf-8-sig"), now)
+    payload = build_payload(src.read_text(encoding="utf-8-sig"), now, base_dir=src.parent)
     payload_json = json.dumps(payload, ensure_ascii=False)
 
     if args.no_encrypt:
         PREVIEW.parent.mkdir(parents=True, exist_ok=True)
         PREVIEW.write_text(payload_json, encoding="utf-8")
-        print("preview: %s (%d пунктов: ждут %d, архив %d)"
-              % (PREVIEW, payload["n_total"], payload["n_wait"], payload["n_done"]))
+        print("preview: %s (%d пунктов: ждут %d, архив %d, документов %d)"
+              % (PREVIEW, payload["n_total"], payload["n_wait"], payload["n_done"],
+                 payload.get("n_docs", 0)))
         return 0
 
     if not TEMPLATE.exists():
