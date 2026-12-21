@@ -29,6 +29,7 @@ import html
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 from datetime import datetime
@@ -43,6 +44,14 @@ OUT_ENC = ROOT / "data" / "navigator.enc"
 PREVIEW = ROOT / "data" / "_navigator_preview.json"
 CRYPT_JS = ROOT / "tools" / "crypt.js"
 VERIFY_MARKERS = ["Cal.com", "Матвей", "RAG", "google.com/spreadsheets"]
+
+# --- карта чатов (сессий OpenCode): таблица «Название сессии · ID · Описание» ---
+DEFAULT_DB = Path(os.environ.get("USERPROFILE", r"C:\Users\user")) / ".local" / "share" / "opencode" / "opencode.db"
+DEFAULT_CHATS = Path(r"C:\Users\user\Desktop\opencode\документы\КАРТА-чатов-сессий-2026-12-17.md")
+CHATS_MIN_OWNER = 7      # порог: сообщений владельца в сессии
+CHATS_MAX_ROWS = 60
+CHATS_SKIP_IDS = {"ses_failoverprobe"}                 # служебные пробы failover
+CHATS_SKIP_TITLES = {"Однословный ответ ok"}
 
 # --------------------------------------------------------------------------- inline
 
@@ -386,9 +395,104 @@ def render_links_md(md: str) -> tuple[str, int]:
     return "\n".join(out), n_links
 
 
+# --------------------------------------------------------------------------- chats
+
+def clean_snippet(text: str, limit: int = 160) -> str:
+    """Первый запрос владельца → короткое описание сессии (одна строка, ≤ limit)."""
+    s = str(text or "")
+    s = re.sub(r"```.*?```", " ", s, flags=re.S)
+    s = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"[#>*_`~|]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" -—•·\t\"'")
+    if len(s) > limit:
+        cut = s[:limit].rsplit(" ", 1)[0].rstrip(",.;:—–- ")
+        s = cut + "…"
+    return s
+
+
+def load_curated_descriptions(path: Path) -> dict[str, str]:
+    """Описания «О чём» из КАРТА-чатов-сессий: id сессии → текст."""
+    out: dict[str, str] = {}
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception:
+        return out
+    for ln in lines:
+        if not ln.strip().startswith("|"):
+            continue
+        cells = split_table_row(ln)
+        if is_sep_row(cells):
+            continue
+        sid = None
+        for c in cells:
+            m = re.search(r"ses_[A-Za-z0-9]+", c)
+            if m:
+                sid = m.group(0)
+                break
+        if not sid or len(cells) < 3:
+            continue
+        desc = cells[-1].strip()
+        if desc:
+            out[sid] = desc
+    return out
+
+
+def build_chats_html(db_path: Path, curated_path: Path) -> tuple[str, int]:
+    """Таблица «Название сессии | ID сессии | Описание» из opencode.db (read-only)."""
+    if not Path(db_path).exists():
+        print("WARN: нет базы сессий %s — раздел «Сессии» пустой" % db_path)
+        return "", 0
+    curated = load_curated_descriptions(curated_path)
+    uri = "file:" + str(db_path).replace("\\", "/") + "?mode=ro"
+    con = sqlite3.connect(uri, uri=True)
+    try:
+        cur = con.cursor()
+        rows = cur.execute(
+            """select s.id, s.title,
+                  (select count(*) from session_message m where m.session_id=s.id and m.type='user') uc,
+                  (select count(*) from session_message m where m.session_id=s.id) tc
+               from session_v2 s where s.parent_id is null
+               order by uc desc limit 120""").fetchall()
+        picked = []
+        for sid, title, uc, tc in rows:
+            if uc < CHATS_MIN_OWNER or len(picked) >= CHATS_MAX_ROWS:
+                continue
+            if sid in CHATS_SKIP_IDS or (title or "").strip() in CHATS_SKIP_TITLES:
+                continue
+            picked.append((sid, (title or "").strip() or "—"))
+        out = ['<p class="hint">💡 Чаты, где ты писал чаще всего (порог: сообщений владельца ≥ %d; служебные пробы исключены). '
+               'Сортировка — по числу твоих сообщений. Нажми на ID — скопируется.</p>' % CHATS_MIN_OWNER,
+               '<div class="tw"><table><thead><tr><th>Название сессии</th><th>ID сессии</th><th>Описание</th></tr></thead><tbody>']
+        for sid, title in picked:
+            desc = curated.get(sid, "")
+            if not desc:
+                m = cur.execute(
+                    "select data from session_message where session_id=? and type='user' order by seq limit 1",
+                    (sid,)).fetchone()
+                if m:
+                    try:
+                        d = json.loads(m[0])
+                        meta = d.get("metadata") or {}
+                        desc = clean_snippet(meta.get("displayText") or d.get("text") or "")
+                    except Exception:
+                        desc = ""
+            if not desc:
+                desc = "—"
+            id_html = ('<code class="cp" data-copy="%s" title="Нажмите, чтобы скопировать">%s</code>'
+                       % (html.escape(sid, quote=True), html.escape(sid)))
+            out.append("<tr><td>%s</td><td>%s</td><td>%s</td></tr>"
+                       % (html.escape(title), id_html, html.escape(desc)))
+        out.append("</tbody></table></div>")
+        return "\n".join(out), len(picked)
+    finally:
+        con.close()
+
+
 # --------------------------------------------------------------------------- payload
 
-def build_payload(router_md: str, links_md: str, now: datetime) -> dict:
+def build_payload(router_md: str, links_md: str, now: datetime,
+                  chats_html: str = "", n_chats: int = 0) -> dict:
     pre, secs = split_h2(router_md)
     pre_clean = [l for l in pre if not l.startswith("# ")]
     summary_md = "\n".join(pre_clean) + "\n" + "\n".join(find_sec(secs, "Выжимка"))
@@ -400,6 +504,8 @@ def build_payload(router_md: str, links_md: str, now: datetime) -> dict:
         {"id": "links", "title": "🔗 Ссылки", "open": True, "html": links_html},
         {"id": "where", "title": "Где что лежит", "open": False,
          "html": render_where(find_sec(secs, "Где что лежит"))},
+        {"id": "chats", "title": "🗂 Сессии (чаты) — название · ID · описание", "open": False,
+         "html": chats_html},
         {"id": "routes", "title": "Маршруты — если делаешь X, читай Y", "open": False,
          "html": md_to_html(find_sec(secs, "Маршруты"))},
         {"id": "conclusion", "title": "Общий вывод по направлениям", "open": False,
@@ -415,6 +521,7 @@ def build_payload(router_md: str, links_md: str, now: datetime) -> dict:
         "generated_iso": now.isoformat(timespec="minutes"),
         "n_links": n_links,
         "n_sections": len(sections),
+        "n_chats": n_chats,
         "sections": sections,
     }
 
@@ -447,9 +554,14 @@ def verify_encrypted() -> int:
     missing = [m for m in VERIFY_MARKERS if m not in blob]
     if missing:
         raise SystemExit("FAIL: verify — в расшифровке нет маркеров: %s" % ", ".join(missing))
-    print("verify OK: %d разделов, %d ссылок, размер json %d символов; маркеры на месте: %s"
-          % (len(data.get("sections", [])), data.get("n_links", 0), len(plain),
+    print("verify OK: %d разделов, %d ссылок, %d сессий, размер json %d символов; маркеры на месте: %s"
+          % (len(data.get("sections", [])), data.get("n_links", 0), data.get("n_chats", 0), len(plain),
              ", ".join(VERIFY_MARKERS)))
+    chats = next((s for s in data.get("sections", []) if s.get("id") == "chats"), None)
+    if not chats or "<table>" not in (chats.get("html") or ""):
+        raise SystemExit("FAIL: verify — в навигаторе нет таблицы «Сессии»")
+    if "Название сессии" not in chats["html"] or "ID сессии" not in chats["html"]:
+        raise SystemExit("FAIL: verify — в таблице «Сессии» нет колонок «Название сессии» / «ID сессии»")
     return 0
 
 
@@ -457,6 +569,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Сборка страницы Навигатор (data/navigator.enc + navigator.html)")
     ap.add_argument("--router", default=str(DEFAULT_ROUTER))
     ap.add_argument("--links", default=str(DEFAULT_LINKS))
+    ap.add_argument("--db", default=str(DEFAULT_DB), help="база OpenCode (сессии → таблица «Сессии»)")
+    ap.add_argument("--chats-doc", default=str(DEFAULT_CHATS), help="КАРТА чатов (готовые описания «О чём»)")
     ap.add_argument("--no-encrypt", action="store_true", help="только превью JSON, без шифрования/HTML")
     args = ap.parse_args()
 
@@ -466,14 +580,16 @@ def main() -> int:
             raise SystemExit("FAIL: источник не найден: %s" % p)
 
     now = datetime.now()
+    chats_html, n_chats = build_chats_html(Path(args.db), Path(args.chats_doc))
     payload = build_payload(router_path.read_text(encoding="utf-8"),
-                            links_path.read_text(encoding="utf-8"), now)
+                            links_path.read_text(encoding="utf-8"), now,
+                            chats_html, n_chats)
     payload_json = json.dumps(payload, ensure_ascii=False)
 
     if args.no_encrypt:
         PREVIEW.parent.mkdir(parents=True, exist_ok=True)
         PREVIEW.write_text(payload_json, encoding="utf-8")
-        print("preview: %s (%d разделов, %d ссылок)" % (PREVIEW, payload["n_sections"], payload["n_links"]))
+        print("preview: %s (%d разделов, %d ссылок, %d сессий)" % (PREVIEW, payload["n_sections"], payload["n_links"], n_chats))
         return 0
 
     if not TEMPLATE.exists():
@@ -488,8 +604,8 @@ def main() -> int:
     print("navigator.html: %d симв." % OUT_HTML.stat().st_size)
 
     rc = verify_encrypted()
-    print("готово: обновлено %s; разделов %d, ссылок %d"
-          % (payload["generated"], payload["n_sections"], payload["n_links"]))
+    print("готово: обновлено %s; разделов %d, ссылок %d, сессий %d"
+          % (payload["generated"], payload["n_sections"], payload["n_links"], n_chats))
     return rc
 
 
