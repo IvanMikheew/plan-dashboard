@@ -13,6 +13,7 @@
     --studio:#3c557f; --studio-soft:#e1e8f3;
     --gold:#b28a3c; --danger:#8f3b32;
     --card:#fffdf8;
+    --muted-on-bg:#626a60; /* тот же тон, но ≥4.5:1 на фоне страницы */
   }
   *{box-sizing:border-box}
   body{
@@ -23,13 +24,13 @@
   .page{max-width:1480px;margin:0 auto;padding:42px 46px 54px}
   header{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;border-bottom:2px solid var(--ink);padding-bottom:20px}
   h1{font-size:44px;line-height:1.06;margin:0 0 10px;letter-spacing:-1.2px;font-weight:800;max-width:22ch}
-  .sub{font-size:17px;color:var(--muted);margin:0}
-  .stamp{font-size:13px;color:var(--muted);text-align:right;line-height:1.5;white-space:nowrap}
+  .sub{font-size:17px;color:var(--muted-on-bg);margin:0}
+  .stamp{font-size:13px;color:var(--muted-on-bg);text-align:right;line-height:1.5;white-space:nowrap}
   .stamp b{display:block;color:var(--ink);font-size:15px}
 
   .section-title{display:flex;align-items:baseline;gap:14px;margin:34px 0 14px}
   .section-title h2{font-size:24px;margin:0;letter-spacing:-.4px}
-  .section-title .hint{font-size:14px;color:var(--muted)}
+  .section-title .hint{font-size:14px;color:var(--muted-on-bg)}
 
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   .card{
@@ -42,9 +43,9 @@
   .card .top{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-height:22px}
   .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
   .tag.now{background:#e7f0e5;color:#2f5d36}
-  .tag.arch{background:#eee9df;color:#7a6d56}
+  .tag.arch{background:#eee9df;color:#6b5f49}
   .tag.doc{background:var(--studio-soft);color:var(--studio)}
-  .tag.talk{background:var(--teach-soft);color:var(--teach)}
+  .tag.talk{background:var(--teach-soft);color:#8f4a15}
   .card .date{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-left:auto}
   .card .title{font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.2px;margin:0 0 7px}
   .card .note{font-size:13.5px;line-height:1.45;color:var(--muted);margin:0 0 14px}
@@ -62,9 +63,9 @@
   .placeholder .ph-note{font-size:13.5px;line-height:1.45;color:var(--muted);margin:0 0 14px}
   .placeholder ul{margin:0;padding-left:18px}
   .placeholder li{font-size:14px;line-height:1.5;margin:6px 0;color:var(--muted)}
-  .placeholder li.empty{list-style:none;margin-left:-18px;font-size:13px;font-style:italic;color:#8b918a}
+  .placeholder li.empty{list-style:none;margin-left:-18px;font-size:13px;font-style:italic;color:var(--muted)}
 
-  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;font-size:12px;color:var(--muted)}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;font-size:12px;color:var(--muted-on-bg)}
 
   @media (max-width:1100px){
     .page{padding:28px 20px}
