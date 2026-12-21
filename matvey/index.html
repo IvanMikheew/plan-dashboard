@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Матвей × Иван — проект сотрудничества</title>
+<meta name="description" content="Все планы, версии маршрута и материалы по проекту сотрудничества Матвея и Ивана в одном месте.">
+<style>
+  :root{
+    --bg:#f4f1ea; --ink:#20261f; --muted:#6a7268; --line:#d9d3c6;
+    --brand:#2f5d50; --brand-soft:#e3ece7;
+    --teach:#a85a1f; --teach-soft:#f6e7d8;
+    --studio:#3c557f; --studio-soft:#e1e8f3;
+    --gold:#b28a3c; --danger:#8f3b32;
+    --card:#fffdf8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1480px;margin:0 auto;padding:42px 46px 54px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+  h1{font-size:44px;line-height:1.06;margin:0 0 10px;letter-spacing:-1.2px;font-weight:800;max-width:22ch}
+  .sub{font-size:17px;color:var(--muted);margin:0}
+  .stamp{font-size:13px;color:var(--muted);text-align:right;line-height:1.5;white-space:nowrap}
+  .stamp b{display:block;color:var(--ink);font-size:15px}
+
+  .section-title{display:flex;align-items:baseline;gap:14px;margin:34px 0 14px}
+  .section-title h2{font-size:24px;margin:0;letter-spacing:-.4px}
+  .section-title .hint{font-size:14px;color:var(--muted)}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card{
+    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px;text-decoration:none;color:inherit;
+    transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{border-color:#bcb3a1;transform:translateY(-2px);box-shadow:0 6px 18px rgba(32,38,31,.07)}
+  .card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  .card .top{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-height:22px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+  .tag.now{background:#e7f0e5;color:#2f5d36}
+  .tag.arch{background:#eee9df;color:#7a6d56}
+  .tag.doc{background:var(--studio-soft);color:var(--studio)}
+  .tag.talk{background:var(--teach-soft);color:var(--teach)}
+  .card .date{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-left:auto}
+  .card .title{font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.2px;margin:0 0 7px}
+  .card .note{font-size:13.5px;line-height:1.45;color:var(--muted);margin:0 0 14px}
+  .card .go{margin-top:auto;font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.01em}
+  .card .go .arrow{display:inline-block;transition:transform .15s ease}
+  .card:hover .go .arrow{transform:translateX(3px)}
+
+  .card.primary{border-color:#9fbfae;background:#f7fbf8}
+  .card.primary .go{color:var(--brand)}
+
+  .placeholder{
+    background:var(--card);border:1px dashed #c8c0ae;border-radius:16px;padding:22px 24px;
+  }
+  .placeholder .ph-title{font-size:16px;font-weight:800;margin:0 0 6px}
+  .placeholder .ph-note{font-size:13.5px;line-height:1.45;color:var(--muted);margin:0 0 14px}
+  .placeholder ul{margin:0;padding-left:18px}
+  .placeholder li{font-size:14px;line-height:1.5;margin:6px 0;color:var(--muted)}
+  .placeholder li.empty{list-style:none;margin-left:-18px;font-size:13px;font-style:italic;color:#8b918a}
+
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;font-size:12px;color:var(--muted)}
+
+  @media (max-width:1100px){
+    .page{padding:28px 20px}
+    h1{font-size:34px;max-width:none}
+    .cards{grid-template-columns:1fr}
+  }
+
+  @media (max-width:760px){
+    header{flex-direction:column;align-items:flex-start;gap:14px}
+    .stamp{text-align:left;white-space:normal}
+    h1{font-size:28px;line-height:1.1}
+    .section-title{flex-direction:column;gap:4px}
+    .card{padding:18px 16px}
+    .card .top{flex-wrap:wrap;gap:8px}
+    .card .date{margin-left:0}
+    .placeholder{padding:18px 16px}
+    footer{flex-direction:column;gap:6px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <h1>Матвей × Иван — проект сотрудничества</h1>
+      <p class="sub">Все планы, версии и материалы по проекту в одном месте.</p>
+    </div>
+    <div class="stamp"><b>21.12.2026</b>хаб проекта</div>
+  </header>
+
+  <div class="section-title"><h2>Маршрут партнёрства</h2><span class="hint">актуальная версия и архив</span></div>
+
+  <div class="cards">
+    <a class="card primary" href="../matvey-route.html">
+      <div class="top"><span class="tag now">актуальная</span><span class="date">20.12.2026</span></div>
+      <div class="title">Текущая версия маршрута</div>
+      <p class="note">Три вектора параллельно: поток и бренд, обучение, студия и ЛФК. С учётом договорённостей встречи 20.12.</p>
+      <div class="go">Открыть маршрут <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="matvey-route-2026-12-16.html">
+      <div class="top"><span class="tag arch">архив</span><span class="date">16.12.2026</span></div>
+      <div class="title">Старая версия маршрута</div>
+      <p class="note">Первая карта проекта: векторы, исходы, идеи на потом и список «чего не делать сейчас».</p>
+      <div class="go">Открыть архивную версию <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="section-title"><h2>Планы и материалы</h2><span class="hint">приоритеты и итоги встреч</span></div>
+
+  <div class="cards">
+    <a class="card" href="../matvey-priorities.html">
+      <div class="top"><span class="tag doc">таблица</span><span class="date">16.12.2026</span></div>
+      <div class="title">Приоритеты по проекту</div>
+      <p class="note">Таблица приоритетов: что делаем первым, что позже, по векторам и деньгам.</p>
+      <div class="go">Открыть приоритеты <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://telegra.ph/Vstrecha-s-Matveem--itogi-i-dogovoryonnosti-20122026-12-20" target="_blank" rel="noopener">
+      <div class="top"><span class="tag talk">отчёт</span><span class="date">20.12.2026</span></div>
+      <div class="title">Итоги встречи с Матвеем</div>
+      <p class="note">О чём договорились на встрече 20.12: решения, сроки и кто что делает.</p>
+      <div class="go">Открыть отчёт <span class="arrow">↗</span></div>
+    </a>
+  </div>
+
+  <div class="section-title"><h2>Другие планы проекта</h2><span class="hint">место для новых документов</span></div>
+
+  <div class="placeholder">
+    <div class="ph-title">Здесь будут следующие планы и документы по проекту</div>
+    <p class="ph-note">Новые материалы добавляются в этот список: планёрки, расчёты, договорённости, макеты.</p>
+    <ul>
+      <li class="empty">Пока пусто — список пополняется по мере появления документов.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <span>Обновлено 21.12.2026</span>
+  </footer>
+</div>
+</body>
+</html>
