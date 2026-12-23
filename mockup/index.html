@@ -54,13 +54,11 @@
       <div class="phone" data-style="gm" id="phone-when">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
-          <div class="recap recap--svc">
-            <div class="recap-main">Массаж</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">1,5 часа</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          <div class="recap">
+            <div class="recap-main">1 500 ₽</div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
           <div class="h1">Когда вам удобно?</div>
-          <p class="lst-label">Выберите день</p>
 
           <div class="sheet sheet-dates" data-pager data-start="2026-12-18" data-total="70" data-sel="2026-12-25">
             <div class="dates-nav">
@@ -84,7 +82,7 @@
               <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
             </div>
-            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней (всего 70 дней)</p>
+            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -122,7 +120,7 @@
 <section class="block wrap" id="s2">
   <div class="block-head">
     <h2>Экран 2 · «Куда и как?»</h2>
-    <p class="block-lead">Сводка выбранного времени → формат <strong>«у меня / выезд на дом»</strong> → имя, телефон (+7), комментарий, чекбокс согласия со ссылкой «Политика» → <strong>«Записаться»</strong>. Поле «Адрес / район» появляется только при выезде (см. состояние «Выезд на дом»).</p>
+    <p class="block-lead">Сводка выбранного времени → формат <strong>«у меня / выезд на дом»</strong> → имя, телефон (+7), комментарий, чекбокс согласия со ссылкой «Политика» → <strong>«Записаться»</strong>. Поле «Адрес / район» появляется только при выезде (см. состояние «Выезд на дом»). Сводка: дата и время → услуга → цена отдельной строкой. Варианты блока: <strong>A</strong> — дата/время → услуга → цена (на экране); <strong>B</strong> — цена сверху; <strong>C</strong> — цена и время в две колонки.</p>
   </div>
   <div class="screens screens--one">
     <figure class="sfig">
@@ -133,10 +131,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
             <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-price">1 500 ₽</div>
           </div>
 
           <p class="flabel" id="fmt-label">Формат</p>
@@ -170,39 +167,6 @@
         </div>
       </div>
     </figure>
-  </div>
-
-  <div class="variants" aria-label="Варианты блока «цена и время»">
-    <p class="variants-h">Варианты блока «цена / время» на экране 2 — выбери, какой оставить (сейчас на экране — вариант A)</p>
-    <div class="variants-grid">
-      <div class="variant is-cur" data-style="gm">
-        <span class="variant-tag">Вариант A · сейчас на экране: дата → время → цена</span>
-        <div class="recap">
-          <div class="recap-main">пятница, 25 декабря</div>
-          <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
-          <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
-          <div class="recap-sub">Массаж · 1,5 часа</div>
-        </div>
-      </div>
-      <div class="variant" data-style="gm">
-        <span class="variant-tag">Вариант B · цена сверху, время ниже</span>
-        <div class="recap">
-          <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
-          <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-          <div class="recap-sub">Массаж · 1,5 часа</div>
-        </div>
-      </div>
-      <div class="variant" data-style="gm">
-        <span class="variant-tag">Вариант C · цена и время в две колонки</span>
-        <div class="recap">
-          <div class="recap-cols">
-            <div><div class="recap-k">Цена</div><div class="recap-price">1 500 ₽</div></div>
-            <div><div class="recap-k">Время</div><div class="recap-v">пт, 25 дек<br>14:00–15:30</div></div>
-          </div>
-          <div class="recap-sub">Массаж · 1,5 часа</div>
-        </div>
-      </div>
-    </div>
   </div>
 
 </section>
@@ -254,13 +218,11 @@
       <div class="phone" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
-          <div class="recap recap--svc">
-            <div class="recap-main">Массаж</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">1,5 часа</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          <div class="recap">
+            <div class="recap-main">1 500 ₽</div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
           <div class="h1">Когда вам удобно?</div>
-          <p class="lst-label">Выберите день</p>
 
           <div class="sheet sheet-dates" data-pager data-start="2026-12-18" data-total="70" data-sel="2026-12-23">
             <div class="dates-nav">
@@ -284,7 +246,7 @@
               <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
             </div>
-            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней (всего 70 дней)</p>
+            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -310,13 +272,11 @@
       <div class="phone" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
-          <div class="recap recap--svc">
-            <div class="recap-main">Массаж</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">1,5 часа</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          <div class="recap">
+            <div class="recap-main">1 500 ₽</div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
           <div class="h1">Когда вам удобно?</div>
-          <p class="lst-label">Выберите день</p>
 
           <div class="sheet sheet-dates" data-pager data-start="2026-12-18" data-total="70" data-sel="2026-12-25">
             <div class="dates-nav">
@@ -340,7 +300,7 @@
               <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
             </div>
-            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней (всего 70 дней)</p>
+            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -383,10 +343,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
             <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-price">1 500 ₽</div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -470,10 +429,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
             <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-price">1 500 ₽</div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -516,10 +474,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря</div>
-            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
-            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
             <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-price">1 500 ₽</div>
           </div>
 
           <p class="flabel">Формат</p>
