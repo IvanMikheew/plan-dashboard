@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F3F4">
+  <title>UI-кит онлайн-записи — стиль 5 «Google × монохром»</title>
+  <meta name="description" content="UI-кит страницы онлайн-записи на массаж: токены и компоненты стиля 5 «Google × монохром — чёрный акцент» — кнопки, поля, плашки, лента дат, слоты, формат, чекбокс, алерты, статус, sticky-панель.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="ui-kit.css">
+</head>
+<body>
+
+<header class="uk-head uk-wrap">
+  <p class="uk-kicker">Массаж · онлайн-запись · UI-кит</p>
+  <h1>UI-кит страницы записи — стиль 5 «Google × монохром»</h1>
+  <p class="uk-lead">Токены и компоненты из утверждённого блока <a href="../style/index.html#v-gm" style="color:#202124">стиля 5</a> и макета <a href="./" style="color:#202124">mockup/</a>. Классы — <b>1:1 с <code>mockup.css</code></b> (<code>.btn.btn-primary</code>, <code>.recap</code>, <code>.sheet</code>, <code>.day</code>, <code>.slot</code>, <code>.fmt</code>, <code>.alert</code>, <code>.actions</code>…), чтобы разметку можно было переносить без переименований. Компоненты живут под <code>[data-style="gm"]</code> — стиль подключается одним атрибутом. Данные вымышленные.</p>
+  <ul class="uk-legend" aria-label="Палитра стиля 5">
+    <li class="uk-sw"><i style="background:#F1F3F4"></i>Фон <b>#F1F3F4</b></li>
+    <li class="uk-sw"><i style="background:#FFFFFF"></i>Лист <b>#FFFFFF</b></li>
+    <li class="uk-sw"><i style="background:#202124"></i>Текст / акцент <b>#202124</b></li>
+    <li class="uk-sw"><i style="background:#5F6368"></i>Подписи <b>#5F6368</b></li>
+    <li class="uk-sw"><i style="background:#DADCE0"></i>Линии <b>#DADCE0</b></li>
+    <li class="uk-sw"><i style="background:#8A9099"></i>Рамки контролов <b>#8A9099</b></li>
+    <li class="uk-sw"><i style="background:rgba(32,33,36,.12)"></i>Выбрано <b>вуаль .12 + рамка</b></li>
+    <li class="uk-sw"><i style="background:#B3261E"></i>Ошибка <b>#B3261E</b></li>
+  </ul>
+</header>
+
+<div class="uk-anchors">
+  <div class="uk-wrap">
+    <nav aria-label="Разделы кита">
+      <a class="uk-chip" href="#tokens">Токены</a>
+      <a class="uk-chip" href="#buttons">Кнопки</a>
+      <a class="uk-chip" href="#fields">Поля</a>
+      <a class="uk-chip" href="#cards">Карточки-плашки</a>
+      <a class="uk-chip" href="#dates">Лента дат</a>
+      <a class="uk-chip" href="#slots">Слоты</a>
+      <a class="uk-chip" href="#formats">Формат</a>
+      <a class="uk-chip" href="#check">Чекбокс</a>
+      <a class="uk-chip" href="#alerts">Алерты</a>
+      <a class="uk-chip" href="#status">Статус</a>
+      <a class="uk-chip" href="#bar">Sticky-панель</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══════════════ ТОКЕНЫ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="tokens">
+  <h2>Токены</h2>
+  <p class="uk-lead">Значения — из <code>[data-style="gm"]</code>. Отличия от макета 19.12 — только по замеру: <code>--slot-border</code> и <code>--btn2-border</code> <code>#9AA0A6/#DADCE0</code> → <code>#8A9099</code> (рамка контрола 3.22:1 вместо 2.64:1 / 1.37:1, WCAG 1.4.11), тип-шкала сведена к 5 размерам, вес 600 убран (в Roboto загружены 400/500/700).</p>
+
+  <div class="uk-grid">
+    <figure class="uk-spec">
+      <figcaption><b>Цвет</b><span class="uk-cls"><code>--bg</code> <code>--surface</code> <code>--ink</code> <code>--muted</code> <code>--line</code> <code>--sel-*</code> <code>--err</code></span><span>Текст ≥4.5:1, рамки контролов ≥3:1 — замерено скриптом</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <ul class="uk-legend" style="margin:0">
+          <li class="uk-sw"><i style="background:#202124"></i>ink на белом <b>16.10:1</b></li>
+          <li class="uk-sw"><i style="background:#5F6368"></i>muted на белом <b>6.05:1</b></li>
+          <li class="uk-sw"><i style="background:#5F6368"></i>muted на фоне <b>5.44:1</b></li>
+          <li class="uk-sw"><i style="background:#8A9099"></i>рамка контрола <b>3.22:1</b></li>
+          <li class="uk-sw"><i style="background:rgba(32,33,36,.12)"></i>выбранное <b>12.67:1</b></li>
+          <li class="uk-sw"><i style="background:#B3261E"></i>ошибка на белом <b>6.54:1</b></li>
+          <li class="uk-sw"><i style="background:#FCE8E6"></i>ошибка на <b>#FCE8E6</b> <b>5.55:1</b></li>
+          <li class="uk-sw"><i style="background:#E8EAED"></i>disabled <b>5.02:1</b></li>
+        </ul>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Типографика: 12 / 14 / 15 / 20 / 25</b><span class="uk-cls"><code>--fs-caption</code> <code>--fs-body</code> <code>--fs-strong</code> <code>--fs-title</code> <code>--fs-h1</code></span><span>Начертания только 400 / 500 / 700</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="h1" style="margin-bottom:4px">Когда вам удобно?</div>
+        <p class="tiny" style="margin-bottom:12px">25 / 500 · <code>.h1</code> · line-height 1.15</p>
+        <div class="done-big" style="margin-bottom:4px">пятница, 25 декабря · 14:00–15:30</div>
+        <p class="tiny" style="margin-bottom:12px">20 / 700 · <code>.done-big</code></p>
+        <div class="pcard-value" style="margin:0 0 4px">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
+        <p class="tiny" style="margin-bottom:12px">15 / 500 · <code>.pcard-value</code> + <code>.price</code> (700)</p>
+        <p style="margin:0 0 4px;font-size:14px">Я свяжусь с вами и подтвержу запись.</p>
+        <p class="tiny" style="margin-bottom:12px">14 / 400 · основной текст</p>
+        <div class="pcard-label">Дата и время</div>
+        <p class="tiny" style="margin-top:4px">12 / 500 uppercase · <code>.pcard-label</code>, <code>.step</code>, <code>.tiny</code></p>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Отступы: 4 / 8 / 12 / 16 / 24 / 32</b><span class="uk-cls"><code>--sp-1</code> … <code>--sp-6</code></span><span>Никаких 10 / 13 / 15 «на глаз»</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px"><span class="tiny" style="width:44px">4</span><span style="height:12px;width:4px;background:#202124;border-radius:2px"></span><span class="tiny">--sp-1 · зазор в ленте дат, отступ значения от подписи</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tiny" style="width:44px">8</span><span style="height:12px;width:8px;background:#202124;border-radius:2px"></span><span class="tiny">--sp-2 · между кнопками, между полями-подписями</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tiny" style="width:44px">12</span><span style="height:12px;width:12px;background:#202124;border-radius:2px"></span><span class="tiny">--sp-3 · padding листа/плашки, gap в панели действий</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tiny" style="width:44px">16</span><span style="height:12px;width:16px;background:#202124;border-radius:2px"></span><span class="tiny">--sp-4 · поля экрана, padding панели действий</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tiny" style="width:44px">24</span><span style="height:12px;width:24px;background:#202124;border-radius:2px"></span><span class="tiny">--sp-5 · между смысловыми блоками</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tiny" style="width:44px">32</span><span style="height:12px;width:32px;background:#202124;border-radius:2px"></span><span class="tiny">--sp-6 · между секциями страницы</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Радиусы, тени, состояния</b><span class="uk-cls"><code>--r-card</code> <code>--r-ctrl</code> <code>--r-btn</code> <code>--r-cb</code> <code>--r-pill</code> <code>--sh-card</code> <code>--state</code></span><span>hover .08 · selected .12 · pressed .16 · focus 2 px</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:44px;background:#fff;border:1px solid #DADCE0;border-radius:4px;font-size:12px">4</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:44px;background:#fff;border:1px solid #DADCE0;border-radius:10px;font-size:12px">10</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:44px;background:#fff;border:1px solid #DADCE0;border-radius:12px;font-size:12px">12</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:72px;height:44px;background:#fff;border:1px solid #DADCE0;border-radius:999px;font-size:12px">999</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:96px;height:44px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(60,64,67,.18),0 1px 3px 1px rgba(60,64,67,.08);font-size:12px">--sh-card</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:10px;border:1px solid #8A9099;background-image:linear-gradient(rgba(32,33,36,.08),rgba(32,33,36,.08));font-size:12px">hover .08</span>
+          <span style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:10px;border:1px solid #202124;background:rgba(32,33,36,.12);font-size:12px;font-weight:500">selected .12 + рамка</span>
+          <span style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:10px;border:1px solid #8A9099;background-image:linear-gradient(rgba(32,33,36,.16),rgba(32,33,36,.16));font-size:12px">pressed .16</span>
+          <span style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:10px;border:1px solid #8A9099;outline:2px solid #202124;outline-offset:2px;font-size:12px">focus 2 px</span>
+          <span style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:10px;border:1px solid #E8EAED;background:#E8EAED;color:#5F6368;font-size:12px">disabled</span>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════ КНОПКИ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="buttons">
+  <h2>Кнопки</h2>
+  <p class="uk-lead">Высота 48 px (Material 48 dp; минимум Apple HIG — 44). Чёрная кнопка — один главный акцент на экране: на одном экране она одна. Hover — белый слой <code>.14</code>, pressed — <code>.24</code>, focus — кольцо 2 px <code>#202124</code>.</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Primary · главное действие</b><span class="uk-cls"><code>.btn .btn-primary</code></span><span>default · hover · active · focus-visible</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <button type="button" class="btn btn-primary">Далее →</button>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Primary на всю ширину</b><span class="uk-cls"><code>.btn .btn-primary .block</code></span><span>в sticky-панели и на шаге 2</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <button type="button" class="btn btn-primary block">Записаться</button>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Secondary · обводка</b><span class="uk-cls"><code>.btn .btn-secondary</code></span><span>рамка <code>#8A9099</code> = 3.22:1 (в макете <code>#DADCE0</code> = 1.37:1)</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <button type="button" class="btn btn-secondary">Показать все даты</button>
+        <button type="button" class="btn btn-secondary block" style="margin-top:8px">← Назад</button>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Ghost · текстовая кнопка</b><span class="uk-cls"><code>.btn .btn-ghost</code></span><span>второстепенное действие в панели; мин. высота 48 — тач-таргет сохранён</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <button type="button" class="btn btn-ghost">← Назад</button>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Disabled · действие ещё не сделано</b><span class="uk-cls"><code>.btn .btn-primary:disabled</code> / <code>[aria-disabled="true"]</code></span><span>«Выберите время» — контраст 5.02:1, курсор default</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <p class="sum" style="margin-bottom:8px">Выберите время</p>
+        <button type="button" class="btn btn-primary block" disabled aria-disabled="true">Далее →</button>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Loading · отправка заявки</b><span class="uk-cls"><code>.btn .btn-primary[aria-busy="true"]</code> + <code>.spin</code></span><span>поля на это время <code>disabled</code> (см. «Поля»)</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <button type="button" class="btn btn-primary block" aria-busy="true"><span class="spin" aria-hidden="true"></span> Отправляем…</button>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ ПОЛЯ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="fields">
+  <h2>Поля ввода</h2>
+  <p class="uk-lead">Material outlined: подпись лежит на рамке, рамка <code>#8A9099</code> (3.22:1), фокус — рамка + внутренняя линия 1 px <code>#202124</code>, ошибка — <code>#B3261E</code> + текст под полем (<code>aria-invalid</code>, <code>aria-describedby</code>). Высота поля 48 px. Мимо <code>font-size: 16px</code> iOS-зум не проверялся (в ките 15 px, как в макете).</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Обычное · заполнено</b><span class="uk-cls"><code>.field</code> <code>.fl</code> <code>.inp</code></span><span>default</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="field">
+          <label class="fl" for="k-name">Имя <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" id="k-name" type="text" value="Мария" autocomplete="given-name" maxlength="60">
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Обычное · пустое (placeholder)</b><span class="uk-cls"><code>.field</code> <code>.inp::placeholder</code></span><span>подпись в рамке не заменяет <code>label</code></span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="field">
+          <label class="fl" for="k-name2">Имя <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" id="k-name2" type="text" placeholder="Как к вам обращаться" autocomplete="given-name">
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Фокус</b><span class="uk-cls"><code>.field:focus-within</code> (статично — <code>.field.is-focus</code>)</span><span>рамка + inset-линия <code>#202124</code></span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="field is-focus">
+          <label class="fl" for="k-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" id="k-phone" type="tel" value="+7 913 123-45-67" autocomplete="tel" inputmode="tel" maxlength="18">
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Ошибка</b><span class="uk-cls"><code>.field.is-err</code> <code>.err-msg</code></span><span>рамка + подпись поля + текст под полем; <code>aria-invalid="true"</code> <code>aria-describedby</code></span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="field is-err">
+          <label class="fl" for="k-phone2">Телефон <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" id="k-phone2" type="tel" value="+7 913 12" inputmode="tel" aria-invalid="true" aria-describedby="k-phone2-err">
+        </div>
+        <p class="err-msg" id="k-phone2-err" role="alert">Телефон неполный — введите номер полностью: +7 и 10 цифр</p>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Комментарий (textarea)</b><span class="uk-cls"><code>textarea.inp</code></span><span>подпись с «— необязательно»</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="field">
+          <label class="fl" for="k-comment">Комментарий <span class="opt">— необязательно</span></label>
+          <textarea class="inp" id="k-comment" rows="2" maxlength="300" placeholder="Пожелания, как вас найти, противопоказания"></textarea>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Недоступное (отправка)</b><span class="uk-cls"><code>.field.is-disabled</code> + <code>disabled</code></span><span>во время отправки заявки; не <code>tabindex="-1"</code></span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="field is-disabled">
+          <label class="fl" for="k-name3">Имя <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" id="k-name3" type="text" value="Мария" disabled>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ КАРТОЧКИ-ПЛАШКИ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="cards">
+  <h2>Карточки-плашки</h2>
+  <p class="uk-lead">Плашка мастера и плашка услуги/даты — одна типографика на обе группы (<code>.pcard-label</code> 12/500 uppercase + <code>.pcard-value</code> 15/500), цена — <code>.price</code> 700. Так их сравнивают глазами: «Массаж · 1,5 часа · <b>1 500 ₽</b>».</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Плашка мастера</b><span class="uk-cls"><code>.recap</code> <code>.mrow</code> <code>.mavatar</code> <code>.mname</code> <code>.mrole</code></span><span>кто оказывает услугу — до вопроса «Когда вам удобно?»</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="recap" style="margin-bottom:0">
+          <div class="mrow">
+            <span class="mavatar" aria-hidden="true">ИМ</span>
+            <div><span class="mname">Иван Михеев</span><span class="mrole">массажист</span></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Плашка услуги и даты</b><span class="uk-cls"><code>.recap</code> <code>.pcard-label</code> <code>.pcard-value</code> <code>.pc-gap2</code> <code>.price</code></span><span>две группы стопкой, одинаковое оформление</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="recap" style="margin-bottom:0">
+          <div class="pcard-label">Услуга</div>
+          <div class="pcard-value">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
+          <div class="pc-gap2">
+            <div class="pcard-label">Дата и время</div>
+            <div class="pcard-value">пятница, 25 декабря · 14:00–15:30</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Строки «подпись — значение»</b><span class="uk-cls"><code>.recap</code> <code>.pc-row</code></span><span>вариант плашки для плотных экранов</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="recap" style="margin-bottom:0">
+          <div class="pc-row"><span class="pcard-label">Услуга</span><span class="pcard-value">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></span></div>
+          <div class="pc-row"><span class="pcard-label">Дата и время</span><span class="pcard-value">воскресенье, 15 ноября · 19:00</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Белый лист</b><span class="uk-cls"><code>.sheet</code></span><span>рамка <code>#DADCE0</code>, padding 12, радиус 12; содержимое — любой компонент</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="sheet" style="margin-bottom:0">
+          <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
+          <p class="tiny">Шаг 30 минут · сеанс 1,5 часа · занятые окна не показываются</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Итоговая карточка (экран 3)</b><span class="uk-cls"><code>.done-card</code> <code>.done-big</code> <code>.done-row</code></span><span>что подтверждаем клиенту</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="done-card" style="margin-bottom:0">
+          <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+          <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+          <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+          <div class="done-row"><span>Формат</span><span>у меня</span></div>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ ЛЕНТА ДАТ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="dates">
+  <h2>Лента дат и календарь</h2>
+  <p class="uk-lead">День — это <code>&lt;button aria-pressed&gt;</code>, а не <code>&lt;span&gt;</code>: выбор работает с клавиатуры, скринридер объявляет «выбрано». Недоступный день — <code>&lt;button disabled&gt;</code> с видимой подписью «нет» (не только цветом). День 52 px высотой; на 390 ширина ~44 px.</p>
+  <div class="uk-grid uk-grid--one">
+
+    <figure class="uk-spec">
+      <figcaption><b>Лента 7×2 · обычный / выбранный / «нет»</b><span class="uk-cls"><code>.dates</code> <code>.day</code> <code>.day.is-sel</code> <code>.day.is-off</code> <code>.dow</code> <code>.num</code> <code>.none</code></span><span>Кликните по свободному дню — выбор перейдёт (демо)</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="sheet" style="margin-bottom:0">
+          <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней" data-select>
+            <button type="button" class="day" aria-pressed="false" aria-label="пятница, 18 декабря — есть свободное время"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day" aria-pressed="false" aria-label="суббота, 19 декабря — есть свободное время"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day is-off" disabled aria-label="воскресенье, 20 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></button>
+            <button type="button" class="day is-off" disabled aria-label="понедельник, 21 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></button>
+            <button type="button" class="day" aria-pressed="false" aria-label="вторник, 22 декабря — есть свободное время"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day is-off" disabled aria-label="среда, 23 декабря — свободного времени нет"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></button>
+            <button type="button" class="day" aria-pressed="false" aria-label="четверг, 24 декабря — есть свободное время"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day is-sel" aria-pressed="true" aria-label="пятница, 25 декабря — есть свободное время, выбрано"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day" aria-pressed="false" aria-label="суббота, 26 декабря — есть свободное время"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day is-off" disabled aria-label="воскресенье, 27 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></button>
+            <button type="button" class="day is-off" disabled aria-label="понедельник, 28 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></button>
+            <button type="button" class="day" aria-pressed="false" aria-label="вторник, 29 декабря — есть свободное время"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day" aria-pressed="false" aria-label="среда, 30 декабря — есть свободное время"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+            <button type="button" class="day is-off" disabled aria-label="четверг, 31 декабря — свободного времени нет"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></button>
+          </div>
+          <p class="tiny" style="margin-top:8px">Серый день — свободного времени нет</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Кнопка «Показать все даты»</b><span class="uk-cls"><code>.btn-dates</code></span><span>secondary-обводка <code>#8A9099</code>, высота 44, на всю ширину листа</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="sheet" style="margin-bottom:0">
+          <button type="button" class="btn-dates" style="margin-top:0">Показать все даты</button>
+          <p class="tiny" style="margin-top:8px">Раскроет календарь до 60 дней вперёд</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Календарь до 60 дней</b><span class="uk-cls"><code>.cal</code> <code>.cal-h</code> <code>.cday</code> <code>.cday.is-sel</code> <code>.cday.is-off</code> <code>.cday.is-empty</code></span><span>неделя с пн; день 44 px; кликните — выбор перейдёт</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="sheet" style="margin-bottom:0">
+          <div class="cal" role="group" aria-label="Календарь, декабрь 2026" data-select>
+            <span class="cal-h" style="padding-top:0" aria-hidden="true">Декабрь 2026</span>
+            <span class="dow" aria-hidden="true">пн</span><span class="dow" aria-hidden="true">вт</span><span class="dow" aria-hidden="true">ср</span><span class="dow" aria-hidden="true">чт</span><span class="dow" aria-hidden="true">пт</span><span class="dow" aria-hidden="true">сб</span><span class="dow" aria-hidden="true">вс</span>
+            <span class="cday is-empty" aria-hidden="true"></span>
+            <button type="button" class="cday" aria-pressed="false" aria-label="1 декабря — есть свободное время">1</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="2 декабря — есть свободное время">2</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="3 декабря — есть свободное время">3</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="4 декабря — есть свободное время">4</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="5 декабря — есть свободное время">5</button>
+            <button type="button" class="cday is-off" disabled aria-label="6 декабря — свободного времени нет">6</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="7 декабря — есть свободное время">7</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="8 декабря — есть свободное время">8</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="9 декабря — есть свободное время">9</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="10 декабря — есть свободное время">10</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="11 декабря — есть свободное время">11</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="12 декабря — есть свободное время">12</button>
+            <button type="button" class="cday is-off" disabled aria-label="13 декабря — свободного времени нет">13</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="14 декабря — есть свободное время">14</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="15 декабря — есть свободное время">15</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="16 декабря — есть свободное время">16</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="17 декабря — есть свободное время">17</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="18 декабря — есть свободное время">18</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="19 декабря — есть свободное время">19</button>
+            <button type="button" class="cday is-off" disabled aria-label="20 декабря — свободного времени нет">20</button>
+            <button type="button" class="cday is-off" disabled aria-label="21 декабря — свободного времени нет">21</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="22 декабря — есть свободное время">22</button>
+            <button type="button" class="cday is-off" disabled aria-label="23 декабря — свободного времени нет">23</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="24 декабря — есть свободное время">24</button>
+            <button type="button" class="cday is-sel" aria-pressed="true" aria-label="25 декабря — есть свободное время, выбрано">25</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="26 декабря — есть свободное время">26</button>
+            <button type="button" class="cday is-off" disabled aria-label="27 декабря — свободного времени нет">27</button>
+            <button type="button" class="cday is-off" disabled aria-label="28 декабря — свободного времени нет">28</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="29 декабря — есть свободное время">29</button>
+            <button type="button" class="cday" aria-pressed="false" aria-label="30 декабря — есть свободное время">30</button>
+            <button type="button" class="cday is-off" disabled aria-label="31 декабря — свободного времени нет">31</button>
+          </div>
+          <p class="tiny" style="margin-top:8px">Серые дни — свободного времени нет</p>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ СЛОТЫ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="slots">
+  <h2>Слоты</h2>
+  <p class="uk-lead">3 колонки, высота 44 px (было 42), рамка <code>#8A9099</code> = 3.22:1 (было <code>#9AA0A6</code> = 2.64:1 — ниже 3:1 WCAG 1.4.11). Занятые слоты не показываются. Выбранный — фон-вуаль <code>.12</code> + рамка <code>#202124</code> + вес 700 (двойное кодирование, не только цветом).</p>
+  <div class="uk-grid uk-grid--one">
+
+    <figure class="uk-spec">
+      <figcaption><b>Лист слотов · обычный / выбранный</b><span class="uk-cls"><code>.sheet</code> <code>.slots-head</code> <code>.slots-day</code> <code>.slots-cnt</code> <code>.slots</code> <code>.slot</code> <code>.slot.is-sel</code></span><span>Кликните по слоту — выбор перейдёт (демо)</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="sheet" style="margin-bottom:0">
+          <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
+          <div class="slots" role="group" aria-label="Свободное время, 25 декабря" data-select>
+            <button type="button" class="slot" aria-pressed="false">09:00</button>
+            <button type="button" class="slot" aria-pressed="false">09:30</button>
+            <button type="button" class="slot" aria-pressed="false">10:00</button>
+            <button type="button" class="slot" aria-pressed="false">11:00</button>
+            <button type="button" class="slot" aria-pressed="false">11:30</button>
+            <button type="button" class="slot" aria-pressed="false">12:30</button>
+            <button type="button" class="slot is-sel" aria-pressed="true">14:00</button>
+            <button type="button" class="slot" aria-pressed="false">14:30</button>
+            <button type="button" class="slot" aria-pressed="false">15:30</button>
+            <button type="button" class="slot" aria-pressed="false">16:00</button>
+            <button type="button" class="slot" aria-pressed="false">17:30</button>
+            <button type="button" class="slot" aria-pressed="false">18:00</button>
+            <button type="button" class="slot" aria-pressed="false">19:00</button>
+            <button type="button" class="slot" aria-pressed="false">20:00</button>
+          </div>
+          <p class="tiny" style="margin-top:8px">Шаг 30 минут · сеанс 1,5 часа · занятые окна не показываются</p>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ ФОРМАТ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="formats">
+  <h2>Формат: «у меня / выезд на дом»</h2>
+  <p class="uk-lead">Выбор одного из двух — настоящие <code>&lt;input type="radio"&gt;</code> в <code>role="radiogroup"</code>: стрелки клавиатуры переключают, скринридер говорит «переключатель, 1 из 2, выбрано». Выбранная карточка — вуаль <code>.08</code> + рамка <code>#202124</code> + галочка ✓ (три признака).</p>
+  <div class="uk-grid uk-grid--one">
+
+    <figure class="uk-spec">
+      <figcaption><b>Две карточки · radio</b><span class="uk-cls"><code>.flabel</code> <code>.fmts</code> <code>.fmt</code> <code>.fmt-t</code> <code>.fmt-s</code> <code>.fmt:has(input:checked)</code></span><span>Кликните или Tab + стрелки</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <p class="flabel" id="k-fmt-l">Формат</p>
+        <div class="fmts" role="radiogroup" aria-labelledby="k-fmt-l">
+          <label class="fmt">
+            <input class="sr-only" type="radio" name="k-fmt" checked>
+            <span class="fmt-t">у меня</span>
+            <span class="fmt-s">приходите ко мне</span>
+          </label>
+          <label class="fmt">
+            <input class="sr-only" type="radio" name="k-fmt">
+            <span class="fmt-t">выезд на дом</span>
+            <span class="fmt-s">адрес / район</span>
+          </label>
+        </div>
+        <p class="tiny">При «выезд на дом» появляется поле «Адрес / район *» (см. Поля)</p>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ ЧЕКБОКС ═══════════════ -->
+<section class="uk-sec uk-wrap" id="check">
+  <h2>Чекбокс согласия</h2>
+  <p class="uk-lead">Настоящий <code>&lt;input type="checkbox"&gt;</code> (визуально скрыт, <code>.sr-only</code>) + нарисованный квадрат <code>.cb</code>. Фокус виден: <code>input:focus-visible + .cb</code> — кольцо 2 px (в макете 19.12 фокус был не виден: правило висело на <code>span</code>). Вся строка — тач-таргет ≥44 px. Ошибка — рамка квадрата красная + текст под строкой.</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Отмечен</b><span class="uk-cls"><code>.consent</code> <code>.cb</code> <code>.consent-t</code> <code>.lnk</code></span><span>Tab → фокус на чекбоксе, Space переключает</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <label class="consent" style="margin-bottom:0">
+          <input class="sr-only" type="checkbox" checked>
+          <span class="cb" aria-hidden="true">✓</span>
+          <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#check">Политика</a></span>
+        </label>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Не отмечен</b><span class="uk-cls"><code>.consent</code></span><span>рамка <code>#8A9099</code> = 3.22:1</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <label class="consent" style="margin-bottom:0">
+          <input class="sr-only" type="checkbox">
+          <span class="cb" aria-hidden="true">✓</span>
+          <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#check">Политика</a></span>
+        </label>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Ошибка</b><span class="uk-cls"><code>.consent.is-err</code> <code>.consent-err</code></span><span>рамка + текст; <code>aria-describedby</code></span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <label class="consent is-err">
+          <input class="sr-only" type="checkbox" aria-invalid="true" aria-describedby="k-consent-err">
+          <span class="cb" aria-hidden="true">✓</span>
+          <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#check">Политика</a></span>
+        </label>
+        <p class="err-msg consent-err" id="k-consent-err" role="alert">Отметьте согласие на обработку персональных данных</p>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ АЛЕРТЫ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="alerts">
+  <h2>Алерты</h2>
+  <p class="uk-lead">Серый — «пустой день» (не ошибка клиента: выбор просто не дал результата), <code>role="status"</code>. Красный — «слот только что заняли», <code>role="alert"</code>. Заголовок 14/700, подпись 14/400.</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Пустой день</b><span class="uk-cls"><code>.alert.alert-note[role="status"]</code></span><span>контраст текста 14.46:1 / 5.44:1</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="alert alert-note" role="status" style="margin-bottom:0">
+          <strong>В этот день свободного времени нет.</strong>
+          <span>Выберите другую дату — свободные дни отмечены в ленте выше.</span>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Слот заняли</b><span class="uk-cls"><code>.alert.alert-err[role="alert"]</code></span><span>фон <code>#FCE8E6</code>, полоса 3 px <code>#B3261E</code>; текст на фоне 5.55–13.66:1</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="alert alert-err" role="alert" style="margin-bottom:0">
+          <strong>Это время только что заняли — выберите другое.</strong>
+          <span>Слот 14:00 исчез из списка. Выберите любой свободный слот ниже.</span>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ СТАТУС ═══════════════ -->
+<section class="uk-sec uk-wrap" id="status">
+  <h2>Статус-пилюля и иконки состояния</h2>
+  <p class="uk-lead">Пилюля «на проверке» — вуаль <code>.12</code> + рамка <code>#202124</code>, 12/700 (контраст 11.48:1 на фоне). Иконка 44 px: часы — заявка на проверке, галочка — запись подтверждена.</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Статус «на проверке»</b><span class="uk-cls"><code>.status-row</code> <code>.status-pill</code></span><span>высота 28 px, капсула</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="status-row" style="margin-bottom:0"><span class="status-pill">на проверке</span></div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Иконки состояния</b><span class="uk-cls"><code>.done-ic.pend</code> <code>.done-ic</code></span><span>44×44; часы — рисованные (без символа шрифта)</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div style="display:flex;gap:16px;align-items:center">
+          <div class="done-ic pend" aria-hidden="true" style="margin:0"></div>
+          <div class="done-ic" aria-hidden="true" style="margin:0">✓</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Экран 3 целиком (сборка)</b><span class="uk-cls"><code>.done-ic.pend</code> <code>.h1</code> <code>.status-row</code> <code>.done-note</code> <code>.done-card</code> <code>.done-sub</code></span><span>как компоненты складываются в экран «Заявка отправлена»</span></figcaption>
+      <div class="uk-demo" data-style="gm">
+        <div class="done-ic pend" aria-hidden="true"></div>
+        <div class="h1">Заявка отправлена</div>
+        <div class="status-row"><span class="status-pill">на проверке</span></div>
+        <p class="done-note">Я свяжусь с вами и подтвержу запись.</p>
+        <p class="done-sub">Пока не подтвердил — запись может быть отменена.</p>
+        <div class="done-card">
+          <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+          <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+          <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+          <div class="done-row"><span>Формат</span><span>у меня</span></div>
+        </div>
+        <p class="done-sub" style="margin-bottom:0">Если что-то изменится — позвоните или напишите: <a class="lnk" href="tel:+79130000000">+7 (913) 000-00-00</a></p>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ═══════════════ STICKY-ПАНЕЛЬ ═══════════════ -->
+<section class="uk-sec uk-wrap" id="bar">
+  <h2>Sticky-панель действий</h2>
+  <p class="uk-lead">Главное в бэклоге: «Далее →» и «Записаться» всегда на экране, остальное прокручивается. <code>.actions</code> — <code>position: sticky; bottom: 0</code> внутри колонки контента (не <code>fixed</code>, чтобы на 1440 не растягивалась на весь монитор), фон <code>--bar-bg</code>, верхняя линия <code>--line</code>, тень вверх, <code>padding-bottom: calc(16px + env(safe-area-inset-bottom))</code> под iPhone-порт. Внутри — сводка <code>.sum</code> (время и цена тёмным 500) + одна чёрная кнопка 48 px.</p>
+  <div class="uk-grid">
+
+    <figure class="uk-spec">
+      <figcaption><b>Экран 1 в прокрутке · панель закреплена</b><span class="uk-cls"><code>.scr</code> <code>.actions</code> <code>.sum</code> <code>.btn.btn-primary.block</code></span><span>прокрутите телефон внутри рамки — панель стоит на месте</span></figcaption>
+      <div class="uk-demo">
+        <div class="uk-phone" data-style="gm">
+          <div class="uk-scroll">
+            <div class="scr">
+              <div class="step" style="margin-bottom:8px">Шаг 1 из 2 · Когда</div>
+              <div class="recap">
+                <div class="pcard-label">Услуга</div>
+                <div class="pcard-value">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
+              </div>
+              <div class="h1">Когда вам удобно?</div>
+              <div class="sheet">
+                <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней" data-select>
+                  <button type="button" class="day" aria-pressed="false" aria-label="пятница, 18 декабря — есть свободное время"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day" aria-pressed="false" aria-label="суббота, 19 декабря — есть свободное время"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day is-off" disabled aria-label="воскресенье, 20 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></button>
+                  <button type="button" class="day is-off" disabled aria-label="понедельник, 21 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></button>
+                  <button type="button" class="day" aria-pressed="false" aria-label="вторник, 22 декабря — есть свободное время"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day is-off" disabled aria-label="среда, 23 декабря — свободного времени нет"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></button>
+                  <button type="button" class="day" aria-pressed="false" aria-label="четверг, 24 декабря — есть свободное время"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day is-sel" aria-pressed="true" aria-label="пятница, 25 декабря — есть свободное время, выбрано"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day" aria-pressed="false" aria-label="суббота, 26 декабря — есть свободное время"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day is-off" disabled aria-label="воскресенье, 27 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></button>
+                  <button type="button" class="day is-off" disabled aria-label="понедельник, 28 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></button>
+                  <button type="button" class="day" aria-pressed="false" aria-label="вторник, 29 декабря — есть свободное время"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day" aria-pressed="false" aria-label="среда, 30 декабря — есть свободное время"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+                  <button type="button" class="day is-off" disabled aria-label="четверг, 31 декабря — свободного времени нет"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></button>
+                </div>
+                <p class="tiny" style="margin-top:8px">Серый день — свободного времени нет</p>
+                <button type="button" class="btn-dates">Показать все даты</button>
+              </div>
+              <div class="sheet" style="margin-bottom:0">
+                <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">6 окон</span></div>
+                <div class="slots" role="group" aria-label="Свободное время, 25 декабря" data-select>
+                  <button type="button" class="slot" aria-pressed="false">11:00</button>
+                  <button type="button" class="slot" aria-pressed="false">11:30</button>
+                  <button type="button" class="slot" aria-pressed="false">12:30</button>
+                  <button type="button" class="slot is-sel" aria-pressed="true">14:00</button>
+                  <button type="button" class="slot" aria-pressed="false">15:30</button>
+                  <button type="button" class="slot" aria-pressed="false">16:00</button>
+                </div>
+              </div>
+              <div class="actions">
+                <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · <strong class="price">1 500 ₽</strong></p>
+                <button type="button" class="btn btn-primary block">Далее →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="uk-spec">
+      <figcaption><b>Скелетон загрузки</b><span class="uk-cls"><code>.sk</code> <code>.sk-line</code> <code>.sk-day</code> <code>.sk-slot</code> <code>.sk-btn</code></span><span>высоты совпадают с реальными (54→52, 44) — без скачка (CLS); shimmer отключается при <code>prefers-reduced-motion</code>; <code>aria-busy</code> + скрытый <code>role="status"</code></span></figcaption>
+      <div class="uk-demo" data-style="gm" aria-busy="true">
+        <span class="sr-only" role="status">Загружаем свободное время…</span>
+        <div aria-hidden="true">
+          <span class="sk sk-line" style="width:46%"></span>
+          <div class="dates" style="margin-bottom:12px">
+            <span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span><span class="sk sk-day"></span>
+          </div>
+          <div class="slots" style="margin-bottom:12px">
+            <span class="sk sk-slot"></span><span class="sk sk-slot"></span><span class="sk sk-slot"></span>
+            <span class="sk sk-slot"></span><span class="sk sk-slot"></span><span class="sk sk-slot"></span>
+          </div>
+          <span class="sk sk-line" style="width:70%"></span>
+          <span class="sk sk-btn" style="margin-top:8px"></span>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+</main>
+
+<footer class="uk-foot uk-wrap">
+  <p>Стиль 5 «Google × монохром — чёрный акцент» — токены из <a href="../style/index.html#v-gm">style/index.html</a>. Макет экранов — <a href="./">mockup/</a>, плашка первого экрана — <a href="cards.html">cards.html</a>. Шрифты Roboto локальные — <code>../style/fonts/</code>.</p>
+  <p>Разбор макетов и обоснование правок — <code>документы\разбор-макетов-онлайн-записи-дизайнер-2026-12-23.md</code>. Данные, даты и телефон вымышленные.</p>
+</footer>
+
+<script>
+(function () {
+  // Демо выбора в группах: один активный элемент с aria-pressed (день, слот).
+  document.querySelectorAll('[data-select]').forEach(function (group) {
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[aria-pressed]');
+      if (!btn || btn.disabled || !group.contains(btn)) return;
+      group.querySelectorAll('button[aria-pressed]').forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-sel', on);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
