@@ -56,55 +56,54 @@
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
           <div class="sheet sheet-dates">
             <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
-              <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
-              <span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none">&nbsp;</span></span>
-              <span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span>
-              <span class="day is-off"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
+              <button type="button" class="day" aria-pressed="false" aria-label="пятница, 18 декабря — есть свободное время"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="суббота, 19 декабря — есть свободное время"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="воскресенье, 20 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></button>
+              <button type="button" class="day is-off" disabled aria-label="понедельник, 21 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="вторник, 22 декабря — есть свободное время"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="среда, 23 декабря — свободного времени нет"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="четверг, 24 декабря — есть свободное время"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-sel" aria-pressed="true" aria-label="пятница, 25 декабря — есть свободное время, выбрано"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="суббота, 26 декабря — есть свободное время"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="воскресенье, 27 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></button>
+              <button type="button" class="day is-off" disabled aria-label="понедельник, 28 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="вторник, 29 декабря — есть свободное время"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="среда, 30 декабря — есть свободное время"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="четверг, 31 декабря — свободного времени нет"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></button>
             </div>
             <p class="tiny">Серый день — свободного времени нет</p>
             <button type="button" class="btn-dates">Показать все даты</button>
-            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
           </div>
 
           <div class="sheet sheet-slots">
             <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
             <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
-              <span class="slot">09:00</span>
-              <span class="slot">09:30</span>
-              <span class="slot">10:00</span>
-              <span class="slot">11:00</span>
-              <span class="slot">11:30</span>
-              <span class="slot">12:30</span>
-              <span class="slot is-sel">14:00</span>
-              <span class="slot">14:30</span>
-              <span class="slot">15:30</span>
-              <span class="slot">16:00</span>
-              <span class="slot">17:30</span>
-              <span class="slot">18:00</span>
-              <span class="slot">19:00</span>
-              <span class="slot">20:00</span>
+              <button type="button" class="slot" aria-pressed="false">09:00</button>
+              <button type="button" class="slot" aria-pressed="false">09:30</button>
+              <button type="button" class="slot" aria-pressed="false">10:00</button>
+              <button type="button" class="slot" aria-pressed="false">11:00</button>
+              <button type="button" class="slot" aria-pressed="false">11:30</button>
+              <button type="button" class="slot" aria-pressed="false">12:30</button>
+              <button type="button" class="slot is-sel" aria-pressed="true">14:00</button>
+              <button type="button" class="slot" aria-pressed="false">14:30</button>
+              <button type="button" class="slot" aria-pressed="false">15:30</button>
+              <button type="button" class="slot" aria-pressed="false">16:00</button>
+              <button type="button" class="slot" aria-pressed="false">17:30</button>
+              <button type="button" class="slot" aria-pressed="false">18:00</button>
+              <button type="button" class="slot" aria-pressed="false">19:00</button>
+              <button type="button" class="slot" aria-pressed="false">20:00</button>
             </div>
             <p class="tiny">Шаг 30 минут · сеанс 1,5 часа · занятые окна не показываются</p>
           </div>
 
           <div class="actions">
-            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · <strong class="price">1 500 ₽</strong></p>
             <button type="button" class="btn btn-primary block">Далее →</button>
           </div>
         </div>
@@ -129,7 +128,7 @@
 
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
             <div class="pc-gap2">
               <div class="pcard-label">Дата и время</div>
               <div class="pcard-value pc-big">Пятница, 25 декабря · 14:00–15:30</div>
@@ -189,9 +188,9 @@
           <p class="done-sub">Пока не подтвердил — запись может быть отменена.</p>
 
           <div class="done-card">
-            <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="done-big">пятница, 25 декабря · <span class="nb">14:00–15:30</span></div>
             <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
-            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+            <div class="done-row"><span>Цена</span><span><span class="price">1 500 ₽</span></span></div>
             <div class="done-row"><span>Формат</span><span>у меня</span></div>
           </div>
 
@@ -219,30 +218,29 @@
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
           <div class="sheet sheet-dates">
             <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
-              <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
-              <span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off is-sel"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">пт</span><span class="num">25</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span>
-              <span class="day is-off"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
+              <button type="button" class="day" aria-pressed="false" aria-label="пятница, 18 декабря — есть свободное время"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="суббота, 19 декабря — есть свободное время"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="воскресенье, 20 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></button>
+              <button type="button" class="day is-off" disabled aria-label="понедельник, 21 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="вторник, 22 декабря — есть свободное время"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off is-sel" disabled aria-pressed="true" aria-label="среда, 23 декабря — свободного времени нет, день выбран"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="четверг, 24 декабря — есть свободное время"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="пятница, 25 декабря — есть свободное время"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="суббота, 26 декабря — есть свободное время"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="воскресенье, 27 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></button>
+              <button type="button" class="day is-off" disabled aria-label="понедельник, 28 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="вторник, 29 декабря — есть свободное время"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="среда, 30 декабря — есть свободное время"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="четверг, 31 декабря — свободного времени нет"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></button>
             </div>
             <p class="tiny">Серый день — свободного времени нет</p>
             <button type="button" class="btn-dates">Показать все даты</button>
-            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -270,30 +268,29 @@
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
           <div class="sheet sheet-dates">
             <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
-              <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
-              <span class="day is-off"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">вт</span><span class="num">22</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">чт</span><span class="num">24</span><span class="none">&nbsp;</span></span>
-              <span class="day is-sel"><span class="dow">пт</span><span class="num">25</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">сб</span><span class="num">26</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></span>
-              <span class="day is-off"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></span>
-              <span class="day"><span class="dow">вт</span><span class="num">29</span><span class="none">&nbsp;</span></span>
-              <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
-              <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
+              <button type="button" class="day" aria-pressed="false" aria-label="пятница, 18 декабря — есть свободное время"><span class="dow">пт</span><span class="num">18</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="суббота, 19 декабря — есть свободное время"><span class="dow">сб</span><span class="num">19</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="воскресенье, 20 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></button>
+              <button type="button" class="day is-off" disabled aria-label="понедельник, 21 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">21</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="вторник, 22 декабря — есть свободное время"><span class="dow">вт</span><span class="num">22</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="среда, 23 декабря — свободного времени нет"><span class="dow">ср</span><span class="num">23</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="четверг, 24 декабря — есть свободное время"><span class="dow">чт</span><span class="num">24</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-sel" aria-pressed="true" aria-label="пятница, 25 декабря — есть свободное время, выбрано"><span class="dow">пт</span><span class="num">25</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="суббота, 26 декабря — есть свободное время"><span class="dow">сб</span><span class="num">26</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="воскресенье, 27 декабря — свободного времени нет"><span class="dow">вс</span><span class="num">27</span><span class="none">нет</span></button>
+              <button type="button" class="day is-off" disabled aria-label="понедельник, 28 декабря — свободного времени нет"><span class="dow">пн</span><span class="num">28</span><span class="none">нет</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="вторник, 29 декабря — есть свободное время"><span class="dow">вт</span><span class="num">29</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day" aria-pressed="false" aria-label="среда, 30 декабря — есть свободное время"><span class="dow">ср</span><span class="num">30</span><span class="none" aria-hidden="true">&nbsp;</span></button>
+              <button type="button" class="day is-off" disabled aria-label="четверг, 31 декабря — свободного времени нет"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></button>
             </div>
             <p class="tiny">Серый день — свободного времени нет</p>
             <button type="button" class="btn-dates">Показать все даты</button>
-            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -303,19 +300,19 @@
               <span>Слот 14:00 исчез из списка. Выберите любой свободный слот ниже.</span>
             </div>
             <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
-              <span class="slot">09:00</span>
-              <span class="slot">09:30</span>
-              <span class="slot">10:00</span>
-              <span class="slot">11:00</span>
-              <span class="slot">11:30</span>
-              <span class="slot">12:30</span>
-              <span class="slot">14:30</span>
-              <span class="slot">15:30</span>
-              <span class="slot">16:00</span>
-              <span class="slot">17:30</span>
-              <span class="slot">18:00</span>
-              <span class="slot">19:00</span>
-              <span class="slot">20:00</span>
+              <button type="button" class="slot" aria-pressed="false">09:00</button>
+              <button type="button" class="slot" aria-pressed="false">09:30</button>
+              <button type="button" class="slot" aria-pressed="false">10:00</button>
+              <button type="button" class="slot" aria-pressed="false">11:00</button>
+              <button type="button" class="slot" aria-pressed="false">11:30</button>
+              <button type="button" class="slot" aria-pressed="false">12:30</button>
+              <button type="button" class="slot" aria-pressed="false">14:30</button>
+              <button type="button" class="slot" aria-pressed="false">15:30</button>
+              <button type="button" class="slot" aria-pressed="false">16:00</button>
+              <button type="button" class="slot" aria-pressed="false">17:30</button>
+              <button type="button" class="slot" aria-pressed="false">18:00</button>
+              <button type="button" class="slot" aria-pressed="false">19:00</button>
+              <button type="button" class="slot" aria-pressed="false">20:00</button>
             </div>
           </div>
 
@@ -337,7 +334,7 @@
 
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
             <div class="pc-gap2">
               <div class="pcard-label">Дата и время</div>
               <div class="pcard-value pc-big">Пятница, 25 декабря · 14:00–15:30</div>
@@ -426,7 +423,7 @@
 
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
             <div class="pc-gap2">
               <div class="pcard-label">Дата и время</div>
               <div class="pcard-value pc-big">Пятница, 25 декабря · 14:00–15:30</div>
@@ -435,8 +432,8 @@
 
           <p class="flabel">Формат</p>
           <div class="fmts" role="group" aria-label="Формат">
-            <span class="fmt is-sel"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></span>
-            <span class="fmt"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></span>
+            <span class="fmt is-sel" role="button" aria-pressed="true" aria-disabled="true"><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></span>
+            <span class="fmt" role="button" aria-pressed="false" aria-disabled="true"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></span>
           </div>
 
           <div class="field">
@@ -472,7 +469,7 @@
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
@@ -480,20 +477,20 @@
             <div class="cal" role="group" aria-label="Календарь до 60 дней">
               <span class="cal-h" style="padding-top:0">Декабрь 2026</span>
               <span class="dow">пн</span><span class="dow">вт</span><span class="dow">ср</span><span class="dow">чт</span><span class="dow">пт</span><span class="dow">сб</span><span class="dow">вс</span>
-              <span class="cday is-empty"></span>
-              <span class="cday">1</span><span class="cday">2</span><span class="cday">3</span><span class="cday">4</span><span class="cday">5</span><span class="cday is-off">6</span>
-              <span class="cday">7</span><span class="cday">8</span><span class="cday">9</span><span class="cday">10</span><span class="cday">11</span><span class="cday">12</span><span class="cday is-off">13</span>
-              <span class="cday">14</span><span class="cday">15</span><span class="cday">16</span><span class="cday">17</span><span class="cday">18</span><span class="cday">19</span><span class="cday is-off">20</span>
-              <span class="cday is-off">21</span><span class="cday">22</span><span class="cday is-off">23</span><span class="cday">24</span><span class="cday is-sel">25</span><span class="cday">26</span><span class="cday is-off">27</span>
-              <span class="cday is-off">28</span><span class="cday">29</span><span class="cday">30</span><span class="cday is-off">31</span>
+              <span class="cday is-empty" aria-hidden="true"></span>
+              <button type="button" class="cday" aria-pressed="false" aria-label="1 декабря 2026 — есть свободное время">1</button><button type="button" class="cday" aria-pressed="false" aria-label="2 декабря 2026 — есть свободное время">2</button><button type="button" class="cday" aria-pressed="false" aria-label="3 декабря 2026 — есть свободное время">3</button><button type="button" class="cday" aria-pressed="false" aria-label="4 декабря 2026 — есть свободное время">4</button><button type="button" class="cday" aria-pressed="false" aria-label="5 декабря 2026 — есть свободное время">5</button><button type="button" class="cday is-off" disabled aria-label="6 декабря 2026 — свободного времени нет">6</button>
+              <button type="button" class="cday" aria-pressed="false" aria-label="7 декабря 2026 — есть свободное время">7</button><button type="button" class="cday" aria-pressed="false" aria-label="8 декабря 2026 — есть свободное время">8</button><button type="button" class="cday" aria-pressed="false" aria-label="9 декабря 2026 — есть свободное время">9</button><button type="button" class="cday" aria-pressed="false" aria-label="10 декабря 2026 — есть свободное время">10</button><button type="button" class="cday" aria-pressed="false" aria-label="11 декабря 2026 — есть свободное время">11</button><button type="button" class="cday" aria-pressed="false" aria-label="12 декабря 2026 — есть свободное время">12</button><button type="button" class="cday is-off" disabled aria-label="13 декабря 2026 — свободного времени нет">13</button>
+              <button type="button" class="cday" aria-pressed="false" aria-label="14 декабря 2026 — есть свободное время">14</button><button type="button" class="cday" aria-pressed="false" aria-label="15 декабря 2026 — есть свободное время">15</button><button type="button" class="cday" aria-pressed="false" aria-label="16 декабря 2026 — есть свободное время">16</button><button type="button" class="cday" aria-pressed="false" aria-label="17 декабря 2026 — есть свободное время">17</button><button type="button" class="cday" aria-pressed="false" aria-label="18 декабря 2026 — есть свободное время">18</button><button type="button" class="cday" aria-pressed="false" aria-label="19 декабря 2026 — есть свободное время">19</button><button type="button" class="cday is-off" disabled aria-label="20 декабря 2026 — свободного времени нет">20</button>
+              <button type="button" class="cday is-off" disabled aria-label="21 декабря 2026 — свободного времени нет">21</button><button type="button" class="cday" aria-pressed="false" aria-label="22 декабря 2026 — есть свободное время">22</button><button type="button" class="cday is-off" disabled aria-label="23 декабря 2026 — свободного времени нет">23</button><button type="button" class="cday" aria-pressed="false" aria-label="24 декабря 2026 — есть свободное время">24</button><button type="button" class="cday is-sel" aria-pressed="true" aria-label="25 декабря 2026 — есть свободное время, выбрано">25</button><button type="button" class="cday" aria-pressed="false" aria-label="26 декабря 2026 — есть свободное время">26</button><button type="button" class="cday is-off" disabled aria-label="27 декабря 2026 — свободного времени нет">27</button>
+              <button type="button" class="cday is-off" disabled aria-label="28 декабря 2026 — свободного времени нет">28</button><button type="button" class="cday" aria-pressed="false" aria-label="29 декабря 2026 — есть свободное время">29</button><button type="button" class="cday" aria-pressed="false" aria-label="30 декабря 2026 — есть свободное время">30</button><button type="button" class="cday is-off" disabled aria-label="31 декабря 2026 — свободного времени нет">31</button>
               <span class="cal-h">Январь 2027</span>
               <span class="dow">пн</span><span class="dow">вт</span><span class="dow">ср</span><span class="dow">чт</span><span class="dow">пт</span><span class="dow">сб</span><span class="dow">вс</span>
-              <span class="cday is-empty"></span><span class="cday is-empty"></span><span class="cday is-empty"></span><span class="cday is-empty"></span>
-              <span class="cday">1</span><span class="cday">2</span><span class="cday is-off">3</span>
-              <span class="cday is-off">4</span><span class="cday">5</span><span class="cday">6</span><span class="cday">7</span><span class="cday">8</span><span class="cday">9</span><span class="cday is-off">10</span>
-              <span class="cday is-off">11</span><span class="cday">12</span><span class="cday">13</span><span class="cday">14</span><span class="cday">15</span><span class="cday">16</span><span class="cday is-off">17</span>
-              <span class="cday is-off">18</span><span class="cday">19</span><span class="cday">20</span><span class="cday">21</span><span class="cday">22</span><span class="cday">23</span><span class="cday is-off">24</span>
-              <span class="cday is-off">25</span><span class="cday">26</span><span class="cday">27</span><span class="cday">28</span><span class="cday">29</span><span class="cday">30</span><span class="cday is-off">31</span>
+              <span class="cday is-empty" aria-hidden="true"></span><span class="cday is-empty" aria-hidden="true"></span><span class="cday is-empty" aria-hidden="true"></span><span class="cday is-empty" aria-hidden="true"></span>
+              <button type="button" class="cday" aria-pressed="false" aria-label="1 января 2027 — есть свободное время">1</button><button type="button" class="cday" aria-pressed="false" aria-label="2 января 2027 — есть свободное время">2</button><button type="button" class="cday is-off" disabled aria-label="3 января 2027 — свободного времени нет">3</button>
+              <button type="button" class="cday is-off" disabled aria-label="4 января 2027 — свободного времени нет">4</button><button type="button" class="cday" aria-pressed="false" aria-label="5 января 2027 — есть свободное время">5</button><button type="button" class="cday" aria-pressed="false" aria-label="6 января 2027 — есть свободное время">6</button><button type="button" class="cday" aria-pressed="false" aria-label="7 января 2027 — есть свободное время">7</button><button type="button" class="cday" aria-pressed="false" aria-label="8 января 2027 — есть свободное время">8</button><button type="button" class="cday" aria-pressed="false" aria-label="9 января 2027 — есть свободное время">9</button><button type="button" class="cday is-off" disabled aria-label="10 января 2027 — свободного времени нет">10</button>
+              <button type="button" class="cday is-off" disabled aria-label="11 января 2027 — свободного времени нет">11</button><button type="button" class="cday" aria-pressed="false" aria-label="12 января 2027 — есть свободное время">12</button><button type="button" class="cday" aria-pressed="false" aria-label="13 января 2027 — есть свободное время">13</button><button type="button" class="cday" aria-pressed="false" aria-label="14 января 2027 — есть свободное время">14</button><button type="button" class="cday" aria-pressed="false" aria-label="15 января 2027 — есть свободное время">15</button><button type="button" class="cday" aria-pressed="false" aria-label="16 января 2027 — есть свободное время">16</button><button type="button" class="cday is-off" disabled aria-label="17 января 2027 — свободного времени нет">17</button>
+              <button type="button" class="cday is-off" disabled aria-label="18 января 2027 — свободного времени нет">18</button><button type="button" class="cday" aria-pressed="false" aria-label="19 января 2027 — есть свободное время">19</button><button type="button" class="cday" aria-pressed="false" aria-label="20 января 2027 — есть свободное время">20</button><button type="button" class="cday" aria-pressed="false" aria-label="21 января 2027 — есть свободное время">21</button><button type="button" class="cday" aria-pressed="false" aria-label="22 января 2027 — есть свободное время">22</button><button type="button" class="cday" aria-pressed="false" aria-label="23 января 2027 — есть свободное время">23</button><button type="button" class="cday is-off" disabled aria-label="24 января 2027 — свободного времени нет">24</button>
+              <button type="button" class="cday is-off" disabled aria-label="25 января 2027 — свободного времени нет">25</button><button type="button" class="cday" aria-pressed="false" aria-label="26 января 2027 — есть свободное время">26</button><button type="button" class="cday" aria-pressed="false" aria-label="27 января 2027 — есть свободное время">27</button><button type="button" class="cday" aria-pressed="false" aria-label="28 января 2027 — есть свободное время">28</button><button type="button" class="cday" aria-pressed="false" aria-label="29 января 2027 — есть свободное время">29</button><button type="button" class="cday" aria-pressed="false" aria-label="30 января 2027 — есть свободное время">30</button><button type="button" class="cday is-off" disabled aria-label="31 января 2027 — свободного времени нет">31</button>
             </div>
             <p class="tiny" style="margin-top:8px !important">И ещё до 15 февраля 2027. Серые дни — свободного времени нет.</p>
             <button type="button" class="btn-dates">Свернуть до 14 дней</button>
@@ -502,24 +499,24 @@
           <div class="sheet sheet-slots">
             <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
             <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
-              <span class="slot">09:00</span>
-              <span class="slot">09:30</span>
-              <span class="slot">10:00</span>
-              <span class="slot">11:00</span>
-              <span class="slot">11:30</span>
-              <span class="slot">12:30</span>
-              <span class="slot is-sel">14:00</span>
-              <span class="slot">14:30</span>
-              <span class="slot">15:30</span>
-              <span class="slot">16:00</span>
-              <span class="slot">17:30</span>
-              <span class="slot">18:00</span>
-              <span class="slot">19:00</span>
-              <span class="slot">20:00</span>
+              <button type="button" class="slot" aria-pressed="false">09:00</button>
+              <button type="button" class="slot" aria-pressed="false">09:30</button>
+              <button type="button" class="slot" aria-pressed="false">10:00</button>
+              <button type="button" class="slot" aria-pressed="false">11:00</button>
+              <button type="button" class="slot" aria-pressed="false">11:30</button>
+              <button type="button" class="slot" aria-pressed="false">12:30</button>
+              <button type="button" class="slot is-sel" aria-pressed="true">14:00</button>
+              <button type="button" class="slot" aria-pressed="false">14:30</button>
+              <button type="button" class="slot" aria-pressed="false">15:30</button>
+              <button type="button" class="slot" aria-pressed="false">16:00</button>
+              <button type="button" class="slot" aria-pressed="false">17:30</button>
+              <button type="button" class="slot" aria-pressed="false">18:00</button>
+              <button type="button" class="slot" aria-pressed="false">19:00</button>
+              <button type="button" class="slot" aria-pressed="false">20:00</button>
             </div>
           </div>
           <div class="actions" style="margin-top:12px">
-            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
+            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · <strong class="price">1 500 ₽</strong></p>
             <button type="button" class="btn btn-primary block">Далее →</button>
           </div>
         </div>
@@ -536,7 +533,7 @@
 
           <div class="recap">
             <div class="pcard-label">Услуга</div>
-            <div class="pcard-value pc-big">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
             <div class="pc-gap2">
               <div class="pcard-label">Дата и время</div>
               <div class="pcard-value pc-big">Пятница, 25 декабря · 14:00–15:30</div>
@@ -591,9 +588,9 @@
           <p class="done-sub">Жду вас в назначенное время.</p>
 
           <div class="done-card">
-            <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="done-big">пятница, 25 декабря · <span class="nb">14:00–15:30</span></div>
             <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
-            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+            <div class="done-row"><span>Цена</span><span><span class="price">1 500 ₽</span></span></div>
             <div class="done-row"><span>Формат</span><span>у меня</span></div>
           </div>
 
