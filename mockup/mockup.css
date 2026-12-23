@@ -285,3 +285,35 @@ a.lnk:focus-visible, .consent .cb:focus-visible { outline: 2px solid #202124; ou
   .fmt { padding: 9px 20px 9px 10px; }
   .done-big { font-size: 16px; }
 }
+
+/* ── плашка услуги (цена и время) на экране 1 ── */
+.recap--svc { padding: 10px 12px; margin: 0 0 12px; }
+.recap--svc .recap-main { margin-bottom: 2px; }
+.recap-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.recap-row + .recap-row { margin-top: 2px; }
+.recap-k { font-size: 12.5px; color: var(--muted); }
+.recap-v { font-size: 13.5px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.recap-price { font-size: 17px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.recap-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lst-label { font-size: 12.5px; color: var(--muted); margin: 0 0 8px !important; }
+
+/* ── лента дат: стрелки по 14 дней ── */
+.dates-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.dates-range { font-size: 12px; color: var(--muted); font-weight: 500; text-align: center; }
+.arrow { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--btn2-border); border-radius: 50%; background: var(--btn2-bg); color: var(--btn2-ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.arrow:hover { background-image: linear-gradient(var(--state), var(--state)); }
+.arrow:focus-visible { outline: 2px solid #202124; outline-offset: 2px; }
+.arrow[hidden] { display: none; }
+
+/* ── красная плашка «слот заняли» не прилипает к слотам ── */
+.sheet-slots .alert + .slots { margin-top: 10px; }
+
+/* ── варианты блока «цена/время» на экране 2 ── */
+.variants { margin-top: 18px; max-width: 1040px; margin-left: auto; margin-right: auto; }
+.variants-h { margin: 0 0 8px; font-size: 13px; color: #3F3F46; font-weight: 600; text-align: center; }
+.variants-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .variants-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.variant { background: #FFFFFF; border: 1px solid var(--page-line); border-radius: 12px; padding: 10px; }
+.variant.is-cur { border-color: #18181B; }
+.variant-tag { display: block; font-size: 11.5px; color: var(--page-muted); margin-bottom: 6px; font-weight: 600; }
+.variant .recap { margin: 0; }

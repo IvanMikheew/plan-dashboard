@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
@@ -46,7 +46,7 @@
 <section class="block wrap" id="s1">
   <div class="block-head">
     <h2>Экран 1 · «Когда вам удобно?»</h2>
-    <p class="block-lead">Шапка услуги → лента дат 7×2 (14 дней, серые дни «нет») → кнопка <strong>«Показать все даты»</strong> (раскрывает календарь до 60 дней) → слоты <strong>09:00–20:00 с шагом 30 минут</strong> (занятые скрыты, поэтому в сетке пропуски) → сводка «Выбрано» и <strong>«Далее →»</strong>.</p>
+    <p class="block-lead">Белая плашка услуги (цена и время отдельно) → заголовок <strong>«Когда вам удобно?»</strong> → лента дат 7×2 (14 дней, серые дни «нет») со стрелками <strong>‹ ›</strong>: листают по 14 дней вперёд до 70 дней (в начале левой стрелки нет, в конце — правой) → слоты <strong>09:00–20:00 с шагом 30 минут</strong> (занятые скрыты, поэтому в сетке пропуски) → сводка «Выбрано» и <strong>«Далее →»</strong>.</p>
   </div>
   <div class="screens screens--one">
     <figure class="sfig">
@@ -54,11 +54,21 @@
       <div class="phone" data-style="gm" id="phone-when">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="recap recap--svc">
+            <div class="recap-main">Массаж</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">1,5 часа</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          </div>
           <div class="h1">Когда вам удобно?</div>
-          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+          <p class="lst-label">Выберите день</p>
 
-          <div class="sheet sheet-dates">
-            <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
+          <div class="sheet sheet-dates" data-pager data-start="2026-12-18" data-total="70" data-sel="2026-12-25">
+            <div class="dates-nav">
+              <button type="button" class="arrow arrow-prev" aria-label="Предыдущие 14 дней" hidden>‹</button>
+              <span class="dates-range">18–31 декабря</span>
+              <button type="button" class="arrow arrow-next" aria-label="Следующие 14 дней">›</button>
+            </div>
+            <div class="dates" role="group" aria-label="Даты, 14 дней">
               <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
               <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
@@ -74,9 +84,7 @@
               <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
             </div>
-            <p class="tiny">Серый день — свободного времени нет</p>
-            <button type="button" class="btn-dates">Показать все даты</button>
-            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
+            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней (всего 70 дней)</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -125,8 +133,10 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="recap-main">пятница, 25 декабря</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
 
           <p class="flabel" id="fmt-label">Формат</p>
@@ -161,6 +171,40 @@
       </div>
     </figure>
   </div>
+
+  <div class="variants" aria-label="Варианты блока «цена и время»">
+    <p class="variants-h">Варианты блока «цена / время» на экране 2 — выбери, какой оставить (сейчас на экране — вариант A)</p>
+    <div class="variants-grid">
+      <div class="variant is-cur" data-style="gm">
+        <span class="variant-tag">Вариант A · сейчас на экране: дата → время → цена</span>
+        <div class="recap">
+          <div class="recap-main">пятница, 25 декабря</div>
+          <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
+          <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          <div class="recap-sub">Массаж · 1,5 часа</div>
+        </div>
+      </div>
+      <div class="variant" data-style="gm">
+        <span class="variant-tag">Вариант B · цена сверху, время ниже</span>
+        <div class="recap">
+          <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+          <div class="recap-sub">Массаж · 1,5 часа</div>
+        </div>
+      </div>
+      <div class="variant" data-style="gm">
+        <span class="variant-tag">Вариант C · цена и время в две колонки</span>
+        <div class="recap">
+          <div class="recap-cols">
+            <div><div class="recap-k">Цена</div><div class="recap-price">1 500 ₽</div></div>
+            <div><div class="recap-k">Время</div><div class="recap-v">пт, 25 дек<br>14:00–15:30</div></div>
+          </div>
+          <div class="recap-sub">Массаж · 1,5 часа</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <!-- ═══════════════════ ЭКРАН 3 ═══════════════════ -->
@@ -200,7 +244,7 @@
 <section class="block wrap" id="states">
   <div class="block-head">
     <h2>Состояния и дополнительные экраны</h2>
-    <p class="block-lead">Пустой день, слот только что заняли, ошибки полей, загрузка (скелетон и спиннер), раскрытый календарь до 60 дней, формат «выезд на дом» с адресом, подтверждённая запись «Вы записаны!».</p>
+    <p class="block-lead">Пустой день, слот только что заняли, ошибки полей, загрузка (скелетон и спиннер), формат «выезд на дом» с адресом, подтверждённая запись «Вы записаны!».</p>
   </div>
   <div class="screens">
 
@@ -210,11 +254,21 @@
       <div class="phone" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="recap recap--svc">
+            <div class="recap-main">Массаж</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">1,5 часа</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          </div>
           <div class="h1">Когда вам удобно?</div>
-          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+          <p class="lst-label">Выберите день</p>
 
-          <div class="sheet sheet-dates">
-            <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
+          <div class="sheet sheet-dates" data-pager data-start="2026-12-18" data-total="70" data-sel="2026-12-23">
+            <div class="dates-nav">
+              <button type="button" class="arrow arrow-prev" aria-label="Предыдущие 14 дней" hidden>‹</button>
+              <span class="dates-range">18–31 декабря</span>
+              <button type="button" class="arrow arrow-next" aria-label="Следующие 14 дней">›</button>
+            </div>
+            <div class="dates" role="group" aria-label="Даты, 14 дней">
               <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
               <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
@@ -230,9 +284,7 @@
               <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
             </div>
-            <p class="tiny">Серый день — свободного времени нет</p>
-            <button type="button" class="btn-dates">Показать все даты</button>
-            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
+            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней (всего 70 дней)</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -241,7 +293,7 @@
               <strong>В этот день свободного времени нет.</strong>
               <span>Выберите другую дату — свободные дни отмечены в ленте выше.</span>
             </div>
-            <p class="tiny">Ещё вариант — раскрыть календарь до 60 дней кнопкой «Показать все даты».</p>
+            <p class="tiny">Стрелки в ленте дат листают по 14 дней вперёд.</p>
           </div>
 
           <div class="actions">
@@ -258,11 +310,21 @@
       <div class="phone" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="recap recap--svc">
+            <div class="recap-main">Массаж</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">1,5 часа</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+          </div>
           <div class="h1">Когда вам удобно?</div>
-          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
+          <p class="lst-label">Выберите день</p>
 
-          <div class="sheet sheet-dates">
-            <div class="dates" role="group" aria-label="Даты, ближайшие 14 дней">
+          <div class="sheet sheet-dates" data-pager data-start="2026-12-18" data-total="70" data-sel="2026-12-25">
+            <div class="dates-nav">
+              <button type="button" class="arrow arrow-prev" aria-label="Предыдущие 14 дней" hidden>‹</button>
+              <span class="dates-range">18–31 декабря</span>
+              <button type="button" class="arrow arrow-next" aria-label="Следующие 14 дней">›</button>
+            </div>
+            <div class="dates" role="group" aria-label="Даты, 14 дней">
               <span class="day"><span class="dow">пт</span><span class="num">18</span><span class="none">&nbsp;</span></span>
               <span class="day"><span class="dow">сб</span><span class="num">19</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">вс</span><span class="num">20</span><span class="none">нет</span></span>
@@ -278,9 +340,7 @@
               <span class="day"><span class="dow">ср</span><span class="num">30</span><span class="none">&nbsp;</span></span>
               <span class="day is-off"><span class="dow">чт</span><span class="num">31</span><span class="none">нет</span></span>
             </div>
-            <p class="tiny">Серый день — свободного времени нет</p>
-            <button type="button" class="btn-dates">Показать все даты</button>
-            <p class="tiny">Сейчас — ближайшие 14 дней. Кнопка раскроет календарь до 60 дней вперёд.</p>
+            <p class="tiny">Серый день — свободного времени нет · стрелки листают по 14 дней (всего 70 дней)</p>
           </div>
 
           <div class="sheet sheet-slots">
@@ -323,8 +383,10 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="recap-main">пятница, 25 декабря</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -408,8 +470,10 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="recap-main">пятница, 25 декабря</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -443,65 +507,6 @@
       </div>
     </figure>
 
-    <!-- F. Календарь раскрыт до 60 дней -->
-    <figure class="sfig">
-      <figcaption><b>Состояние · «Показать все даты» раскрыто</b><span>календарь до 60 дней: декабрь 2026 → 15 февраля 2027</span></figcaption>
-      <div class="phone" data-style="gm">
-        <div class="scr scr-pad">
-          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
-          <div class="h1">Когда вам удобно?</div>
-          <p class="svc"><strong>Массаж</strong> · 1,5 часа · 1 500 ₽</p>
-
-          <div class="sheet sheet-dates">
-            <div class="cal" role="group" aria-label="Календарь до 60 дней">
-              <span class="cal-h" style="padding-top:0">Декабрь 2026</span>
-              <span class="dow">пн</span><span class="dow">вт</span><span class="dow">ср</span><span class="dow">чт</span><span class="dow">пт</span><span class="dow">сб</span><span class="dow">вс</span>
-              <span class="cday is-empty"></span>
-              <span class="cday">1</span><span class="cday">2</span><span class="cday">3</span><span class="cday">4</span><span class="cday">5</span><span class="cday is-off">6</span>
-              <span class="cday">7</span><span class="cday">8</span><span class="cday">9</span><span class="cday">10</span><span class="cday">11</span><span class="cday">12</span><span class="cday is-off">13</span>
-              <span class="cday">14</span><span class="cday">15</span><span class="cday">16</span><span class="cday">17</span><span class="cday">18</span><span class="cday">19</span><span class="cday is-off">20</span>
-              <span class="cday is-off">21</span><span class="cday">22</span><span class="cday is-off">23</span><span class="cday">24</span><span class="cday is-sel">25</span><span class="cday">26</span><span class="cday is-off">27</span>
-              <span class="cday is-off">28</span><span class="cday">29</span><span class="cday">30</span><span class="cday is-off">31</span>
-              <span class="cal-h">Январь 2027</span>
-              <span class="dow">пн</span><span class="dow">вт</span><span class="dow">ср</span><span class="dow">чт</span><span class="dow">пт</span><span class="dow">сб</span><span class="dow">вс</span>
-              <span class="cday is-empty"></span><span class="cday is-empty"></span><span class="cday is-empty"></span><span class="cday is-empty"></span>
-              <span class="cday">1</span><span class="cday">2</span><span class="cday is-off">3</span>
-              <span class="cday is-off">4</span><span class="cday">5</span><span class="cday">6</span><span class="cday">7</span><span class="cday">8</span><span class="cday">9</span><span class="cday is-off">10</span>
-              <span class="cday is-off">11</span><span class="cday">12</span><span class="cday">13</span><span class="cday">14</span><span class="cday">15</span><span class="cday">16</span><span class="cday is-off">17</span>
-              <span class="cday is-off">18</span><span class="cday">19</span><span class="cday">20</span><span class="cday">21</span><span class="cday">22</span><span class="cday">23</span><span class="cday is-off">24</span>
-              <span class="cday is-off">25</span><span class="cday">26</span><span class="cday">27</span><span class="cday">28</span><span class="cday">29</span><span class="cday">30</span><span class="cday is-off">31</span>
-            </div>
-            <p class="tiny" style="margin-top:8px !important">И ещё до 15 февраля 2027. Серые дни — свободного времени нет.</p>
-            <button type="button" class="btn-dates">Свернуть до 14 дней</button>
-          </div>
-
-          <div class="sheet sheet-slots">
-            <div class="slots-head"><span class="slots-day">пятница, 25 декабря</span><span class="slots-cnt">14 окон</span></div>
-            <div class="slots" role="group" aria-label="Свободное время, 25 декабря">
-              <span class="slot">09:00</span>
-              <span class="slot">09:30</span>
-              <span class="slot">10:00</span>
-              <span class="slot">11:00</span>
-              <span class="slot">11:30</span>
-              <span class="slot">12:30</span>
-              <span class="slot is-sel">14:00</span>
-              <span class="slot">14:30</span>
-              <span class="slot">15:30</span>
-              <span class="slot">16:00</span>
-              <span class="slot">17:30</span>
-              <span class="slot">18:00</span>
-              <span class="slot">19:00</span>
-              <span class="slot">20:00</span>
-            </div>
-          </div>
-          <div class="actions" style="margin-top:12px">
-            <p class="sum">Выбрано: <strong>пт, 25 дек · 14:00–15:30</strong> · 1,5 часа · 1 500 ₽</p>
-            <button type="button" class="btn btn-primary block">Далее →</button>
-          </div>
-        </div>
-      </div>
-    </figure>
-
     <!-- G. Выезд на дом -->
     <figure class="sfig">
       <figcaption><b>Доп. экран · «выезд на дом»</b><span>появляется поле «Адрес / район»</span></figcaption>
@@ -511,8 +516,10 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="recap-main">пятница, 25 декабря</div>
+            <div class="recap-row"><span class="recap-k">Время</span><span class="recap-v">14:00–15:30</span></div>
+            <div class="recap-row"><span class="recap-k">Цена</span><span class="recap-v recap-price">1 500 ₽</span></div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -589,5 +596,60 @@
   <p>Данные, даты и номер телефона вымышленные. Страница публичная, без пароля.</p>
 </footer>
 
+
+<script>
+(function () {
+  var WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  var MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  var OFF_EXTRA = { '2026-12-23': 1, '2026-12-31': 1 };
+  function iso(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function initPager(root) {
+    var start = root.getAttribute('data-start');
+    var total = parseInt(root.getAttribute('data-total') || '70', 10);
+    var sel = root.getAttribute('data-sel') || '';
+    var per = 14;
+    var pages = Math.ceil(total / per);
+    var page = 0;
+    var datesEl = root.querySelector('.dates');
+    var prev = root.querySelector('.arrow-prev');
+    var next = root.querySelector('.arrow-next');
+    var range = root.querySelector('.dates-range');
+    function draw() {
+      if (!datesEl) return;
+      var base = new Date(start + 'T00:00:00');
+      var html = '';
+      var first = null, last = null;
+      for (var i = 0; i < per; i++) {
+        var k = page * per + i;
+        if (k >= total) break;
+        var d = new Date(base.getTime());
+        d.setDate(base.getDate() + k);
+        var id = iso(d);
+        var wd = d.getDay();
+        var off = (wd === 0 || wd === 1 || OFF_EXTRA[id]);
+        var cls = 'day' + (off ? ' is-off' : '') + (id === sel ? ' is-sel' : '');
+        html += '<span class="' + cls + '"><span class="dow">' + WD[wd] + '</span><span class="num">' + d.getDate() + '</span><span class="none">' + (off ? 'нет' : '&nbsp;') + '</span></span>';
+        if (!first) first = d;
+        last = d;
+      }
+      datesEl.innerHTML = html;
+      if (range && first && last) {
+        range.textContent = (first.getMonth() === last.getMonth())
+          ? first.getDate() + '–' + last.getDate() + ' ' + MON[first.getMonth()]
+          : first.getDate() + ' ' + MON[first.getMonth()] + ' – ' + last.getDate() + ' ' + MON[last.getMonth()];
+      }
+      if (prev) prev.hidden = (page === 0);
+      if (next) next.hidden = (page === pages - 1);
+    }
+    if (prev) prev.addEventListener('click', function () { if (page > 0) { page--; draw(); } });
+    if (next) next.addEventListener('click', function () { if (page < pages - 1) { page++; draw(); } });
+    draw();
+  }
+  var list = document.querySelectorAll('[data-pager]');
+  for (var i = 0; i < list.length; i++) initPager(list[i]);
+})();
+</script>
 </body>
 </html>
