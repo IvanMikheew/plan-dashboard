@@ -299,3 +299,9 @@ a.lnk:focus-visible, .consent .cb:focus-visible { outline: 2px solid #202124; ou
 
 /* ── красная плашка «слот заняли» не прилипает к слотам (как .alert + .slots-head) ── */
 .sheet-slots .alert + .slots { margin-top: 12px; }
+
+/* ── варианты плашки (превью без полной высоты экрана) ── */
+.phone--preview .scr { min-height: 0; padding-bottom: 14px; }
+.variants-group-h { margin: 22px 0 10px; font-size: 16px; line-height: 1.25; font-weight: 600; color: #18181B; }
+.recap-k { display: block; margin-bottom: 3px; }
+.recap .done-row:first-child { border-top: 0; padding-top: 0; margin-top: 0; }

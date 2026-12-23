@@ -35,6 +35,7 @@
       <a class="achip" href="#s1">Экран 1 · Когда</a>
       <a class="achip" href="#s2">Экран 2 · Куда и как</a>
       <a class="achip" href="#s3">Экран 3 · Заявка на проверке</a>
+      <a class="achip" href="#card-variants">Варианты плашки</a>
       <a class="achip" href="#states">Состояния</a>
     </nav>
   </div>
@@ -46,7 +47,7 @@
 <section class="block wrap" id="s1">
   <div class="block-head">
     <h2>Экран 1 · «Когда вам удобно?»</h2>
-    <p class="block-lead">Белая плашка услуги (цена и время отдельно) → заголовок <strong>«Когда вам удобно?»</strong> → лента дат 7×2 (14 дней, серые дни «нет») со стрелками <strong>‹ ›</strong>: листают по 14 дней вперёд до 70 дней (в начале левой стрелки нет, в конце — правой) → слоты <strong>09:00–20:00 с шагом 30 минут</strong> (занятые скрыты, поэтому в сетке пропуски) → сводка «Выбрано» и <strong>«Далее →»</strong>.</p>
+    <p class="block-lead">Плашка услуги (сейчас вариант <strong>1A</strong>; другие — в разделе <a class="lnk" href="#card-variants">«Варианты плашки»</a>) → заголовок <strong>«Когда вам удобно?»</strong> → лента дат 7×2 (14 дней, серые дни «нет») со стрелками <strong>‹ ›</strong>: листают по 14 дней вперёд до 70 дней (в начале левой стрелки нет, в конце — правой) → слоты <strong>09:00–20:00 с шагом 30 минут</strong> (занятые скрыты, поэтому в сетке пропуски) → сводка «Выбрано» и <strong>«Далее →»</strong>.</p>
   </div>
   <div class="screens screens--one">
     <figure class="sfig">
@@ -54,9 +55,9 @@
       <div class="phone" data-style="gm" id="phone-when">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <p class="flabel">Услуга</p>
           <div class="recap">
-            <div class="recap-main">1 500 ₽</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
@@ -120,7 +121,7 @@
 <section class="block wrap" id="s2">
   <div class="block-head">
     <h2>Экран 2 · «Куда и как?»</h2>
-    <p class="block-lead">Сводка выбранного времени → формат <strong>«у меня / выезд на дом»</strong> → имя, телефон (+7), комментарий, чекбокс согласия со ссылкой «Политика» → <strong>«Записаться»</strong>. Поле «Адрес / район» появляется только при выезде (см. состояние «Выезд на дом»). Сводка: дата и время → услуга → цена отдельной строкой. Варианты блока: <strong>A</strong> — дата/время → услуга → цена (на экране); <strong>B</strong> — цена сверху; <strong>C</strong> — цена и время в две колонки.</p>
+    <p class="block-lead">Сводка выбранного времени → формат <strong>«у меня / выезд на дом»</strong> → имя, телефон (+7), комментарий, чекбокс согласия со ссылкой «Политика» → <strong>«Записаться»</strong>. Поле «Адрес / район» появляется только при выезде (см. состояние «Выезд на дом»). Сводка (сейчас вариант <strong>2A</strong>): строки «Услуга», «Когда», «Цена» как в финальной карточке; другие варианты — в разделе <a class="lnk" href="#card-variants">«Варианты плашки»</a>.</p>
   </div>
   <div class="screens screens--one">
     <figure class="sfig">
@@ -131,9 +132,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
-            <div class="recap-price">1 500 ₽</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Когда</span><span>пятница, 25 декабря · 14:00–15:30</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
           </div>
 
           <p class="flabel" id="fmt-label">Формат</p>
@@ -169,6 +170,146 @@
     </figure>
   </div>
 
+</section>
+
+<!-- ═══════════════════ ВАРИАНТЫ ПЛАШКИ ═══════════════════ -->
+<section class="block wrap" id="card-variants">
+  <div class="block-head">
+    <h2>Варианты плашки — выбери</h2>
+    <p class="block-lead">Плашка должна говорить, о чём она: на экране 1 — <strong>услуга</strong> (Массаж · 1,5 часа · 1 500 ₽), на экране 2 — те же данные + <strong>дата и время</strong>. На самих экранах сейчас стоят <strong>1A</strong> и <strong>2A</strong>. Посмотри варианты и напиши номера, например: «1B, 2D».</p>
+  </div>
+  <h3 class="variants-group-h">Экран 1 · «Когда вам удобно?» — плашка услуги (5 вариантов)</h3>
+  <div class="screens">
+    <figure class="sfig">
+      <figcaption><b>1A · «Услуга» сверху + одна строка</b><span>подпись «Услуга» над карточкой; внутри — «Массаж · 1,5 часа · 1 500 ₽» (сейчас на экране)</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <p class="flabel">Услуга</p>
+          <div class="recap"><div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div></div>
+          <div class="h1">Когда вам удобно?</div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>1B · Заголовок-услуга + карточка с деталями</b><span>заголовок «Массаж у Ивана Михеева», в карточке — «1,5 часа · 1 500 ₽»</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="h1">Массаж у Ивана Михеева</div>
+          <div class="recap"><div class="recap-main">1,5 часа · 1 500 ₽</div></div>
+          <p class="flabel">Когда вам удобно?</p>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>1C · Лейбл внутри карточки + одна строка</b><span>внутри карточки: «УСЛУГА» мелко + «Массаж · 1,5 часа · 1 500 ₽»</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="recap"><div class="step recap-k">Услуга</div><div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div></div>
+          <div class="h1">Когда вам удобно?</div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>1D · Строки как в финальной карточке</b><span>внутри карточки строки: Услуга · Массаж / Время · 1,5 часа / Цена · 1 500 ₽</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <div class="recap">
+            <div class="done-row"><span>Услуга</span><span>Массаж</span></div>
+            <div class="done-row"><span>Время</span><span>1,5 часа</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+          </div>
+          <div class="h1">Когда вам удобно?</div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>1E · «Услуга» сверху + две строки в карточке</b><span>подпись «Услуга»; внутри — «Массаж · 1,5 часа» + «1 500 ₽»</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <p class="flabel">Услуга</p>
+          <div class="recap"><div class="recap-main">Массаж · 1,5 часа</div><div class="recap-sub">1 500 ₽</div></div>
+          <div class="h1">Когда вам удобно?</div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 class="variants-group-h">Экран 2 · «Куда и как?» — плашка сводки (5 вариантов)</h3>
+  <div class="screens">
+    <figure class="sfig">
+      <figcaption><b>2A · Строки как в финальной карточке</b><span>Услуга · Массаж · 1,5 часа / Когда · пятница, 25 декабря · 14:00–15:30 / Цена · 1 500 ₽ (сейчас на экране)</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+          <div class="recap">
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Когда</span><span>пятница, 25 декабря · 14:00–15:30</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>2B · Дата/время крупно → услуга → цена</b><span>main «пятница, 25 декабря · 14:00–15:30», sub «Массаж · 1,5 часа», цена отдельной строкой</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+          <div class="recap">
+            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-price">1 500 ₽</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>2C · Услуга и цена одной строкой → время</b><span>main «Массаж · 1,5 часа · 1 500 ₽», sub «пятница, 25 декабря · 14:00–15:30»</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+          <div class="recap">
+            <div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="recap-sub">пятница, 25 декабря · 14:00–15:30</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>2D · «Вы выбрали» + услуга/цена + время</b><span>лейбл «ВЫ ВЫБРАЛИ»; main «Массаж · 1,5 часа · 1 500 ₽», sub «пятница, 25 декабря · 14:00–15:30»</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+          <div class="recap">
+            <div class="step recap-k">Вы выбрали</div>
+            <div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div>
+            <div class="recap-sub">пятница, 25 декабря · 14:00–15:30</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="sfig">
+      <figcaption><b>2E · Как финальная карточка экрана 3</b><span>done-big «пятница, 25 декабря · 14:00–15:30» + строки Услуга / Цена</span></figcaption>
+      <div class="phone phone--preview" data-style="gm">
+        <div class="scr">
+          <div class="scr-top"><button type="button" class="back">← Назад</button><span class="step">Шаг 2 из 2 · Контакты</span></div>
+          <div class="h1">Куда и как?</div>
+          <div class="done-card">
+            <div class="done-big">пятница, 25 декабря · 14:00–15:30</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
 </section>
 
 <!-- ═══════════════════ ЭКРАН 3 ═══════════════════ -->
@@ -218,9 +359,9 @@
       <div class="phone" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <p class="flabel">Услуга</p>
           <div class="recap">
-            <div class="recap-main">1 500 ₽</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
@@ -272,9 +413,9 @@
       <div class="phone" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+          <p class="flabel">Услуга</p>
           <div class="recap">
-            <div class="recap-main">1 500 ₽</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
+            <div class="recap-main">Массаж · 1,5 часа · 1 500 ₽</div>
           </div>
           <div class="h1">Когда вам удобно?</div>
 
@@ -343,9 +484,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
-            <div class="recap-price">1 500 ₽</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Когда</span><span>пятница, 25 декабря · 14:00–15:30</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -429,9 +570,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
-            <div class="recap-price">1 500 ₽</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Когда</span><span>пятница, 25 декабря · 14:00–15:30</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
           </div>
 
           <p class="flabel">Формат</p>
@@ -474,9 +615,9 @@
           <div class="h1">Куда и как?</div>
 
           <div class="recap">
-            <div class="recap-main">пятница, 25 декабря · 14:00–15:30</div>
-            <div class="recap-sub">Массаж · 1,5 часа</div>
-            <div class="recap-price">1 500 ₽</div>
+            <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+            <div class="done-row"><span>Когда</span><span>пятница, 25 декабря · 14:00–15:30</span></div>
+            <div class="done-row"><span>Цена</span><span>1 500 ₽</span></div>
           </div>
 
           <p class="flabel">Формат</p>
