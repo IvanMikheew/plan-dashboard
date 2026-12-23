@@ -1,0 +1,149 @@
+/* Витрины десктопных вариантов онлайн-записи (стиль 5 «Google × монохром»).
+   booking.css применяется без изменений; снимок текущего экрана — variants-screen.html / variants-screen-v3.html.
+   Здесь только каркас витрины, блок мастера (иконка «ИМ» + имя) и фоны пустой зоны слева/справа. */
+
+/* ══════════ каркас витрины ══════════ */
+body.page { display: block; height: auto; min-height: 100vh; padding: 0; background: #F1F3F4; color: #202124; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 40px 24px 64px; }
+.page-head { max-width: 920px; margin: 0 0 20px; }
+.page-kicker { margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #5F6368; }
+.page-head h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -.01em; color: #202124; }
+.page-lead { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: #5F6368; max-width: 75ch; }
+.page-lead strong { color: #202124; font-weight: 500; }
+.page-lead code, .var-head code { font-family: ui-monospace, Consolas, 'Courier New', monospace; font-size: 13px; padding: 1px 5px; border-radius: 5px; background: #E8EAED; color: #202124; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #8A9099; border-radius: 999px; background: #FFFFFF; color: #202124; font-size: 13px; font-weight: 500; text-decoration: none; }
+.toc a:hover { background-image: linear-gradient(rgba(32, 33, 36, .08), rgba(32, 33, 36, .08)); }
+.toc a:focus-visible { outline: 2px solid #202124; outline-offset: 2px; }
+.screen-note { display: none; margin: 14px 0 0; padding: 10px 12px; border: 1px solid #DADCE0; border-radius: 10px; background: #FFFFFF; font-size: 13px; line-height: 1.4; color: #5F6368; }
+
+.var { margin-top: 44px; scroll-margin-top: 16px; }
+.var-head { margin: 0 0 12px; }
+.var-head h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.25; font-weight: 500; color: #202124; }
+.var-head p { margin: 0; font-size: 14px; line-height: 1.45; color: #5F6368; max-width: 78ch; }
+
+/* превью 1440×900, масштабируется под ширину витрины (scale ставит скрипт страницы) */
+.vp { position: relative; overflow: hidden; width: 100%; border: 1px solid #DADCE0; border-radius: 16px; background: #E8EAED; box-shadow: 0 14px 34px -28px rgba(32, 33, 36, .45); }
+.stage { position: relative; width: 1440px; height: 900px; overflow: hidden; transform-origin: top left; background: #E8EAED; color: #202124; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.4; text-align: left; }
+/* текущий экран записи внутри витрины: своя вьюпорта 1440×900 (снимок), фон прозрачный — под ним фон сцены */
+.stage > iframe { position: absolute; left: 0; top: 0; z-index: 2; display: block; width: 1440px; height: 900px; border: 0; background: transparent; pointer-events: none; }
+.page-foot { margin: 40px 0 0; font-size: 13px; line-height: 1.5; color: #5F6368; }
+
+@media (max-width: 760px) {
+  .wrap { padding: 24px 16px 48px; }
+  .page-head h1 { font-size: 25px; }
+  .var { margin-top: 32px; }
+  .screen-note { display: block; }
+}
+
+/* solo-режим для скриншотов 1440×900 одного макета: страница.html?solo=1 */
+body.solo .wrap { max-width: none; width: 1440px; padding: 0; margin: 0; }
+body.solo .page-head, body.solo .toc, body.solo .screen-note, body.solo .var-head, body.solo .page-foot { display: none !important; }
+body.solo .var { display: none; margin: 0; }
+body.solo .var.is-solo { display: block; }
+body.solo .vp { width: 1440px; height: 900px; border: 0; border-radius: 0; box-shadow: none; }
+body.solo .stage { transform: none !important; }
+
+/* ══════════ блок мастера: иконка-монограмма «ИМ» + имя ══════════ */
+.bm-ava { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #202124; color: #FFFFFF; font-weight: 500; letter-spacing: .02em; line-height: 1; user-select: none; }
+.bm-name { font-size: 20px; font-weight: 500; line-height: 1.2; color: #202124; }
+.bm-role { margin-top: 2px; font-size: 14px; line-height: 1.3; color: #5F6368; }
+.bm-addr { margin-top: 8px; font-size: 13px; line-height: 1.4; color: #5F6368; }
+
+.stage .ov { position: absolute; z-index: 3; }
+
+/* Вариант 1 — бренд-блок слева от колонки, по верхнему краю карточки */
+.o1 { right: calc(50% + 247px); top: 20px; width: 340px; display: flex; align-items: center; gap: 14px; }
+.o1 .bm-ava { width: 56px; height: 56px; font-size: 19px; }
+.o1 .bm-txt { min-width: 0; }
+.o1 .bm-name { font-size: 20px; }
+.o1 .bm-role { margin-top: 1px; }
+.o1 .bm-addr { margin-top: 6px; }
+
+/* Вариант 2 — шапка страницы слева: белая пилюля в левом верхнем углу */
+.o2 { left: 40px; top: 28px; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border: 1px solid #DADCE0; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(60, 64, 67, .18), 0 6px 16px -10px rgba(60, 64, 67, .35); }
+.o2 .bm-ava { width: 32px; height: 32px; font-size: 12px; font-weight: 700; }
+.o2 .bm-t { font-size: 14px; font-weight: 500; line-height: 1.2; color: #202124; white-space: nowrap; }
+.o2 .bm-t span { color: #5F6368; font-weight: 400; }
+
+/* Вариант 3 — строка мастера внутри карточки (в шапке .scr, над «Шаг 1 из 2 · Когда») */
+.bm-row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.bm-row .bm-ava { width: 36px; height: 36px; font-size: 13px; }
+.bm-row .bm-n { font-size: 15px; font-weight: 500; line-height: 1.25; color: #202124; }
+.bm-row .bm-n span { color: #5F6368; font-weight: 400; }
+
+/* Вариант 4 — отдельная карточка мастера в левой пустой зоне */
+.o4 { right: calc(50% + 247px); top: 148px; width: 340px; padding: 24px; border: 1px solid #DADCE0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(60, 64, 67, .16), 0 18px 36px -28px rgba(60, 64, 67, .45); }
+.o4 .bm-ava { width: 72px; height: 72px; font-size: 24px; }
+.o4 .bm-name { margin-top: 16px; }
+.o4 .bm-role { margin-top: 2px; }
+.o4 .bm-div { height: 1px; margin: 16px 0; background: #DADCE0; }
+.o4 .bm-addr { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; color: #202124; }
+.o4 .bm-pin { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 3px; color: #5F6368; }
+
+/* Вариант 5 — плавающий бейдж в правой пустой зоне у нижнего края */
+.o5 { left: calc(50% + 247px); bottom: 24px; display: flex; align-items: center; gap: 10px; padding: 8px 22px 8px 8px; border: 1px solid #DADCE0; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(60, 64, 67, .18), 0 10px 22px -14px rgba(60, 64, 67, .45); }
+.o5 .bm-ava { width: 40px; height: 40px; font-size: 14px; }
+.o5 .bm-n { font-size: 15px; font-weight: 500; line-height: 1.2; color: #202124; }
+.o5 .bm-r { margin-top: 1px; font-size: 12px; line-height: 1.3; color: #5F6368; }
+
+/* ══════════ фоны пустой зоны (страница «5 вариантов фона») ══════════ */
+.stage .bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.stage .bg > * { position: absolute; }
+
+/* ── Фон 1 · Дрейфующие серые орбы ── */
+.stage.f1 { background: #E9EBED; }
+.f1 .blob { border-radius: 50%; filter: blur(56px); will-change: transform; }
+.f1 .b1 { width: 560px; height: 560px; left: -170px; top: 60px; background: radial-gradient(circle at 45% 45%, rgba(32, 33, 36, .20), rgba(32, 33, 36, 0) 68%); animation: f1-a 26s ease-in-out infinite alternate; }
+.f1 .b2 { width: 460px; height: 460px; left: 60px; top: 430px; background: radial-gradient(circle at 50% 50%, rgba(32, 33, 36, .11), rgba(32, 33, 36, 0) 70%); animation: f1-b 32s ease-in-out infinite alternate; }
+.f1 .b3 { width: 600px; height: 600px; right: -180px; top: 40px; background: radial-gradient(circle at 50% 50%, rgba(32, 33, 36, .18), rgba(32, 33, 36, 0) 68%); animation: f1-b 30s ease-in-out infinite alternate-reverse; }
+.f1 .b4 { width: 450px; height: 450px; right: 50px; bottom: -130px; background: radial-gradient(circle at 50% 50%, rgba(32, 33, 36, .12), rgba(32, 33, 36, 0) 70%); animation: f1-a 36s ease-in-out infinite alternate-reverse; }
+@keyframes f1-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(64px, -40px, 0) scale(1.1); } }
+@keyframes f1-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-56px, 48px, 0) scale(.95); } }
+
+/* ── Фон 2 · Точечная сетка с медленным дрейфом и световым бликом ── */
+.stage.f2 { background: #ECEEEF; }
+.f2 .dots { inset: -24px; background-image: radial-gradient(rgba(32, 33, 36, .22) 1.3px, transparent 1.6px); background-size: 24px 24px; -webkit-mask-image: radial-gradient(ellipse 32% 66% at 50% 50%, transparent 52%, #000 88%); mask-image: radial-gradient(ellipse 32% 66% at 50% 50%, transparent 52%, #000 88%); animation: f2-drift 26s linear infinite; }
+@keyframes f2-drift { to { background-position: 24px 24px; } }
+.f2 .sheen { left: -400px; top: -300px; width: 560px; height: 1500px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); transform: rotate(18deg); filter: blur(18px); animation: f2-sheen 18s ease-in-out infinite alternate; }
+@keyframes f2-sheen { from { transform: translateX(-160px) rotate(18deg); } to { transform: translateX(1960px) rotate(18deg); } }
+
+/* ── Фон 3 · Крупная полупрозрачная монограмма «ИМ» и надписи по бокам ── */
+.stage.f3 { background: radial-gradient(1200px 700px at 50% 44%, #F7F8F9 0%, #EDEFF1 72%); }
+.f3 .wm { top: 50%; font-size: 320px; font-weight: 700; line-height: .8; letter-spacing: -.05em; color: rgba(32, 33, 36, .075); transform: translateY(-52%); user-select: none; animation: f3-breathe 22s ease-in-out infinite alternate; }
+.f3 .wm-l { left: 42px; }
+.f3 .wm-r { right: 42px; animation-delay: -11s; }
+@keyframes f3-breathe { from { transform: translateY(-52%) scale(1); opacity: .85; } to { transform: translateY(-52%) scale(1.04); opacity: 1; } }
+.f3 .wm-cap { font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: .36em; text-transform: uppercase; color: rgba(32, 33, 36, .36); user-select: none; }
+.f3 .wm-c1 { left: 52px; bottom: 62px; }
+.f3 .wm-c2 { right: 58px; top: 62px; }
+.f3 .ring { border-radius: 50%; border: 1px dashed rgba(32, 33, 36, .12); }
+.f3 .rg1 { width: 560px; height: 560px; left: -190px; bottom: -150px; animation: f3-spin 90s linear infinite; }
+.f3 .rg2 { width: 400px; height: 400px; right: -110px; top: -90px; animation: f3-spin 70s linear infinite reverse; }
+@keyframes f3-spin { to { transform: rotate(360deg); } }
+
+/* ── Фон 4 · Мягкое световое пятно (студийный свет) ── */
+.stage.f4 { background: linear-gradient(180deg, #E7E9EB 0%, #EEF0F1 100%); }
+.f4 .glow { left: 50%; top: 50%; width: 980px; height: 760px; margin: -420px 0 0 -490px; border-radius: 50%; background: radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .55) 34%, rgba(255, 255, 255, 0) 68%); filter: blur(8px); animation: f4-drift 20s ease-in-out infinite alternate; }
+@keyframes f4-drift { from { transform: translate3d(-22px, -10px, 0) scale(.96); opacity: .85; } to { transform: translate3d(22px, 12px, 0) scale(1.06); opacity: 1; } }
+.f4 .ring { left: 50%; top: 50%; width: 620px; height: 620px; margin: -330px 0 0 -310px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 0 80px rgba(255, 255, 255, .55) inset; animation: f4-ring 24s ease-in-out infinite alternate; }
+@keyframes f4-ring { from { transform: scale(.94); opacity: .5; } to { transform: scale(1.06); opacity: .9; } }
+.f4 .vig { inset: 0; background: radial-gradient(ellipse 78% 86% at 50% 50%, rgba(32, 33, 36, 0) 56%, rgba(32, 33, 36, .07) 100%); }
+
+/* ── Фон 5 · Волны и сцена с полом + парящие орбы ── */
+.stage.f5 { background: linear-gradient(180deg, #ECEEF0 0%, #E8EAED 58%, #E2E5E8 100%); }
+.f5 .waves { left: 0; top: 0; width: 1440px; height: 900px; }
+.f5 .w { animation: f5-sway 28s ease-in-out infinite alternate; }
+.f5 .w2 { animation-duration: 34s; animation-direction: alternate-reverse; }
+.f5 .w3 { animation-duration: 24s; }
+@keyframes f5-sway { from { transform: translateX(-28px); } to { transform: translateX(28px); } }
+.f5 .orb { border-radius: 50%; border: 1px solid rgba(32, 33, 36, .14); background: radial-gradient(circle at 36% 32%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 62%); box-shadow: 0 10px 24px -18px rgba(32, 33, 36, .35); }
+.f5 .o-a { width: 150px; height: 150px; left: 150px; top: 170px; animation: f5-float 14s ease-in-out infinite alternate; }
+.f5 .o-b { width: 96px; height: 96px; right: 170px; top: 250px; animation: f5-float 18s ease-in-out infinite alternate-reverse; }
+.f5 .o-c { width: 56px; height: 56px; right: 320px; top: 440px; animation: f5-float 12s ease-in-out infinite alternate; }
+@keyframes f5-float { from { transform: translateY(-12px); } to { transform: translateY(14px); } }
+
+/* ── плавность выключается при prefers-reduced-motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; }
+}
