@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Экран записи — снимок для витрин (экран 2 «Куда и как?», ошибки валидации)</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="booking.css">
+  <link rel="stylesheet" href="variants-shared.css">
+  <!-- ЭКРАН 2 · ошибки валидации («Записаться» с пустыми полями: имя, телефон и согласие → 3 сообщения об ошибке, рамки полей красные). Снимок живого booking/index.html + блок «иконка+имя слева, шаг справа». -->
+  <style>html, body { background: transparent !important; }</style>
+</head>
+<body>
+<div class="phone" data-style="gm" id="app">
+<section class="view" id="view-2" data-view="2" aria-labelledby="h-how">
+    <div class="scr" id="scr-2">
+      <div class="scr-top-back"><button type="button" class="back" id="btn-back">← Назад</button></div>
+      <div class="scr-top"><span class="bm-chip"><span class="bm-ava" aria-hidden="true">ИМ</span><span class="bm-chip-t"><span class="bm-chip-n">Иван Михеев</span><span class="bm-chip-r">· массажист</span></span></span><span class="step">Шаг 2 из 2 · Контакты</span></div>
+      <div class="recap">
+        <div class="pcard-label">Услуга</div>
+        <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
+        <div class="pc-gap2">
+          <div class="pcard-label">Дата и время</div>
+          <div class="pcard-value pc-big" id="recap-when">Пятница, 25 декабря · 14:00–15:30</div>
+        </div>
+      </div>
+
+      <h1 class="h1" id="h-how" tabindex="-1">Куда и как?</h1>
+
+      <p class="flabel" id="fmt-label">Формат</p>
+      <div class="fmts" role="radiogroup" aria-labelledby="fmt-label">
+        <label class="fmt"><input class="sr-only" type="radio" name="fmt" value="me" checked=""><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></label>
+        <label class="fmt"><input class="sr-only" type="radio" name="fmt" value="home"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></label>
+      </div>
+
+      <div class="field is-err" id="field-name">
+        <label class="fl" for="f-name">Имя <span class="req" aria-hidden="true">*</span></label>
+        <input class="inp" id="f-name" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться" aria-invalid="true" aria-describedby="f-name-err">
+        <p class="err-msg" id="f-name-err" role="alert">Укажите имя — как к вам обращаться</p>
+      </div>
+      <div class="field is-err" id="field-phone">
+        <label class="fl" for="f-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+        <input class="inp" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="+7 913 123-45-67" aria-invalid="true" aria-describedby="f-phone-err">
+        <p class="err-msg" id="f-phone-err" role="alert">Укажите телефон — введите номер полностью: +7 и 10 цифр</p>
+      </div>
+      <div class="field" id="field-addr" hidden="">
+        <label class="fl" for="f-addr">Адрес / район <span class="req" aria-hidden="true">*</span></label>
+        <input class="inp" id="f-addr" name="address" type="text" autocomplete="street-address" maxlength="120" placeholder="Улица, дом, квартира или район">
+        <p class="err-msg" id="f-addr-err" role="alert" hidden=""></p>
+      </div>
+      <div class="field" id="field-comment">
+        <label class="fl" for="f-comment">Комментарий <span class="opt">— необязательно</span></label>
+        <textarea class="inp" id="f-comment" name="comment" rows="2" maxlength="300" placeholder="Пожелания, как вас найти, противопоказания"></textarea>
+      </div>
+
+      <label class="consent is-err" id="consent-label">
+        <input class="sr-only" id="f-consent" type="checkbox" aria-invalid="true" aria-describedby="f-consent-err">
+        <span class="cb" aria-hidden="true">✓</span>
+        <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#policy" id="policy-link">Политика</a></span>
+      </label>
+      <p class="err-msg consent-err" id="f-consent-err" role="alert">Отметьте согласие на обработку персональных данных</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary block" id="btn-submit">Записаться</button>
+    </div>
+  </section>
+</div>
+</body>
+</html>

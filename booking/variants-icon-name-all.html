@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F3F4">
+  <title>Блок «иконка + имя» на всех экранах записи: мастер слева, шаг справа</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="booking.css">
+  <link rel="stylesheet" href="variants-shared.css">
+</head>
+<body class="page">
+<div class="wrap">
+
+  <header class="page-head">
+    <p class="page-kicker">Plan Dashboard · Онлайн-запись · Стиль 5 «Google × монохром»</p>
+    <h1>Блок «иконка + имя» на всех экранах записи: мастер слева, шаг справа</h1>
+    <p class="page-lead">Все экраны записи — <strong>текущий дизайн, без изменений раскладки</strong>: <code>booking/index.html</code> + <code>booking.css</code>, снимки сняты с живого DOM. В строке шага <code>.scr-top</code> слева — аватар-монограмма «ИМ» 28 px и одна строка «Иван Михеев · массажист» (имя — 500, роль — серым 400), справа — шаг: «Шаг 1 из 2 · Когда», «Шаг 2 из 2 · Контакты» или «Готово». Блок одинаковый на всех трёх экранах; ниже — экран 1, экран 2, экран 3 и ключевые состояния.</p>
+    <ul class="toc" aria-label="Экраны">
+      <li><a href="#e1">Экран 1 · выбрано</a></li>
+      <li><a href="#e1b">Экран 1 · 0 окон</a></li>
+      <li><a href="#e2">Экран 2 · форма</a></li>
+      <li><a href="#e2b">Экран 2 · ошибки</a></li>
+      <li><a href="#e3">Экран 3 · отправлено</a></li>
+      <li><a href="variants-icon-name.html">← Все 5 вариантов блока</a></li>
+    </ul>
+    <p class="screen-note">На телефоне макеты показаны в мобильном размере 390 px — так видно, что строка «мастер + шаг» остаётся одной строкой; на компьютере — полный холст 1440 × 900.</p>
+  </header>
+
+  <!-- ═══════════════ ЭКРАН 1 · выбрано ═══════════════ -->
+  <section class="var" id="e1" aria-labelledby="e1-t">
+    <div class="var-head">
+      <h2 id="e1-t">Экран 1 · «Когда вам удобно?» — выбрано «Пт, 25 дек · 14:00–15:30»</h2>
+      <p>Строка шага: слева аватар и «Иван Михеев · массажист» (≈ 190 px), справа «Шаг 1 из 2 · Когда» (≈ 123 px). На 390 строка одна, зазор между частями ≈ 45 px; высота строки — 28 px, как у аватара. На 360 и ниже кегль блока уменьшается на 1 px, на 320 шаг переносится на вторую строку. Ниже без изменений: плашка «Услуга», заголовок, лента дат, слоты и нижняя панель «Выбрано… / Далее →».</p>
+    </div>
+    <div class="vp">
+      <div class="stage" data-style="gm">
+        <iframe src="variants-screen-all-1.html" title="Экран 1 «Когда вам удобно?» — мастер слева, шаг справа" aria-hidden="true" tabindex="-1"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ЭКРАН 1 · 0 окон ═══════════════ -->
+  <section class="var" id="e1b" aria-labelledby="e1b-t">
+    <div class="var-head">
+      <h2 id="e1b-t">Экран 1 · состояние «в этот день свободного времени нет» (Сб, 2 января)</h2>
+      <p>Тот же блок в строке шага. Выбран день без окон: в карточке слотов — предупреждение «В этот день свободного времени нет» и подсказка о листании ленты стрелками; внизу — «Выберите время» и неактивная кнопка «Далее →».</p>
+    </div>
+    <div class="vp">
+      <div class="stage" data-style="gm">
+        <iframe src="variants-screen-all-1b.html" title="Экран 1 «Когда вам удобно?» — состояние «в этот день свободного времени нет»" aria-hidden="true" tabindex="-1"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ЭКРАН 2 · форма ═══════════════ -->
+  <section class="var" id="e2" aria-labelledby="e2-t">
+    <div class="var-head">
+      <h2 id="e2-t">Экран 2 · «Куда и как?» — форма (формат «у меня», поля пустые)</h2>
+      <p>Строка мастера слева и шаг «Шаг 2 из 2 · Контакты» справа — тот же блок (на 390 зазор ≈ 18 px). У экрана 2 есть кнопка «← Назад»: в одну строку с мастером и шагом она не помещается, поэтому «← Назад» стоит отдельной строкой над строкой мастера. Ниже — сводка «Услуга / Дата и время» (25.12 и 14:00–15:30), форма «Формат / Имя / Телефон / Комментарий / Согласие» и кнопка «Записаться».</p>
+    </div>
+    <div class="vp">
+      <div class="stage" data-style="gm">
+        <iframe src="variants-screen-all-2.html" title="Экран 2 «Куда и как?» — форма, мастер слева, шаг справа" aria-hidden="true" tabindex="-1"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ЭКРАН 2 · ошибки ═══════════════ -->
+  <section class="var" id="e2b" aria-labelledby="e2b-t">
+    <div class="var-head">
+      <h2 id="e2b-t">Экран 2 · ошибки валидации — «Записаться» с пустыми полями</h2>
+      <p>Блок в строке шага тот же. После нажатия «Записаться»: рамки «Имя» и «Телефон» красные (<code>.is-err</code>), под ними сообщения «Укажите имя…» и «Укажите телефон…», чекбокс согласия с красной рамкой и сообщение «Отметьте согласие…». Формат «выезд на дом» добавляет поле «Адрес / район» (в рабочей вёрстке).</p>
+    </div>
+    <div class="vp">
+      <div class="stage" data-style="gm">
+        <iframe src="variants-screen-all-2b.html" title="Экран 2 «Куда и как?» — ошибки валидации" aria-hidden="true" tabindex="-1"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ЭКРАН 3 · заявка отправлена ═══════════════ -->
+  <section class="var" id="e3" aria-labelledby="e3-t">
+    <div class="var-head">
+      <h2 id="e3-t">Экран 3 · «Заявка отправлена» — статус «на проверке»</h2>
+      <p>Строка мастера та же, справа — «Готово». Ниже: часы, заголовок «Заявка отправлена», плашка «на проверке», пояснения, карточка с датой и временем («Пятница, 25 декабря · 14:00–15:30», «Массаж · 1,5 часа», «1 500 ₽», «у меня») и телефон для связи.</p>
+    </div>
+    <div class="vp">
+      <div class="stage" data-style="gm">
+        <iframe src="variants-screen-all-3.html" title="Экран 3 «Заявка отправлена» — мастер слева, «Готово» справа" aria-hidden="true" tabindex="-1"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <p class="page-foot">Снимки: <code>booking/variants-screen-all-1.html</code> и <code>-1b.html</code> (экран 1), <code>-2.html</code> и <code>-2b.html</code> (экран 2), <code>-3.html</code> (экран 3) — сняты с живого <code>booking/index.html</code> (состояние «Пт, 25 дек · 14:00–15:30», <code>?start=2026-12-23</code>), разметка экранов текущая. Отличие только в строке шага: добавлен блок «иконка+имя слева, шаг справа» (<code>.bm-chip</code> из <code>variants-shared.css</code>), на экране 2 «← Назад» вынесен строкой выше. <code>booking.js</code> не менялся; <code>booking.css</code> — без правок под этот блок.</p>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(window.location.search);
+  var solo = q.get('solo');
+  if (solo) {
+    document.body.classList.add('solo');
+    var el = document.getElementById(solo);
+    if (el) el.classList.add('is-solo');
+    return;
+  }
+  var vps = Array.prototype.slice.call(document.querySelectorAll('.vp'));
+  function fit() {
+    var mobile = window.innerWidth <= 760;
+    document.body.classList.toggle('is-mobile', mobile);
+    var W = mobile ? 390 : 1440;
+    var H = mobile ? 844 : 900;
+    vps.forEach(function (vp) {
+      var s = vp.clientWidth / W;
+      var st = vp.querySelector('.stage');
+      if (st) st.style.transform = 'scale(' + s + ')';
+      vp.style.height = (Math.round(H * s) + 2) + 'px';
+    });
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

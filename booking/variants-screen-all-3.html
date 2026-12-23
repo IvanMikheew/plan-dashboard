@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Экран записи — снимок для витрин (экран 3 «Заявка отправлена», статус «на проверке»)</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="booking.css">
+  <link rel="stylesheet" href="variants-shared.css">
+  <!-- ЭКРАН 3 · «Заявка отправлена · на проверке» (Пт, 25 дек · 14:00–15:30, формат «у меня»). Снимок живого booking/index.html + блок «иконка+имя слева, шаг справа». -->
+  <style>html, body { background: transparent !important; }</style>
+</head>
+<body>
+<div class="phone" data-style="gm" id="app">
+<section class="view" id="view-3" data-view="3" aria-labelledby="h-done">
+    <div class="scr scr-done scr-pad" id="scr-3">
+      <div class="scr-top"><span class="bm-chip"><span class="bm-ava" aria-hidden="true">ИМ</span><span class="bm-chip-t"><span class="bm-chip-n">Иван Михеев</span><span class="bm-chip-r">· массажист</span></span></span><span class="step">Готово</span></div>
+      <div class="done-ic pend" aria-hidden="true"></div>
+      <h1 class="h1" id="h-done" tabindex="-1">Заявка отправлена</h1>
+      <div class="status-row"><span class="status-pill">на проверке</span></div>
+      <p class="done-note">Я свяжусь с вами и подтвержу запись.</p>
+      <p class="done-sub">Пока не подтвердил — запись может быть отменена.</p>
+
+      <div class="done-card">
+        <div class="done-big"><span id="done-date">Пятница, 25 декабря</span><span class="nb" id="done-time">14:00–15:30</span></div>
+        <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+        <div class="done-row"><span>Цена</span><span><span class="price">1 500 ₽</span></span></div>
+        <div class="done-row"><span>Формат</span><span id="done-format">у меня</span></div>
+      </div>
+
+      <p class="done-sub">Если что-то изменится — позвоните или напишите: <a class="lnk" href="tel:+79130000000">+7 (913) 000-00-00</a></p>
+      <p class="tiny">Перенос и отмена — через мастера.</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

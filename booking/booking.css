@@ -297,6 +297,18 @@ a.lnk:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pc-gap2 { margin-top: 12px; }
 .pc-big { font-size: var(--fs-strong); }
 
+/* ══════════ ФОН ШИРОКОГО ЭКРАНА (≥900px): точечная сетка с дрейфом и световым бликом (вариант «Фон 2») ══════════
+   Заполняет только пустую зону слева и справа от колонки записи; на телефоне и узких окнах слой скрыт — как было. */
+.bg-desk { display: none; }
+@media (min-width: 900px) {
+  .bg-desk { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #ECEEEF; }
+  .bg-desk .dots { position: absolute; inset: -24px; background-image: radial-gradient(rgba(32, 33, 36, .22) 1.3px, transparent 1.6px); background-size: 24px 24px; -webkit-mask-image: radial-gradient(ellipse 32% 66% at 50% 50%, transparent 52%, #000 88%); mask-image: radial-gradient(ellipse 32% 66% at 50% 50%, transparent 52%, #000 88%); animation: bg-dots-drift 26s linear infinite; }
+  .bg-desk .sheen { position: absolute; left: -400px; top: -300px; width: 560px; height: 1500px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); transform: rotate(18deg); filter: blur(18px); animation: bg-sheen 18s ease-in-out infinite alternate; }
+  .phone { z-index: 1; }
+}
+@keyframes bg-dots-drift { to { background-position: 24px 24px; } }
+@keyframes bg-sheen { from { transform: translateX(-160px) rotate(18deg); } to { transform: translateX(1960px) rotate(18deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

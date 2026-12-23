@@ -22,6 +22,9 @@ body.page { display: block; height: auto; min-height: 100vh; padding: 0; backgro
 .var-head { margin: 0 0 12px; }
 .var-head h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.25; font-weight: 500; color: #202124; }
 .var-head p { margin: 0; font-size: 14px; line-height: 1.45; color: #5F6368; max-width: 78ch; }
+.var-head p a { color: #202124; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.var-head p a:hover { background-image: linear-gradient(rgba(32, 33, 36, .08), rgba(32, 33, 36, .08)); }
+.var-head p a:focus-visible { outline: 2px solid #202124; outline-offset: 2px; }
 
 /* превью 1440×900, масштабируется под ширину витрины (scale ставит скрипт страницы) */
 .vp { position: relative; overflow: hidden; width: 100%; border: 1px solid #DADCE0; border-radius: 16px; background: #E8EAED; box-shadow: 0 14px 34px -28px rgba(32, 33, 36, .45); }
@@ -67,12 +70,24 @@ body.solo .stage { transform: none !important; }
 .bm-recap-n { font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink, #202124); }
 .bm-recap-r { margin-top: 1px; font-size: 12px; line-height: 1.25; color: var(--muted, #5F6368); }
 
-/* Вариант 3 — в строке шага (.scr-top): «Шаг 1 из 2 · Когда» слева, аватар + имя/роль справа */
+/* Вариант 3 — в строке шага (.scr-top): слева аватар + «Иван Михеев · массажист» одной строкой,
+   справа «Шаг 1 из 2 · Когда» (выбрано владельцем: мастер слева, шаг справа). На 390 строка одна, на 320 переносится. */
+.scr-top:has(.bm-chip) { flex-wrap: wrap; row-gap: 4px; flex-shrink: 0; }
 .bm-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .bm-chip .bm-ava { width: 28px; height: 28px; font-size: 11px; font-weight: 700; }
-.bm-chip-t { display: flex; flex-direction: column; min-width: 0; }
-.bm-chip-n { font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--ink, #202124); white-space: nowrap; }
-.bm-chip-r { font-size: 12px; line-height: 1.2; color: var(--muted, #5F6368); white-space: nowrap; }
+.bm-chip-t { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
+.bm-chip-n { font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--ink, #202124); }
+.bm-chip-r { font-size: 12px; line-height: 1.2; color: var(--muted, #5F6368); }
+@media (max-width: 360px) {
+  .scr-top:has(.bm-chip) { gap: 6px; }
+  .bm-chip { gap: 6px; }
+  .bm-chip .bm-ava { width: 26px; height: 26px; font-size: 10px; }
+  .bm-chip-t { gap: 3px; }
+  .bm-chip-n { font-size: 12px; }
+  .bm-chip-r { font-size: 11px; }
+}
+/* Экран 2: «← Назад» отдельной строкой над строкой «мастер слева — шаг справа» (в одну строку не помещается) */
+.scr-top-back { display: flex; align-items: center; margin: 0 0 2px; flex-shrink: 0; }
 
 /* Вариант 4 — в нижней панели (.actions): строка мастера над «Выбрано…» и «Далее →» */
 .bm-foot { display: flex; align-items: center; gap: 8px; min-width: 0; }
