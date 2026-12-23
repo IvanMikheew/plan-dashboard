@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F3F4">
+  <title>Запись на массаж</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="booking.css">
+</head>
+<body>
+
+<div class="phone" data-style="gm" id="app">
+  <noscript>
+    <div class="scr">
+      <p class="alert alert-note"><strong>Включите JavaScript.</strong> <span>Без него выбор даты и времени не работает.</span></p>
+    </div>
+  </noscript>
+
+  <!-- ═══════════ ЭКРАН 1 · Когда вам удобно? ═══════════ -->
+  <section class="view" id="view-1" data-view="1" aria-labelledby="h-when">
+    <div class="scr" id="scr-1">
+      <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+      <div class="recap">
+        <div class="pcard-label">Услуга</div>
+        <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
+      </div>
+      <h1 class="h1" id="h-when">Когда вам удобно?</h1>
+
+      <div class="sheet sheet-dates">
+        <div class="dates-nav">
+          <button type="button" class="dnav dnav-prev" id="dates-prev" aria-label="Предыдущие 14 дней" disabled><svg viewBox="0 0 8 14" aria-hidden="true" focusable="false"><path d="M7 1 1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="dates-range" id="dates-range" aria-live="polite"></span>
+          <button type="button" class="dnav dnav-next" id="dates-next" aria-label="Следующие 14 дней"><svg viewBox="0 0 8 14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="dates" id="dates-grid" role="group" aria-label="Даты"></div>
+        <p class="tiny">Серый день — свободного времени нет</p>
+      </div>
+
+      <div class="sheet sheet-slots" id="sheet-slots" hidden>
+        <div class="slots-head"><span class="slots-day" id="slots-day"></span><span class="slots-cnt" id="slots-cnt"></span></div>
+        <div class="alert alert-note" id="slots-empty" role="status" hidden>
+          <strong>В этот день свободного времени нет.</strong>
+          <span>Выберите другую дату — свободные дни отмечены в ленте выше.</span>
+        </div>
+        <p class="tiny" id="slots-hint" hidden>Другой вариант — пролистать ленту дат стрелками <span class="nb">‹ ›</span>: 14 дней на странице, всего 70 дней.</p>
+        <div class="slots" id="slots" role="group" aria-label="Свободное время" hidden></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <p class="sum" id="sum-when">Выберите время</p>
+      <button type="button" class="btn btn-primary block" id="btn-next" disabled>Далее →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ ЭКРАН 2 · Куда и как? ═══════════ -->
+  <section class="view" id="view-2" data-view="2" aria-labelledby="h-how" hidden>
+    <div class="scr" id="scr-2">
+      <div class="scr-top">
+        <button type="button" class="back" id="btn-back">← Назад</button>
+        <span class="step">Шаг 2 из 2 · Контакты</span>
+      </div>
+      <div class="recap">
+        <div class="pcard-label">Услуга</div>
+        <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>
+        <div class="pc-gap2">
+          <div class="pcard-label">Дата и время</div>
+          <div class="pcard-value pc-big" id="recap-when"></div>
+        </div>
+      </div>
+
+      <h1 class="h1" id="h-how" tabindex="-1">Куда и как?</h1>
+
+      <p class="flabel" id="fmt-label">Формат</p>
+      <div class="fmts" role="radiogroup" aria-labelledby="fmt-label">
+        <label class="fmt"><input class="sr-only" type="radio" name="fmt" value="me" checked><span class="fmt-t">у меня</span><span class="fmt-s">приходите ко мне</span></label>
+        <label class="fmt"><input class="sr-only" type="radio" name="fmt" value="home"><span class="fmt-t">выезд на дом</span><span class="fmt-s">адрес / район</span></label>
+      </div>
+
+      <div class="field" id="field-name">
+        <label class="fl" for="f-name">Имя <span class="req" aria-hidden="true">*</span></label>
+        <input class="inp" id="f-name" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
+        <p class="err-msg" id="f-name-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="field-phone">
+        <label class="fl" for="f-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+        <input class="inp" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="+7 913 123-45-67">
+        <p class="err-msg" id="f-phone-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="field-addr" hidden>
+        <label class="fl" for="f-addr">Адрес / район <span class="req" aria-hidden="true">*</span></label>
+        <input class="inp" id="f-addr" name="address" type="text" autocomplete="street-address" maxlength="120" placeholder="Улица, дом, квартира или район">
+        <p class="err-msg" id="f-addr-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="field-comment">
+        <label class="fl" for="f-comment">Комментарий <span class="opt">— необязательно</span></label>
+        <textarea class="inp" id="f-comment" name="comment" rows="2" maxlength="300" placeholder="Пожелания, как вас найти, противопоказания"></textarea>
+      </div>
+
+      <label class="consent" id="consent-label">
+        <input class="sr-only" id="f-consent" type="checkbox">
+        <span class="cb" aria-hidden="true">✓</span>
+        <span class="consent-t">Согласен на обработку персональных данных. <a class="lnk" href="#policy" id="policy-link">Политика</a></span>
+      </label>
+      <p class="err-msg consent-err" id="f-consent-err" role="alert" hidden></p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary block" id="btn-submit">Записаться</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ ЭКРАН 3 · Заявка отправлена ═══════════ -->
+  <section class="view" id="view-3" data-view="3" aria-labelledby="h-done" hidden>
+    <div class="scr scr-done scr-pad" id="scr-3">
+      <div class="scr-top"><span class="step">Готово</span></div>
+      <div class="done-ic pend" aria-hidden="true"></div>
+      <h1 class="h1" id="h-done" tabindex="-1">Заявка отправлена</h1>
+      <div class="status-row"><span class="status-pill">на проверке</span></div>
+      <p class="done-note">Я свяжусь с вами и подтвержу запись.</p>
+      <p class="done-sub">Пока не подтвердил — запись может быть отменена.</p>
+
+      <div class="done-card">
+        <div class="done-big"><span id="done-date"></span><span class="nb" id="done-time"></span></div>
+        <div class="done-row"><span>Услуга</span><span>Массаж · 1,5 часа</span></div>
+        <div class="done-row"><span>Цена</span><span><span class="price">1 500 ₽</span></span></div>
+        <div class="done-row"><span>Формат</span><span id="done-format">у меня</span></div>
+      </div>
+
+      <p class="done-sub">Если что-то изменится — позвоните или напишите: <a class="lnk" href="tel:+79130000000">+7 (913) 000-00-00</a></p>
+      <p class="tiny">Перенос и отмена — через мастера.</p>
+    </div>
+  </section>
+</div>
+
+<!-- заглушка политики (текст готовится отдельно) -->
+<dialog class="dlg" id="policy-dialog" data-style="gm" aria-labelledby="policy-title">
+  <h2 class="dlg-title" id="policy-title">Политика обработки персональных данных</h2>
+  <p class="dlg-text">Текст политики готовится.</p>
+  <form method="dialog"><button type="submit" class="btn btn-primary block">Понятно</button></form>
+</dialog>
+
+<script src="booking.js"></script>
+</body>
+</html>
