@@ -395,6 +395,17 @@
   }
 
   /* ═══════════ Старт ═══════════ */
+  /* предвыбор первого доступного дня (владелец 23.12): не выходной и есть свободные окна */
+  (function preselectFirstAvailable() {
+    for (var i = 0; i < TOTAL; i++) {
+      var d = dayAt(i);
+      if (!isOff(d) && slotsFor(d).length > 0) {
+        state.date = iso(d);
+        state.page = Math.floor(i / PER);
+        break;
+      }
+    }
+  })();
   renderDates();
   renderSlots();
   updateBottom();
