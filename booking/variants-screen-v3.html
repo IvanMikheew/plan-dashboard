@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Экран записи — снимок для витрин (строка мастера в карточке)</title>
+  <title>Экран записи — снимок для витрин (вариант 3: в строке шага)</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="stylesheet" href="booking.css">
   <link rel="stylesheet" href="variants-shared.css">
-  <!-- Снимок текущего экрана booking/index.html (состояние: Пт, 25 дек · 14:00–15:30) для витрин.
+  <!-- ВАРИАНТ 3: в строке шага: «Шаг 1 из 2 · Когда» слева, аватар и имя справа. Снимок текущего экрана booking/index.html (состояние: Пт, 25 дек · 14:00–15:30) для витрин.
        booking.css применяется без изменений; фон body делаем прозрачным, чтобы под карточкой был фон витрины. -->
   <style>html, body { background: transparent !important; }</style>
 </head>
@@ -15,8 +15,7 @@
 <div class="phone" data-style="gm" id="app">
 <section class="view" id="view-1" data-view="1" aria-labelledby="h-when">
     <div class="scr" id="scr-1">
-      <div class="bm-row"><span class="bm-ava" aria-hidden="true">ИМ</span><span class="bm-n">Иван Михеев <span>· массажист</span></span></div>
-      <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
+      <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span><span class="bm-chip"><span class="bm-ava" aria-hidden="true">ИМ</span><span class="bm-chip-t"><span class="bm-chip-n">Иван Михеев</span><span class="bm-chip-r">массажист</span></span></span></div>
       <div class="recap">
         <div class="pcard-label">Услуга</div>
         <div class="pcard-value pc-big">Массаж · 1,5 часа · <span class="price">1 500 ₽</span></div>

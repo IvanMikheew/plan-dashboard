@@ -1,6 +1,7 @@
-/* Витрины десктопных вариантов онлайн-записи (стиль 5 «Google × монохром»).
-   booking.css применяется без изменений; снимок текущего экрана — variants-screen.html / variants-screen-v3.html.
-   Здесь только каркас витрины, блок мастера (иконка «ИМ» + имя) и фоны пустой зоны слева/справа. */
+/* Витрины вариантов онлайн-записи (стиль 5 «Google × монохром»).
+   booking.css применяется без изменений; снимок текущего экрана — variants-screen.html (без блока мастера, для фонов)
+   и variants-screen-v1…v5.html (блок «иконка+имя» в пяти разных местах ВНУТРИ экрана записи).
+   Здесь только каркас витрины, блок мастера внутри экрана и фоны пустой зоны ( варианты фона). */
 
 /* ══════════ каркас витрины ══════════ */
 body.page { display: block; height: auto; min-height: 100vh; padding: 0; background: #F1F3F4; color: #202124; }
@@ -27,6 +28,10 @@ body.page { display: block; height: auto; min-height: 100vh; padding: 0; backgro
 .stage { position: relative; width: 1440px; height: 900px; overflow: hidden; transform-origin: top left; background: #E8EAED; color: #202124; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.4; text-align: left; }
 /* текущий экран записи внутри витрины: своя вьюпорта 1440×900 (снимок), фон прозрачный — под ним фон сцены */
 .stage > iframe { position: absolute; left: 0; top: 0; z-index: 2; display: block; width: 1440px; height: 900px; border: 0; background: transparent; pointer-events: none; }
+/* на телефоне витрина показывает снимок в мобильном размере 390×844 (реальная вёрстка на 390, масштаб — по ширине .vp):
+   так аватар и имя видно на телефоне в том же месте, где их увидит клиент */
+body.is-mobile .stage { width: 390px; height: 844px; }
+body.is-mobile .stage > iframe { width: 390px; height: 844px; }
 .page-foot { margin: 40px 0 0; font-size: 13px; line-height: 1.5; color: #5F6368; }
 
 @media (max-width: 760px) {
@@ -44,48 +49,45 @@ body.solo .var.is-solo { display: block; }
 body.solo .vp { width: 1440px; height: 900px; border: 0; border-radius: 0; box-shadow: none; }
 body.solo .stage { transform: none !important; }
 
-/* ══════════ блок мастера: иконка-монограмма «ИМ» + имя ══════════ */
-.bm-ava { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #202124; color: #FFFFFF; font-weight: 500; letter-spacing: .02em; line-height: 1; user-select: none; }
-.bm-name { font-size: 20px; font-weight: 500; line-height: 1.2; color: #202124; }
-.bm-role { margin-top: 2px; font-size: 14px; line-height: 1.3; color: #5F6368; }
-.bm-addr { margin-top: 8px; font-size: 13px; line-height: 1.4; color: #5F6368; }
+/* ══════════ блок мастера: иконка-монограмма «ИМ» + имя ══════════
+   Во ВСЕХ пяти вариантах блок стоит ВНУТРИ экрана записи (в потоке .scr / .actions), а не в пустой зоне.
+   Токены — из booking.css [data-style="gm"] (var(--ink) #202124, var(--muted) #5F6368, var(--line) #DADCE0). */
+.bm-ava { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--ink, #202124); color: #FFFFFF; font-weight: 500; letter-spacing: .02em; line-height: 1; user-select: none; }
 
-.stage .ov { position: absolute; z-index: 3; }
-
-/* Вариант 1 — бренд-блок слева от колонки, по верхнему краю карточки */
-.o1 { right: calc(50% + 247px); top: 20px; width: 340px; display: flex; align-items: center; gap: 14px; }
-.o1 .bm-ava { width: 56px; height: 56px; font-size: 19px; }
-.o1 .bm-txt { min-width: 0; }
-.o1 .bm-name { font-size: 20px; }
-.o1 .bm-role { margin-top: 1px; }
-.o1 .bm-addr { margin-top: 6px; }
-
-/* Вариант 2 — шапка страницы слева: белая пилюля в левом верхнем углу */
-.o2 { left: 40px; top: 28px; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border: 1px solid #DADCE0; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(60, 64, 67, .18), 0 6px 16px -10px rgba(60, 64, 67, .35); }
-.o2 .bm-ava { width: 32px; height: 32px; font-size: 12px; font-weight: 700; }
-.o2 .bm-t { font-size: 14px; font-weight: 500; line-height: 1.2; color: #202124; white-space: nowrap; }
-.o2 .bm-t span { color: #5F6368; font-weight: 400; }
-
-/* Вариант 3 — строка мастера внутри карточки (в шапке .scr, над «Шаг 1 из 2 · Когда») */
+/* Вариант 1 — строка в шапке карточки, над «Шаг 1 из 2 · Когда» (первый ребёнок .scr) */
 .bm-row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 .bm-row .bm-ava { width: 36px; height: 36px; font-size: 13px; }
-.bm-row .bm-n { font-size: 15px; font-weight: 500; line-height: 1.25; color: #202124; }
-.bm-row .bm-n span { color: #5F6368; font-weight: 400; }
+.bm-row .bm-n { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink, #202124); }
+.bm-row .bm-n span { color: var(--muted, #5F6368); font-weight: 400; }
 
-/* Вариант 4 — отдельная карточка мастера в левой пустой зоне */
-.o4 { right: calc(50% + 247px); top: 148px; width: 340px; padding: 24px; border: 1px solid #DADCE0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(60, 64, 67, .16), 0 18px 36px -28px rgba(60, 64, 67, .45); }
-.o4 .bm-ava { width: 72px; height: 72px; font-size: 24px; }
-.o4 .bm-name { margin-top: 16px; }
-.o4 .bm-role { margin-top: 2px; }
-.o4 .bm-div { height: 1px; margin: 16px 0; background: #DADCE0; }
-.o4 .bm-addr { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; color: #202124; }
-.o4 .bm-pin { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 3px; color: #5F6368; }
+/* Вариант 2 — внутри белой плашки «Услуга» (.recap): аватар + имя/роль, разделитель, затем «УСЛУГА» */
+.bm-recap { display: flex; align-items: center; gap: 10px; padding: 0 0 9px; margin: 0 0 9px; border-bottom: 1px solid var(--line, #DADCE0); }
+.bm-recap .bm-ava { width: 34px; height: 34px; font-size: 13px; }
+.bm-recap-t { display: flex; flex-direction: column; min-width: 0; }
+.bm-recap-n { font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink, #202124); }
+.bm-recap-r { margin-top: 1px; font-size: 12px; line-height: 1.25; color: var(--muted, #5F6368); }
 
-/* Вариант 5 — плавающий бейдж в правой пустой зоне у нижнего края */
-.o5 { left: calc(50% + 247px); bottom: 24px; display: flex; align-items: center; gap: 10px; padding: 8px 22px 8px 8px; border: 1px solid #DADCE0; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(60, 64, 67, .18), 0 10px 22px -14px rgba(60, 64, 67, .45); }
-.o5 .bm-ava { width: 40px; height: 40px; font-size: 14px; }
-.o5 .bm-n { font-size: 15px; font-weight: 500; line-height: 1.2; color: #202124; }
-.o5 .bm-r { margin-top: 1px; font-size: 12px; line-height: 1.3; color: #5F6368; }
+/* Вариант 3 — в строке шага (.scr-top): «Шаг 1 из 2 · Когда» слева, аватар + имя/роль справа */
+.bm-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.bm-chip .bm-ava { width: 28px; height: 28px; font-size: 11px; font-weight: 700; }
+.bm-chip-t { display: flex; flex-direction: column; min-width: 0; }
+.bm-chip-n { font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--ink, #202124); white-space: nowrap; }
+.bm-chip-r { font-size: 12px; line-height: 1.2; color: var(--muted, #5F6368); white-space: nowrap; }
+
+/* Вариант 4 — в нижней панели (.actions): строка мастера над «Выбрано…» и «Далее →» */
+.bm-foot { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bm-foot .bm-ava { width: 28px; height: 28px; font-size: 11px; font-weight: 700; }
+.bm-foot-t { min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.25; color: var(--ink, #202124); white-space: nowrap; }
+.bm-foot-t span { color: var(--muted, #5F6368); font-weight: 400; }
+
+/* Вариант 5 — отдельная белая карточка мастера в потоке контента, после «Когда вам удобно?» */
+.sheet.bm-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 10px 0; }
+.bm-card .bm-ava { width: 40px; height: 40px; font-size: 14px; }
+.bm-card-t { min-width: 0; }
+.bm-card-n { font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink, #202124); }
+.bm-card-n span { color: var(--muted, #5F6368); font-weight: 400; }
+.bm-card-a { display: flex; align-items: flex-start; gap: 5px; margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--muted, #5F6368); }
+.bm-card-pin { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 1px; color: var(--muted, #5F6368); }
 
 /* ══════════ фоны пустой зоны (страница «5 вариантов фона») ══════════ */
 .stage .bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }

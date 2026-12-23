@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F1F3F4">
-  <title>5 вариантов: иконка и имя мастера на десктопе</title>
+  <title>5 вариантов: иконка и имя мастера внутри экрана записи</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="stylesheet" href="booking.css">
   <link rel="stylesheet" href="variants-shared.css">
@@ -14,113 +14,84 @@
 
   <header class="page-head">
     <p class="page-kicker">Plan Dashboard · Онлайн-запись · Стиль 5 «Google × монохром»</p>
-    <h1>5 вариантов: иконка и имя мастера на десктопе</h1>
-    <p class="page-lead">Экран записи — <strong>текущий, без изменений</strong>: <code>booking/index.html</code> + <code>booking.css</code> (снимок состояния «Пт, 25 дек · 14:00–15:30»). Раскладка, плашка услуги, лента дат, слоты и «Далее →» остаются как есть. Добавлено только одно — аватар-монограмма «ИМ» и имя <strong>Иван Михеев</strong> с подписью «массажист» и адресом. Пять вариантов — это пять разных мест для этого блока на холсте <strong>1440 × 900</strong>.</p>
+    <h1>5 вариантов: иконка и имя мастера внутри экрана записи</h1>
+    <p class="page-lead">Экран записи — <strong>текущий, без изменений</strong>: <code>booking/index.html</code> + <code>booking.css</code> (снимок состояния «Пт, 25 дек · 14:00–15:30»). Раскладка, плашка услуги, лента дат, слоты и «Далее →» остаются как есть. Добавлено только одно — круглый аватар-монограмма «ИМ» и <strong>Иван Михеев · массажист</strong>, и во <strong>всех пяти</strong> вариантах блок стоит <strong>внутри интерфейса</strong> (в потоке экрана записи, а не в пустой зоне вокруг): видно и на десктопе 1440, и на телефоне 390.</p>
     <ul class="toc" aria-label="Варианты">
-      <li><a href="#v1">1 · Слева вверху</a></li>
-      <li><a href="#v2">2 · Пилюля в углу</a></li>
-      <li><a href="#v3">3 · Внутри карточки</a></li>
-      <li><a href="#v4">4 · Карточка мастера</a></li>
-      <li><a href="#v5">5 · Бейдж справа внизу</a></li>
+      <li><a href="#v1">1 · Шапка карточки</a></li>
+      <li><a href="#v2">2 · Плашка «Услуга»</a></li>
+      <li><a href="#v3">3 · Строка шага</a></li>
+      <li><a href="#v4">4 · Нижняя панель</a></li>
+      <li><a href="#v5">5 · Карточка в потоке</a></li>
     </ul>
-    <p class="screen-note">Это десктопные макеты 1440 × 900 — на телефоне они показаны в уменьшенном виде; откройте страницу на компьютере, чтобы рассмотреть детали.</p>
+    <p class="screen-note">На телефоне макеты показаны в мобильном размере 390 px — так видно, что аватар и имя стоят внутри экрана записи; на компьютере — полный холст 1440 × 900.</p>
   </header>
 
-  <!-- ═══════════════ ВАРИАНТ 1 · Слева вверху ═══════════════ -->
+  <!-- ═══════════════ ВАРИАНТ 1 · Шапка карточки ═══════════════ -->
   <section class="var" id="v1" aria-labelledby="v1-t">
     <div class="var-head">
-      <h2 id="v1-t">Вариант 1 · Бренд-блок слева от колонки, на уровне верха карточки</h2>
-      <p>Левая пустая зона, правый край блока прижат к колонке с отступом 32 px: аватар «ИМ» 56 px, имя «Иван Михеев», подпись «массажист» и адрес. Карточка записи не тронута.</p>
+      <h2 id="v1-t">Вариант 1 · Строка мастера в шапке карточки, над «Шаг 1 из 2 · Когда»</h2>
+      <p>Первой строкой карточки записи: аватар «ИМ» 36 px и «Иван Михеев · массажист». Остальное содержимое просто сдвигается вниз на 46 px — порядок блоков и раскладка прежние. Видно первым делом и на 390, и на 1440.</p>
     </div>
     <div class="vp">
       <div class="stage" data-style="gm">
-        <iframe src="variants-screen.html" title="Текущий экран записи — вариант 1" aria-hidden="true" tabindex="-1"></iframe>
-        <div class="ov o1">
-          <span class="bm-ava" aria-hidden="true">ИМ</span>
-          <div class="bm-txt">
-            <div class="bm-name">Иван Михеев</div>
-            <div class="bm-role">массажист</div>
-            <div class="bm-addr">Кемерово, улица Николая Островского, 27</div>
-          </div>
-        </div>
+        <iframe src="variants-screen-v1.html" title="Экран записи — вариант 1: строка мастера в шапке карточки" aria-hidden="true" tabindex="-1"></iframe>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════ ВАРИАНТ 2 · Пилюля в углу ═══════════════ -->
+  <!-- ═══════════════ ВАРИАНТ 2 · Плашка «Услуга» ═══════════════ -->
   <section class="var" id="v2" aria-labelledby="v2-t">
     <div class="var-head">
-      <h2 id="v2-t">Вариант 2 · Шапка страницы слева — белая пилюля в левом верхнем углу</h2>
-      <p>Верхний левый угол страницы, над пустой зоной: пилюля с аватаром «ИМ» 32 px и строкой «Иван Михеев · массажист» — как шапка сайта. Карточку записи и её колонку не задевает.</p>
+      <h2 id="v2-t">Вариант 2 · Внутри белой плашки «Услуга» — аватар и имя над «УСЛУГА»</h2>
+      <p>Верхняя часть той же плашки услуги: строка с аватаром «ИМ» 34 px, «Иван Михеев» и ролью «массажист», под ней тонкий разделитель, затем «УСЛУГА» и «Массаж · 1,5 часа · 1 500 ₽». Новой карточки не появляется — блок живёт внутри существующей плашки.</p>
     </div>
     <div class="vp">
       <div class="stage" data-style="gm">
-        <iframe src="variants-screen.html" title="Текущий экран записи — вариант 2" aria-hidden="true" tabindex="-1"></iframe>
-        <div class="ov o2">
-          <span class="bm-ava" aria-hidden="true">ИМ</span>
-          <span class="bm-t">Иван Михеев <span>· массажист</span></span>
-        </div>
+        <iframe src="variants-screen-v2.html" title="Экран записи — вариант 2: аватар и имя внутри плашки «Услуга»" aria-hidden="true" tabindex="-1"></iframe>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════ ВАРИАНТ 3 · Внутри карточки ═══════════════ -->
+  <!-- ═══════════════ ВАРИАНТ 3 · Строка шага ═══════════════ -->
   <section class="var" id="v3" aria-labelledby="v3-t">
     <div class="var-head">
-      <h2 id="v3-t">Вариант 3 · Внутри карточки — первой строкой над «Шаг 1 из 2 · Когда»</h2>
-      <p>Та же карточка записи: перед «Шаг 1 из 2 · Когда» добавлена строка с аватаром «ИМ» 36 px и «Иван Михеев · массажист». Остальное содержимое просто сдвигается вниз на 46 px — порядок блоков и раскладка прежние.</p>
+      <h2 id="v3-t">Вариант 3 · В строке шага: «Шаг 1 из 2 · Когда» слева, аватар и имя справа</h2>
+      <p>Существующая строка шага (.scr-top) делится на две части: слева «Шаг 1 из 2 · Когда», справа — аватар «ИМ» 28 px и две строки «Иван Михеев» / «массажист». Новых строк не добавляется, строка шага вырастает всего на 8 px.</p>
     </div>
     <div class="vp">
       <div class="stage" data-style="gm">
-        <iframe src="variants-screen-v3.html" title="Текущий экран записи со строкой мастера — вариант 3" aria-hidden="true" tabindex="-1"></iframe>
+        <iframe src="variants-screen-v3.html" title="Экран записи — вариант 3: аватар и имя в строке шага" aria-hidden="true" tabindex="-1"></iframe>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════ ВАРИАНТ 4 · Карточка мастера ═══════════════ -->
+  <!-- ═══════════════ ВАРИАНТ 4 · Нижняя панель ═══════════════ -->
   <section class="var" id="v4" aria-labelledby="v4-t">
     <div class="var-head">
-      <h2 id="v4-t">Вариант 4 · Отдельная карточка мастера слева от колонки</h2>
-      <p>Белая карточка 340 px в левой пустой зоне: аватар «ИМ» 72 px, имя, «массажист», разделитель и адрес с иконкой-меткой. Центральная колонка записи не меняется.</p>
+      <h2 id="v4-t">Вариант 4 · В нижней панели: строка мастера над «Выбрано…»</h2>
+      <p>Над строкой «Выбрано: Пт, 25 дек · 14:00–15:30…» в футере добавляется строка с аватаром «ИМ» 28 px и «Иван Михеев · массажист». Панель по-прежнему вне прокрутки и всегда на экране; контент доскролливается до неё, ничего не перекрывается.</p>
     </div>
     <div class="vp">
       <div class="stage" data-style="gm">
-        <iframe src="variants-screen.html" title="Текущий экран записи — вариант 4" aria-hidden="true" tabindex="-1"></iframe>
-        <div class="ov o4">
-          <span class="bm-ava" aria-hidden="true">ИМ</span>
-          <div class="bm-name">Иван Михеев</div>
-          <div class="bm-role">массажист</div>
-          <div class="bm-div"></div>
-          <p class="bm-addr">
-            <svg class="bm-pin" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5c-2.6 0-4.7 2.1-4.7 4.7 0 3.5 4.7 8.3 4.7 8.3s4.7-4.8 4.7-8.3c0-2.6-2.1-4.7-4.7-4.7zm0 6.4a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z" fill="currentColor"/></svg>
-            <span>Кемерово,<br>улица Николая Островского, 27</span>
-          </p>
-        </div>
+        <iframe src="variants-screen-v4.html" title="Экран записи — вариант 4: строка мастера в нижней панели" aria-hidden="true" tabindex="-1"></iframe>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════ ВАРИАНТ 5 · Бейдж справа внизу ═══════════════ -->
+  <!-- ═══════════════ ВАРИАНТ 5 · Карточка в потоке ═══════════════ -->
   <section class="var" id="v5" aria-labelledby="v5-t">
     <div class="var-head">
-      <h2 id="v5-t">Вариант 5 · Плавающий бейдж в правой пустой зоне, у нижнего края</h2>
-      <p>Компактный бейдж-пилюля справа внизу: аватар «ИМ» 40 px, имя и «массажист» в две строки, мягкая тень. Структуру страницы не меняет — просто держится в углу.</p>
+      <h2 id="v5-t">Вариант 5 · Белая карточка мастера в потоке — после «Когда вам удобно?», перед лентой дат</h2>
+      <p>Отдельная белая плашка-карточка в потоке контента: аватар «ИМ» 40 px, «Иван Михеев · массажист» и адрес «Кемерово, улица Николая Островского, 27» с меткой. Лента дат и слоты просто опускаются ниже; сама карточка — тот же лист .sheet, что и остальные блоки.</p>
     </div>
     <div class="vp">
       <div class="stage" data-style="gm">
-        <iframe src="variants-screen.html" title="Текущий экран записи — вариант 5" aria-hidden="true" tabindex="-1"></iframe>
-        <div class="ov o5">
-          <span class="bm-ava" aria-hidden="true">ИМ</span>
-          <div>
-            <div class="bm-n">Иван Михеев</div>
-            <div class="bm-r">массажист</div>
-          </div>
-        </div>
+        <iframe src="variants-screen-v5.html" title="Экран записи — вариант 5: белая карточка мастера в потоке контента" aria-hidden="true" tabindex="-1"></iframe>
       </div>
     </div>
   </section>
 
-  <p class="page-foot">Снимок экрана записи: <code>booking/variants-screen.html</code> (состояние «Пт, 25 дек · 14:00–15:30»), для варианта 3 — <code>variants-screen-v3.html</code> со строкой мастера в шапке карточки. Обе страницы используют <code>booking.css</code> без изменений; <code>booking/index.html</code>, <code>booking.css</code> и <code>booking.js</code> не тронуты.</p>
+  <p class="page-foot">Снимки экрана записи: <code>booking/variants-screen-v1.html</code> … <code>variants-screen-v5.html</code> (состояние «Пт, 25 дек · 14:00–15:30»; различаются только местом блока «иконка+имя»), базовый снимок без блока — <code>variants-screen.html</code> (используется витриной фонов). Все страницы используют <code>booking.css</code> без изменений; <code>booking/index.html</code>, <code>booking.css</code> и <code>booking.js</code> не тронуты.</p>
 
 </div>
 
@@ -137,11 +108,15 @@
   }
   var vps = Array.prototype.slice.call(document.querySelectorAll('.vp'));
   function fit() {
+    var mobile = window.innerWidth <= 760;
+    document.body.classList.toggle('is-mobile', mobile);
+    var W = mobile ? 390 : 1440;
+    var H = mobile ? 844 : 900;
     vps.forEach(function (vp) {
-      var s = vp.clientWidth / 1440;
+      var s = vp.clientWidth / W;
       var st = vp.querySelector('.stage');
       if (st) st.style.transform = 'scale(' + s + ')';
-      vp.style.height = (Math.round(900 * s) + 2) + 'px';
+      vp.style.height = (Math.round(H * s) + 2) + 'px';
     });
   }
   window.addEventListener('resize', fit);
