@@ -18,6 +18,7 @@
 
     /* В1: одна карточка, группы стопкой, разделитель-линия */
     .pc-sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .pc-gap { margin-top: 8px; }
 
     /* В3: одна карточка, две колонки */
     .pc-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }
@@ -46,14 +47,14 @@
 
     <!-- В1 -->
     <figure class="sfig">
-      <figcaption><b>Вариант 1 · Одна карточка, стопкой</b><span>две группы, между ними линия-разделитель</span></figcaption>
+      <figcaption><b>Вариант 1 · Одна карточка, стопкой</b><span>две группы стопкой, без линии-разделителя</span></figcaption>
       <div class="phone phone--preview" data-style="gm">
         <div class="scr">
           <div class="scr-top"><span class="step">Шаг 1 из 2 · Когда</span></div>
           <div class="recap">
             <div class="pcard-label">Услуга</div>
             <div class="pcard-value">Массаж · 1,5 часа · 1 500 ₽</div>
-            <div class="pc-sep">
+            <div class="pc-gap">
               <div class="pcard-label">Дата и время</div>
               <div class="pcard-value">15 ноября, 19:00</div>
             </div>
