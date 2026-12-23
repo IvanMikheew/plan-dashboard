@@ -285,23 +285,3 @@ a.lnk:focus-visible, .consent .cb:focus-visible { outline: 2px solid #202124; ou
   .fmt { padding: 9px 20px 9px 10px; }
   .done-big { font-size: 16px; }
 }
-
-/* ── лента дат: стрелки по 14 дней — белые кнопки кита (border #DADCE0, radius 10px) ── */
-.dates-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
-.dates-range { font-size: 12px; color: var(--muted); font-weight: 500; text-align: center; }
-.arrow { display: inline-flex; align-items: center; justify-content: center; width: 42px; min-height: 42px; padding: 0; border: 1px solid var(--btn2-border); border-radius: var(--r-btn); background: var(--btn2-bg); color: var(--btn2-ink); font-size: 18px; line-height: 1; cursor: pointer; }
-.arrow:hover { background-image: linear-gradient(var(--state), var(--state)); }
-.arrow:focus-visible { outline: 2px solid #202124; outline-offset: 2px; }
-.arrow[hidden] { display: none; }
-
-/* ── цена отдельной строкой в сводке кита (.recap) ── */
-.recap-price { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-/* ── красная плашка «слот заняли» не прилипает к слотам (как .alert + .slots-head) ── */
-.sheet-slots .alert + .slots { margin-top: 12px; }
-
-/* ── варианты плашки (превью без полной высоты экрана) ── */
-.phone--preview .scr { min-height: 0; padding-bottom: 14px; }
-.variants-group-h { margin: 22px 0 10px; font-size: 16px; line-height: 1.25; font-weight: 600; color: #18181B; }
-.recap-k { display: block; margin-bottom: 3px; }
-.recap .done-row:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
