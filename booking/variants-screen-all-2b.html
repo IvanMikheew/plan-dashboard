@@ -7,14 +7,13 @@
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="stylesheet" href="booking.css">
   <link rel="stylesheet" href="variants-shared.css">
-  <!-- ЭКРАН 2 · ошибки валидации («Записаться» с пустыми полями: имя, телефон и согласие → 3 сообщения об ошибке, рамки полей красные). Снимок живого booking/index.html + блок «иконка+имя слева, шаг справа». -->
+  <!-- ЭКРАН 2 · ошибки валидации («Записаться» с пустыми полями: имя, телефон и согласие → 3 сообщения об ошибке, рамки полей красные). Снимок живого booking/index.html + блок «иконка+имя слева, шаг справа»; «← Назад» — иконка-кнопка слева в строке заголовка «Куда и как?». -->
   <style>html, body { background: transparent !important; }</style>
 </head>
 <body>
 <div class="phone" data-style="gm" id="app">
 <section class="view" id="view-2" data-view="2" aria-labelledby="h-how">
     <div class="scr" id="scr-2">
-      <div class="scr-top-back"><button type="button" class="back" id="btn-back">← Назад</button></div>
       <div class="scr-top"><span class="bm-chip"><span class="bm-ava" aria-hidden="true">ИМ</span><span class="bm-chip-t"><span class="bm-chip-n">Иван Михеев</span><span class="bm-chip-r">· массажист</span></span></span><span class="step">Шаг 2 из 2 · Контакты</span></div>
       <div class="recap">
         <div class="pcard-label">Услуга</div>
@@ -25,7 +24,10 @@
         </div>
       </div>
 
-      <h1 class="h1" id="h-how" tabindex="-1">Куда и как?</h1>
+      <div class="h1-row">
+        <button type="button" class="back-ic" id="btn-back" aria-label="Назад"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16 10H4m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h1 class="h1" id="h-how" tabindex="-1">Куда и как?</h1>
+      </div>
 
       <p class="flabel" id="fmt-label">Формат</p>
       <div class="fmts" role="radiogroup" aria-labelledby="fmt-label">

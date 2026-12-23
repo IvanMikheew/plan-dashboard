@@ -86,8 +86,15 @@ body.solo .stage { transform: none !important; }
   .bm-chip-n { font-size: 12px; }
   .bm-chip-r { font-size: 11px; }
 }
-/* Экран 2: «← Назад» отдельной строкой над строкой «мастер слева — шаг справа» (в одну строку не помещается) */
-.scr-top-back { display: flex; align-items: center; margin: 0 0 2px; flex-shrink: 0; }
+/* Экран 2: «← Назад» — иконка-кнопка 44×44 в строке заголовка «Куда и как?» (часть интерфейса, не отдельная строка).
+   Строка «мастер слева — шаг справа» остаётся как на всех экранах, без переносов и наложений на 390. */
+.h1-row { display: flex; align-items: center; gap: 2px; margin: 0 0 6px; }
+.h1-row .h1 { margin: 0; }
+.back-ic { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -12px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink, #202124); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.back-ic svg { display: block; width: 20px; height: 20px; }
+.back-ic:hover { background-image: linear-gradient(var(--state, rgba(32, 33, 36, .08)), var(--state, rgba(32, 33, 36, .08))); }
+.back-ic:active { background-image: linear-gradient(var(--press, rgba(32, 33, 36, .16)), var(--press, rgba(32, 33, 36, .16))); }
+.back-ic:focus-visible { outline: 2px solid var(--focus, #202124); outline-offset: 2px; }
 
 /* Вариант 4 — в нижней панели (.actions): строка мастера над «Выбрано…» и «Далее →» */
 .bm-foot { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -164,3 +171,47 @@ body.solo .stage { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; }
 }
+
+/* ══════════ витрина-галерея «иконка + имя на всех экранах» (variants-icon-name-all.html) ══════════
+   Короткая шапка + сетка карточек, в каждой — экран 390×844 в компактной рамке (масштаб ставит скрипт: scale = ширина рамки / 390). */
+body.page.gal-page { background: #F1F3F4; color: #202124; }
+.gal-wrap { max-width: 1320px; margin: 0 auto; padding: 32px 24px 48px; }
+.gal-head { margin: 0 0 20px; }
+.gal-head h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; color: #202124; }
+.gal-lead { margin: 0; font-size: 15px; line-height: 1.45; color: #5F6368; }
+.gal-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.gal-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #DADCE0; border-radius: 999px; background: #FFFFFF; color: #202124; font-size: 13px; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap; }
+.gal-nav a:hover { background-image: linear-gradient(rgba(32, 33, 36, .08), rgba(32, 33, 36, .08)); }
+.gal-nav a:active { background-image: linear-gradient(rgba(32, 33, 36, .16), rgba(32, 33, 36, .16)); }
+.gal-nav a:focus-visible { outline: 2px solid #202124; outline-offset: 2px; }
+.gal-nav a.gal-nav-all { color: #5F6368; }
+
+.gal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gal-card { min-width: 0; padding: 14px 12px 16px; background: #FFFFFF; border: 1px solid #DADCE0; border-radius: 16px; scroll-margin-top: 16px; }
+.gal-cap { margin: 0 0 12px; font-size: 14px; font-weight: 500; line-height: 1.3; color: #202124; text-align: center; }
+/* рамка телефона: 390×844 внутри, масштаб под ширину рамки (до 300 px) */
+.gal-ph { position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 390 / 844; overflow: hidden; border: 1px solid #D4D4D8; border-radius: 24px; background: #F1F3F4; box-shadow: 0 14px 28px -22px rgba(0, 0, 0, .42), 0 1px 2px rgba(0, 0, 0, .06); }
+.gal-ph > iframe { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border: 0; background: transparent; transform-origin: top left; pointer-events: none; }
+
+@media (max-width: 1100px) {
+  .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .gal-wrap { padding: 20px 16px 32px; }
+  .gal-head { margin-bottom: 14px; }
+  .gal-head h1 { font-size: 22px; }
+  .gal-lead { font-size: 14px; }
+  .gal-nav { gap: 6px; margin-top: 12px; }
+  .gal-nav a { min-height: 44px; padding: 0 13px; }
+  .gal { grid-template-columns: 1fr; gap: 12px; }
+  .gal-card { padding: 12px 12px 14px; }
+  .gal-cap { margin-bottom: 10px; }
+}
+/* solo-режим для точечных скриншотов: variants-icon-name-all.html?solo=e2 — один экран 390 без карточки */
+body.solo .gal-head, body.solo .gal-nav { display: none; }
+body.solo .gal-wrap { max-width: 390px; padding: 0; }
+body.solo .gal { display: block; }
+body.solo .gal-card { display: none; border: 0; background: transparent; padding: 0; }
+body.solo .gal-card.is-solo { display: block; }
+body.solo .gal-card.is-solo .gal-cap { display: none; }
+body.solo .gal-card.is-solo .gal-ph { max-width: 390px; border-radius: 0; border: 0; box-shadow: none; }
