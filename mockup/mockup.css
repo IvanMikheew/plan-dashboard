@@ -181,7 +181,8 @@ a { color: inherit; }
 .dnav:hover { background-image: linear-gradient(var(--state), var(--state)); }
 .dnav:active { background-image: linear-gradient(var(--press), var(--press)); }
 .dnav:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.dnav[disabled] { visibility: hidden; }
+.dnav[disabled] { visibility: visible; color: var(--dis-ink); border-color: var(--line); background: var(--dis-bg); cursor: default; }
+.dnav[disabled]:hover, .dnav[disabled]:active { background-image: none; }
 
 /* ── слоты ── */
 .slots-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
